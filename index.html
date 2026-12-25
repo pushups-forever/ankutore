@@ -556,7 +556,7 @@ S.db.collection("battles").orderBy("ts","desc").limit(300).onSnapshot(s=>{S.bts=
 S.db.collection("chat").orderBy("ts","desc").limit(50).onSnapshot(s=>{S.chat=s.docs.map(d=>({...d.data(),id:d.id})).reverse();paintChat();s.docChanges().forEach(c=>{const f=c.doc.data();if(c.type=="added"&&f.ts>S.t0&&f.uid!=id&&S.tab!="chat"){S.unread=(S.unread||0)+1;tabs();showBanner(f)}})},()=>{});
 const ref=S.db.doc("members/"+id);
 const hb=async()=>{const d={name:S.me.name||"名無し",color:S.me.color||"#667",seen:Date.now()};try{const s=await ref.get();if(s.exists)await ref.update(d);else await ref.set({...d,streak:0,last:""})}catch(e){}};
-await hb();setInterval(hb,90000);render()}
+await hb();setInterval(hb,90000);const op=sessionStorage.getItem("open");if(op){sessionStorage.removeItem("open");go(op=="chat"?"chat":"study")}else render();pushSync()}
 function post(t,a,to){S.db.collection("feed").add({t,a:String(a).slice(0,60),uid:S.me.id,to:to||null,ts:Date.now(),n:(S.M[S.me.id]||{}).name||""}).catch(()=>{})}
 function fmsg(f,plain){const n=(S.M[f.uid]||{}).name||f.n||"友達",b=x=>plain?x:`<b>${esc(x)}</b>`;
 if(f.t=="share")return plain?`📚 ${n}さんが「${f.a}」をシェアしました！`:`${b(n)}さんが「${esc(f.a)}」をシェアしました`;
@@ -794,6 +794,7 @@ return `<div class="row" style="margin-bottom:14px"><div class="logo">🧠</div>
 <div class="card hero"><button class="dring" onclick="goalSheet()" aria-label="今日 ${tn}問、目標 ${G}問。タップで目標を変える"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--sf2)" stroke-width="10"/>${pr>0?`<circle cx="56" cy="56" r="50" fill="none" stroke="${pr>=1?"var(--gr)":"var(--ac)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><div><b>${tn}</b><small>${pr>=1?"目標達成！":"/ "+G+"問"}</small></div></button><div style="flex:1;min-width:0">${cta}</div></div>
 ${la?`<button class="card linkcard" onclick="openMat('${la.id}')"><div class="te">${esc(emo(la))}</div><div><div class="mu">前回のつづき</div><b>${esc(la.title)}</b></div><span class="mu">定着 ${mastery(la)}%</span></button>`:""}
 ${streakCard(m)}
+${pushTip()}
 <div class="row" style="margin:4px 2px 12px">${on.slice(0,6).map(x=>av(x.id,1)).join("")}<span class="mu">${on.length?on.length+"人が勉強中":"いま勉強中の人はいません"}</span></div>
 ${risk?`<h2>仲間の様子</h2><div class="card"><div class="row" style="align-items:flex-start">${av(risk.id)}<div style="flex:1;font-size:14px"><b>${nm(risk.id)}さん</b>の連続記録が今日中に途切れそうです（あと約${24-new Date().getHours()}時間）<div class="row sp8">${["👏","🔥","💪","📚"].map(s=>`<button class="stamp" aria-label="${s}で応援" onclick="cheer('${risk.id}','${s}')">${s}</button>`).join("")}</div></div></div></div>`:""}`}
 function study(){if(S.scr=="mode"&&S.cur)return modeScr();if(S.scr=="rank")return rankScr();if(S.live)return session();if(S.hist)return histScr();
@@ -1947,7 +1948,7 @@ async function renameDo(){const v=($("#gnn").value||"").trim().slice(0,20);if(!v
 try{await FB.setG({name:v});$("#layer").innerHTML="";toast("✏️ グループ名を変えました");render()}catch(e){toast("変えられませんでした")}}
 function chatPage(){return `<div class="chatw">${onlineBox()}<div id="chatbody">${chatMsgs()}</div><div class="cin"><input id="cin" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="メッセージ" placeholder="メッセージを入力" value="${esc(S.chatDraft||"")}" oninput="S.chatDraft=this.value" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();sendChat()}"><button aria-label="送信" onclick="sendChat()">${ico("send",22)}</button></div></div>`}
 function sendChat(){const el=$("#cin"),t=String(el?el.value:"").trim().slice(0,200);if(!t)return;S.chatDraft="";if(el)el.value="";
-S.db.collection("chat").add({uid:S.me.id,n:(S.M[S.me.id]||{}).name||"",t,ts:Date.now()}).then(()=>tstSave({chat:((S.priv.tst||{}).chat||0)+1})).catch(()=>toast("送信できませんでした"))}
+S.db.collection("chat").add({uid:S.me.id,n:(S.M[S.me.id]||{}).name||"",t,ts:Date.now()}).then(r=>{FB.pushSend(FB.cid(),"chat",r.id);return tstSave({chat:((S.priv.tst||{}).chat||0)+1})}).catch(()=>toast("送信できませんでした"))}
 const bl=()=>({n:"",g:"",l:""});
 function sfRead(){if(!$("#tg"))return;S.list[S.ti]={n:$("#tn").value.slice(0,10),g:$("#tg").value,l:$("#tl").value};S.gnv=$("#gn").value;S.gdv=$("#gd").value}
 function selSub(i){sfRead();S.ti=i;S.keep=true;render()}
@@ -1955,9 +1956,37 @@ function addSub(){sfRead();S.list.push(bl());S.ti=S.list.length-1;S.keep=true;re
 function delSub(){sfRead();S.list.splice(S.ti,1);if(!S.list.length)S.list.push(bl());S.ti=Math.min(S.ti,S.list.length-1);S.keep=true;render()}
 function mypage(){if(S.scr=="avatar")return avatarScreen();const m=S.M[S.me.id]||{},s=m.streak||0,adm=FB.g().admin==S.me.id;
 const sw=(on,t,d,act)=>`<button class="set" role="switch" aria-checked="${!!on}" onclick="${act}"><div><b>${t}</b><div class="mu">${d}</div></div><div class="sw${on?" on":""}"><i></i></div></button>`;
-return `<h1>マイページ</h1>${avCard()}${statCard()}<div class="card">${pStats(S.me.id).replace("margin-top:12px","")}${ttGallery(S.me.id)}</div><h2>設定</h2>${nameCard()}<div class="card" style="padding:4px 16px 14px">${sw(!m.hid,"がんばり数をみんなに見せる","解いた数をランキングに出します","togHid()")}${sw(cfg("auto"),"正解したら自動で次へ","テストと記述で、正解のとき","setCfg('auto')")}${sw(cfg("snd"),"効果音","正解とまちがいの音","setCfg('snd')")}<button class="set" onclick="goalSheet()"><div><b>1日の目標</b><div class="mu">ホームの輪に出ます</div></div><span class="chip">${dayGoal()}問</span></button></div>
+return `<h1>マイページ</h1>${avCard()}${statCard()}<div class="card">${pStats(S.me.id).replace("margin-top:12px","")}${ttGallery(S.me.id)}</div><h2>設定</h2>${nameCard()}<div class="card" style="padding:4px 16px 14px">${sw(!m.hid,"がんばり数をみんなに見せる","解いた数をランキングに出します","togHid()")}${sw(cfg("auto"),"正解したら自動で次へ","テストと記述で、正解のとき","setCfg('auto')")}${sw(cfg("snd"),"効果音","正解とまちがいの音","setCfg('snd')")}<button class="set" onclick="goalSheet()"><div><b>1日の目標</b><div class="mu">ホームの輪に出ます</div></div><span class="chip">${dayGoal()}問</span></button></div>${pushCard(sw)}
 <details class="card"><summary>グループの友達</summary><div style="margin-top:6px">${members(0,adm)}</div></details><div class="mu">友達に見えるのは、連続記録、オンライン状況、キャラクター、称号、共有した教材と、上で「見せる」にしたときの解いた数です。</div>${adm?`<div class="lock" style="margin-top:12px">👑 あなたはこのグループの管理者です。友達の一覧の「外す」が使えます。</div>`:""}<button class="btn ghost" style="margin-top:14px;color:var(--ng)" onclick="leaveAsk()">このグループから抜ける</button>`}
 async function saveGoal(){sfRead();const sb=S.list.map((x,i)=>({n:(x.n.trim()||"教科"+(i+1)),g:+x.g||0,l:+x.l||0,e:!(x.n.trim()||x.g||x.l)})).filter(x=>!x.e).map(({n,g,l})=>({n,g,l}));try{await S.pv.doc("goal").set({name:$("#gn").value.slice(0,30),date:$("#gd").value,subs:sb});S.keep=false;S.list=null;toast("🔒 保存しました（自分だけ）")}catch(e){toast("保存できませんでした")}}
+/* 通知：設定はこの端末だけに保存し、サーバーには届け先として登録する */
+const pushCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem("push")||"{}")}catch(e){}return{on:false,chat:true,share:true,body:true,...c}};
+function pushSave(o){const c={...pushCfg(),...o};try{localStorage.setItem("push",JSON.stringify(c))}catch(e){}return c}
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+const pushState=()=>!pushOK()?(isIOS()&&!navigator.standalone?"home":"none"):Notification.permission=="denied"?"denied":pushCfg().on&&Notification.permission=="granted"?"on":"off";
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function pushReg(){const {key}=await FB.pushCall("/key");await navigator.serviceWorker.register("sw.js");const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+if(sub&&b64u(sub.options.applicationServerKey||[])!==key){await sub.unsubscribe();sub=null}
+if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))});
+const c=pushCfg(),groups=FB.groups().map(g=>g.id);await FB.pushCall("/subscribe",{sub:sub.toJSON(),groups,chat:c.chat,share:c.share,body:c.body});pushSave({sig:pushSig(sub),at:Date.now()})}
+const pushSig=sub=>sub.endpoint+"|"+FB.groups().map(g=>g.id).sort().join(",");
+async function pushSync(){if(pushState()!="on")return;try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription(),c=pushCfg();if(!sub||c.sig!==pushSig(sub)||c.dirty||Date.now()-(c.at||0)>7*864e5){await pushReg();pushSave({dirty:false})}}catch(e){console.warn("push sync",e)}}
+async function pushOn(){if(S.pushBusy)return;if(pushState()=="home"){pushHelp();return}
+const p=Notification.requestPermission();S.pushBusy=true;render();
+try{if(await p!="granted"){toast(Notification.permission=="denied"?"通知が許可されませんでした。端末の設定から変えられます":"通知は、まだオフです");return}
+await pushReg();pushSave({on:true,tip:true,dirty:false});toast("🔔 通知をオンにしました")}catch(e){console.error(e);toast("通知をオンにできませんでした。少し待って、もう一度試してね")}finally{S.pushBusy=false;render()}}
+async function pushOff(){if(S.pushBusy)return;S.pushBusy=true;pushSave({on:false});render();
+try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub){await sub.unsubscribe();await FB.pushCall("/unsubscribe",{endpoint:sub.endpoint,groups:FB.groups().map(g=>g.id)})}}catch(e){console.warn("push off",e)}S.pushBusy=false;toast("🔕 通知をオフにしました");render()}
+async function pushSet(k){if(S.pushBusy)return;const old=pushCfg()[k];pushSave({[k]:!old,dirty:true});S.pushBusy=true;render();try{await pushReg();pushSave({dirty:false})}catch(e){pushSave({[k]:old});toast("変えられませんでした")}S.pushBusy=false;render()}
+function pushHelp(){$("#layer").innerHTML=`<div class="sheet" onclick="if(event.target==this)$('#layer').innerHTML=''"><div><div class="grab"></div><b style="font-size:17px">ホーム画面に追加してね</b><div class="mu sp8" style="line-height:1.8;margin-bottom:12px">iPhone・iPadでは、ホーム画面に追加した暗トレにだけ通知が届きます（iOS 16.4以上）。<br>1. Safariの共有ボタン（□に↑）を押す<br>2.「ホーム画面に追加」を選ぶ<br>3. ホーム画面の暗トレを開き、マイページで通知をオンにする<br><br>ホーム画面の暗トレでは、はじめに招待コードの入力が必要なことがあります。いまのデータは引きつがれないことがあります。</div><button class="btn" onclick="$('#layer').innerHTML=''">わかった</button></div></div>`}
+function pushCard(sw){const st=pushState(),c=pushCfg();
+return `<h2>通知</h2><div class="card" style="padding:4px 16px 14px"${S.pushBusy?' aria-busy="true"':""}>${st=="none"?'<div class="mu" style="padding-top:12px">このブラウザでは通知を使えません。</div>':st=="denied"?'<div class="mu" style="padding-top:12px">通知がブロックされています。端末かブラウザの設定で暗トレの通知を許可してから、開きなおしてください。</div>':sw(st=="on",S.pushBusy?"設定しています…":"この端末に通知する","アプリを閉じていても届きます",st=="on"?"pushOff()":"pushOn()")+(st=="on"?sw(c.share,"教材のシェア","だれかが教材をシェアしたとき","pushSet('share')")+sw(c.chat,"チャット","新しいメッセージが来たとき","pushSet('chat')")+sw(c.body,"内容を表示する","オフにすると、名前や本文は通知に出ません","pushSet('body')"):"")}</div>`}
+function pushTip(){const st=pushState();if(pushCfg().tip||!(st=="off"||st=="home"))return "";return `<div class="card" id="pushtip"><b>🔔 シェアとチャットを通知で受け取る</b><div class="mu" style="margin:4px 0 10px">アプリを閉じていても届きます。あとからマイページで変えられます。</div><div class="row" style="gap:8px"><button class="chip" onclick="pushOn()">${S.pushBusy?"設定しています…":"通知をオンにする"}</button><button class="chip off" onclick="pushSave({tip:true});render()">あとで</button></div></div>`}
+function pushOpen(g,kind){if(g&&g!==FB.cid()){if(!FB.groups().some(x=>x.id==g))return;sessionStorage.setItem("open",kind);FB.switchTo(g);return}go(kind=="chat"?"chat":"study")}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(!window.FB||!S.ready)return;
+if(d.type=="push"&&e.ports[0])e.ports[0].postMessage(d.kind=="share"||d.g===FB.cid());
+if(d.type=="open"){if(S.live||S.bid){toast(d.kind=="chat"?"💬 チャットに新しいメッセージがあります":"📚 新しい教材がシェアされました");return}pushOpen(d.g,d.kind)}});
 try{localStorage.removeItem("gk")}catch(e){}
 window.addEventListener("fbready",()=>{applyTheme(FB.g().theme);init()});
 </script>
@@ -1968,6 +1997,11 @@ import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,addDoc,setDoc
 import {firebaseConfig} from "./firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
 let uid=null,cid=null,prof=null,started=false,groups=[],gdoc={};
+/* 通知を送るサーバー（push/ フォルダ） */
+const PUSH_URL="https://ankutore-push.netlify.app";
+async function pushCall(path,body){const r=await fetch(PUSH_URL+path,body?{method:"POST",keepalive:true,headers:{"content-type":"application/json",authorization:"Bearer "+await auth.currentUser.getIdToken()},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("push "+r.status);return r.json()}
+const pushSend=(g,kind,id)=>{pushCall("/send",{g,kind,id}).catch(e=>console.warn("notify failed",e))};
+{const p=new URLSearchParams(location.search),g=p.get("g"),k=p.get("open");if(g&&/^[A-Za-z0-9_-]{4,64}$/.test(g)){localStorage.setItem("cur",g);if(k)sessionStorage.setItem("open",k)}if(g!=null||k!=null)history.replaceState(null,"",location.pathname)}
 const map=p=>p.startsWith("data/users/")?"users/"+p.slice(11)+"/p":"classes/"+cid+"/"+p;
 function Q(q){return{orderBy:(f,d)=>Q(query(q,orderBy(f,d))),limit:n=>Q(query(q,limit(n))),onSnapshot:(a,b)=>onSnapshot(q,a,b)}}
 function D(path){const r=doc(fs,path);return{set:d=>setDoc(r,d),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),get:async()=>{const s=await getDoc(r);return{exists:s.exists()}}}}
@@ -1992,7 +2026,7 @@ if(!gname||!name)throw new Error("グループの名前とニックネームを�
 localStorage.setItem("nick",name);const code=genCode();
 try{await setDoc(doc(fs,"classes/"+code),{name:gname,admin:uid,ts:Date.now()});await addMember(code,name);await setDoc(gref(code),{name:gname,ts:Date.now()});localStorage.setItem("cur",code)}
 catch(e){throw new Error("グループをつくれませんでした。もう一度試してください")}return code}
-window.FB={db:DB,user:USER,sample:null,groups:()=>groups,cid:()=>cid,g:()=>gdoc,
+window.FB={db:DB,user:USER,sample:null,pushCall,pushSend,groups:()=>groups,cid:()=>cid,g:()=>gdoc,
 leave:async()=>{await deleteDoc(gref(cid));if(localStorage.getItem("cur")==cid)localStorage.removeItem("cur")},
 statAdd:async d=>{const inc=increment,mats={};Object.entries(d.mats).forEach(([k,v])=>{mats[k]={n:inc(v.n),ok:inc(v.ok)}});
 await setDoc(doc(fs,"users/"+uid+"/p/stats"),{tot:inc(d.n),days:{[d.dk]:{n:inc(d.n),ok:inc(d.ok)}},mats},{merge:true});
@@ -2007,7 +2041,7 @@ deleteGroup:async()=>{const base="classes/"+cid;for(const sub of ["materials","w
 for(const d of (await getDocs(collection(fs,base+"/members"))).docs){if(d.id!==uid)await deleteDoc(d.ref)}
 for(const sub of ["folders","battles","rankq"])try{for(const d of (await getDocs(collection(fs,base+"/"+sub))).docs)await deleteDoc(d.ref)}catch(e){}
 await deleteDoc(doc(fs,base));await deleteDoc(doc(fs,base+"/members/"+uid));await deleteDoc(gref(cid));if(localStorage.getItem("cur")==cid)localStorage.removeItem("cur")},
-shareTo:async(codes,id,m)=>{for(const code of codes){await setDoc(doc(fs,"classes/"+code+"/materials/"+id),{...m,by:uid,ts:Date.now()});let n="";try{const me=await getDoc(doc(fs,"classes/"+code+"/members/"+uid));if(me.exists())n=me.data().name||""}catch(e){}await addDoc(collection(fs,"classes/"+code+"/feed"),{t:"share",a:String(m.title||"").slice(0,60),uid,to:null,ts:Date.now(),n})}},
+shareTo:async(codes,id,m)=>{for(const code of codes){await setDoc(doc(fs,"classes/"+code+"/materials/"+id),{...m,by:uid,ts:Date.now()});let n="";try{const me=await getDoc(doc(fs,"classes/"+code+"/members/"+uid));if(me.exists())n=me.data().name||""}catch(e){}const ref=await addDoc(collection(fs,"classes/"+code+"/feed"),{t:"share",a:String(m.title||"").slice(0,60),uid,to:null,ts:Date.now(),n});pushSend(code,"share",ref.id)}},
 add:()=>showJoin("join"),switchTo:c=>{localStorage.setItem("cur",c);location.reload()},
 setG:async d=>{await updateDoc(doc(fs,"classes/"+cid),d);gdoc={...gdoc,...d};if(d.name||"icon" in d){groups=groups.map(x=>x.id==cid?{...x,...(d.name?{name:d.name}:{}),...("icon" in d?{icon:d.icon}:{})}:x);setDoc(gref(cid),{name:gdoc.name||"グループ",icon:gdoc.icon||"",ts:Date.now()}).catch(()=>{})}}};
 function start(){if(started)return;started=true;document.getElementById("gate").style.display="none";window.dispatchEvent(new Event("fbready"))}
