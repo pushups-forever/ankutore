@@ -210,24 +210,6 @@ summary{cursor:pointer;font-weight:900}
 .cfx2{position:fixed;right:12px;bottom:96px;z-index:250;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:cfade 1.5s ease forwards}
 .cbub{background:var(--sf);color:var(--tx);border:2px solid var(--ac);border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px;box-shadow:var(--sh);margin-bottom:26px;white-space:nowrap;position:relative}
 .ttgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.vic-stage{position:relative;overflow:hidden;border-radius:22px;padding:22px 12px 18px;text-align:center;background:linear-gradient(160deg,#1e1b4b,#7c3aed 55%,#f472b6);color:#fff;box-shadow:var(--sh);margin-bottom:12px}
-.vic-stage.lose{background:linear-gradient(160deg,#1f2937,#475569 60%,#94a3b8)}
-.vic-stage.tie{background:linear-gradient(160deg,#0c4a6e,#38bdf8 60%,#a5f3fc);color:#0f172a}
-.vic-title{position:relative;font-size:30px;font-weight:900;letter-spacing:.5px;animation:vpop .6s cubic-bezier(.2,1.6,.4,1) both}
-.vic-row{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:10px 0 4px}
-.vic-char{animation:victory 1.1s ease-in-out infinite}
-.lose-char{animation:droop 2.2s ease-in-out infinite alternate;filter:grayscale(.5)}
-.vic-say{position:relative;display:inline-block;background:#fff;color:#1f2937;font-weight:900;border-radius:16px;padding:8px 14px;margin-top:6px;animation:vpop .5s .3s both}
-.confetti{position:absolute;inset:0;pointer-events:none}
-.confetti span{position:absolute;top:-40px;font-size:22px;animation:cfall linear infinite}
-.sweat{position:absolute;inset:0;pointer-events:none}
-.sweat span{position:absolute;top:34%;font-size:22px;animation:cdrip 1.4s ease-in infinite}
-.vs-stage{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0 14px;padding:14px 8px;border-radius:20px;background:linear-gradient(160deg,#1e1b4b,#4338ca 60%,#7c3aed);color:#fff;position:relative;overflow:hidden}
-.vs-side{flex:1;text-align:center;min-width:0}
-.vs-side .vs-name{font-weight:900;font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vs-l{animation:vsInL .7s cubic-bezier(.2,1.2,.4,1) both}
-.vs-r{animation:vsInR .7s cubic-bezier(.2,1.2,.4,1) both}
-.vs-mid{font-size:34px;font-weight:900;font-style:italic;animation:vsPop .6s .5s cubic-bezier(.2,1.6,.4,1) both;flex:none}
 .rkrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;margin-bottom:6px;background:var(--bg);border:1px solid var(--ln)}
 .rkrow.me{border:2px solid var(--ac)}
 .rkn{width:26px;text-align:center;font-weight:900;font-size:15px}
@@ -239,17 +221,6 @@ summary{cursor:pointer;font-weight:900}
 .m-time{background:#3b82f6}
 .m-rush{background:#f97316}
 .m-write{background:#16a34a}
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:6px 0 12px}
-.podc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
-.pav{position:relative;margin-bottom:4px}
-.pav1{margin-bottom:6px}
-.pname{font-size:13px;font-weight:900;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pv{font-size:12px;color:var(--mu);margin-bottom:6px}
-.pst{width:100%;border-radius:12px 12px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;color:#fff;font-size:22px;font-weight:900}
-.pst1{height:150px;background:linear-gradient(180deg,#fef9c3,#fde047 45%,#fbbf24);color:#7c2d12;box-shadow:0 0 26px rgba(253,224,71,.85)}
-.pst2{height:112px;background:linear-gradient(180deg,#e2e8f0,#94a3b8)}
-.pst3{height:88px;background:linear-gradient(180deg,#f0b27a,#b45309)}
-.pav1 .kbody{background:linear-gradient(180deg,#fef9c3,#fde047 55%,#fbbf24);box-shadow:0 0 24px rgba(253,224,71,.85)}
 .loadwrap{text-align:center;padding-top:56px}
 .ljump{font-size:64px;display:inline-block;animation:cjump .6s ease-in-out infinite}
 .ldots span{display:inline-block;width:10px;height:10px;margin:0 4px;border-radius:50%;background:var(--ac);animation:ldot 1s ease-in-out infinite}
@@ -265,13 +236,9 @@ summary{cursor:pointer;font-weight:900}
 .sp-sub{font-size:14px;margin-top:10px;opacity:.85;animation:spIn .8s .5s both}
 .sp-bar{width:180px;height:6px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:18px}
 .sp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#fde047);animation:spFill 2.2s ease forwards}
-.rays{position:absolute;left:50%;top:50%;width:280px;height:280px;margin:-140px 0 0 -140px;background:repeating-conic-gradient(from 0deg,rgba(253,224,71,.38) 0 9deg,transparent 9deg 22deg);border-radius:50%;animation:kspin 10s linear infinite;z-index:0;pointer-events:none}
-.crownbig{position:absolute;left:50%;top:-34px;width:76px;transform:translateX(-50%);z-index:4;animation:crownbob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 10px #fde047)}
-.pav1 .kbody{position:relative;z-index:1}
 .it{content-visibility:auto;contain-intrinsic-size:auto 120px}
 .av2{background:none}
 .pop{position:absolute;right:18px;top:96px;z-index:25;font-weight:900;font-size:22px;color:#fcd34d;animation:pp .9s ease-out forwards;pointer-events:none}
-.pav1,.podc{overflow-x:clip}
 .bfx{position:fixed;inset:0;z-index:400;background:rgba(10,8,30,.72);display:grid;place-items:center;animation:bfin .3s ease;cursor:pointer}
 .bfx .bbox{background:linear-gradient(160deg,#312e81,#be185d);border-radius:26px;padding:26px 22px;text-align:center;color:#fff;width:min(300px,84%);box-shadow:0 0 60px rgba(236,72,153,.6);animation:bpop .5s cubic-bezier(.2,1.6,.4,1)}
 .bfx .bgift{font-size:70px;animation:cjump .6s ease 2}
@@ -348,8 +315,6 @@ summary{cursor:pointer;font-weight:900}
 .bm-close{opacity:0;animation:btnUp .5s 2.2s forwards}
 .rkname,.rkname b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-all;line-height:1.35}
 .rkname b{font-size:15px;color:var(--tx)}
-.pname{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-all;line-height:1.35}
-.vs-side .vs-name{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-all}
 .lgtag{font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.1)}
 .lgbig{font-size:34px;font-weight:900;margin:8px 0}
 .lg-0{color:#d97706}
@@ -393,20 +358,12 @@ summary{cursor:pointer;font-weight:900}
 @keyframes cpop{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px)}}
 @keyframes cfade{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 @keyframes vpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-@keyframes victory{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-18px) rotate(-7deg)}50%{transform:translateY(0) rotate(5deg)}75%{transform:translateY(-10px) rotate(-3deg)}}
-@keyframes droop{0%{transform:rotate(4deg) translateY(4px)}100%{transform:rotate(10deg) translateY(12px)}}
-@keyframes cfall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(360px) rotate(540deg);opacity:0}}
-@keyframes cdrip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(70px);opacity:0}}
-@keyframes vsInL{0%{transform:translateX(-120%);opacity:0}100%{transform:none;opacity:1}}
-@keyframes vsInR{0%{transform:translateX(120%);opacity:0}100%{transform:none;opacity:1}}
-@keyframes vsPop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes leadglow{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 12px 2px rgba(245,158,11,.55)}}
 @keyframes shine{0%{background-position:150% 0}100%{background-position:-100% 0}}
 @keyframes ldot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-8px);opacity:1}}
 @keyframes spIn{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @keyframes spCrown{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
 @keyframes spFill{to{width:100%}}
-@keyframes crownbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
 @keyframes pu{50%{transform:scale(1.15)}}
 @keyframes pp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-44px)}}
 @keyframes flick{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.18) rotate(4deg)}}
@@ -435,12 +392,97 @@ summary{cursor:pointer;font-weight:900}
 @keyframes cdA{0%{transform:rotate(-45deg) scale(.4);opacity:0}60%{transform:rotate(12deg) scale(1.15);opacity:1}100%{transform:rotate(0) scale(1)}}
 @keyframes cdB{0%{transform:translateY(-140px);opacity:0}55%{transform:translateY(14px);opacity:1}75%{transform:translateY(-8px)}100%{transform:none}}
 @keyframes cdC{0%{transform:rotateY(180deg) scale(.3);opacity:0}70%{transform:rotateY(0) scale(1.25)}100%{transform:scale(1)}}
-.podium{padding-top:40px}
-.pst{box-shadow:none!important}
-.pst1{height:104px}.pst2{height:76px}.pst3{height:56px}
 .rkrow{background:var(--sf2);border:0}.rkrow.me{border:2px solid var(--ac)}
 .rkbar{background:var(--sf)}.rkbar i{background:var(--ac)}
 .cfx2{position:absolute;bottom:110px}
+/* ===== 1位の演出（ランキングの表彰台・バトルの勝敗） =====
+   画面は通信のたびに描き直されるので、始まってからの時間を --e に入れて、動きが最初に戻らないようにする。 */
+.pdm{position:relative;overflow:hidden;border-radius:18px;margin:12px -8px 12px;padding:62px 8px 0;color:#fff;background:radial-gradient(90% 60% at 50% 36%,#5a3a12 0,#2a1a3a 46%,#0c0a20 100%);isolation:isolate}
+.pdm::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:linear-gradient(0deg,rgba(12,10,32,.75),transparent);z-index:5;pointer-events:none}
+.beam{position:absolute;top:-30px;width:120px;height:420px;background:linear-gradient(180deg,rgba(255,240,190,.5),rgba(255,226,140,.12) 60%,transparent);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;z-index:-1;pointer-events:none;animation:beamL 5s ease-in-out infinite alternate;animation-delay:var(--e)}
+.beam.l{left:-8px}.beam.r{right:-8px;animation-name:beamR}
+.gdust{position:absolute;inset:0;z-index:4;pointer-events:none}
+.gdust i{position:absolute;bottom:20px;width:4px;height:4px;border-radius:50%;background:#ffe9a3;box-shadow:0 0 6px 1px rgba(255,214,102,.8);opacity:0;animation:gdust 4s linear infinite}
+.pdm-row{display:grid;grid-template-columns:1fr 1.36fr 1fr;align-items:end;gap:5px}
+.pdc{min-width:0;display:flex;flex-direction:column;align-items:center;position:relative}
+.pdc1{z-index:2}
+.pdf,.vic-f,.vic-up,.vic-dn,.vs-side,.kfx-fig{will-change:transform}
+.pdf{position:relative;animation:pdIn .55s cubic-bezier(.2,1.3,.4,1) both;cursor:pointer}
+.pdc1 .pdf{animation:heroIn .6s cubic-bezier(.3,1.25,.5,1) both}
+.pdt{position:relative;z-index:3;max-width:100%;text-align:center;animation:pdIn .4s ease-out both}
+.pdn{position:relative;z-index:3;font-size:12px;font-weight:900;line-height:1.3;text-align:center;max-width:100%;overflow-wrap:anywhere;margin-top:4px}
+.pdc1 .pdn{display:inline-block;font-size:14px;color:#4a2c00;padding:4px 12px;border-radius:8px;background:linear-gradient(180deg,#fff6cf,#f6cf5b 55%,#d99a1c);box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+.pdv{font-size:12px;color:#d9d3ee;margin:2px 0 6px}.pdv b{font-size:15px;color:#fff}
+.pdc1 .pdv b{font-size:24px;line-height:1.2;color:#ffe08a}
+.pdb{position:relative;width:100%;margin-top:9px;display:grid;place-items:center;font-size:26px;font-weight:900;animation:pdUp .5s cubic-bezier(.2,.9,.3,1) both;transform-origin:50% 100%}
+.pdb::before{content:"";position:absolute;left:0;right:0;top:-9px;height:9px;clip-path:polygon(7% 0,93% 0,100% 100%,0 100%);background:var(--tp)}
+.pdb1{--tp:#fff3c0;height:104px;font-size:52px;background:linear-gradient(90deg,rgba(255,255,255,.3),transparent 18% 82%,rgba(90,50,0,.35)),linear-gradient(180deg,#f9d566,#d9981f 60%,#8f5a0c);color:#6b3f00}
+.pdb2{--tp:#f4f7fb;height:70px;background:linear-gradient(90deg,rgba(255,255,255,.3),transparent 18% 82%,rgba(20,30,50,.35)),linear-gradient(180deg,#ccd5e1,#8a96a8 65%,#566174);color:#364152}
+.pdb3{--tp:#f3c6a0;height:50px;background:linear-gradient(90deg,rgba(255,255,255,.25),transparent 18% 82%,rgba(60,20,0,.35)),linear-gradient(180deg,#d9935c,#a85f2c 65%,#6d3913);color:#532706}
+.glint{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.glint::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-120%);animation:glint 3.6s ease-in-out infinite;animation-delay:calc(1.6s + var(--e))}
+.halo{position:absolute;left:50%;top:46%;width:300px;height:300px;margin:-150px 0 0 -150px;z-index:-1;pointer-events:none;animation:vpop .5s ease-out both}
+.halo::before,.halo::after{content:"";position:absolute;inset:0;border-radius:50%}
+.halo::before{background:repeating-conic-gradient(rgba(255,220,120,.42) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:kspin 18s linear infinite}
+.halo::after{background:radial-gradient(circle,rgba(255,232,160,.75),rgba(255,200,80,.25) 38%,transparent 62%)}
+.laurel{position:absolute;left:50%;bottom:-4px;width:172px;margin-left:-86px;z-index:-1;pointer-events:none;animation:vpop .6s cubic-bezier(.2,1.5,.4,1) both}
+.kcrown{position:absolute;left:50%;top:-38px;width:66px;margin-left:-33px;z-index:4;pointer-events:none;animation:crownIn .7s cubic-bezier(.3,1.2,.5,1) both}
+.kcrown svg{display:block;width:100%;height:auto;overflow:visible;animation:crownbob 2.2s ease-in-out infinite;animation-delay:var(--e)}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff,#ffe9a8 40%,transparent 75%);opacity:0;z-index:6;pointer-events:none;animation:flash .7s ease-out both}
+.fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:430;pointer-events:none}
+.kfx{position:fixed;inset:0;z-index:415;display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center;cursor:pointer;background:radial-gradient(circle at 50% 44%,#6b4310 0,#2b1836 42%,#080614 85%);animation:bfin .25s ease both}
+.kfx-in{position:relative;isolation:isolate;width:min(340px,90%)}
+.kfx .halo{width:620px;height:620px;margin:-310px 0 0 -310px}
+.kfx .laurel{width:290px;margin-left:-145px;bottom:-14px}
+.kfx .kcrown{width:104px;margin-left:-52px;top:-62px}
+.kfx-fig{position:relative;display:inline-block;margin:78px 0 22px;animation:heroIn .6s cubic-bezier(.3,1.25,.5,1) both}
+.gold{background:linear-gradient(180deg,#fffbe6 8%,#ffe07a 42%,#d8921a 58%,#ffeeb0 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kfx-t{font-size:50px;font-weight:900;line-height:1.2;animation:slam .5s cubic-bezier(.2,1.2,.4,1) both}
+.kfx-s{font-weight:900;font-size:15px;color:#ffe9b0;letter-spacing:1px}
+.kfx-n{font-weight:900;font-size:17px;margin-top:4px}
+.kfx .btn{margin-top:20px;background:linear-gradient(180deg,#ffe58a,#e0a126);color:#4a2c00}
+.vs-stage{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;margin:4px 0 14px;padding:16px 8px 12px;border-radius:20px;color:#fff;background:#0b1030}
+.vs-stage::before,.vs-stage::after{content:"";position:absolute;inset:0;z-index:-1}
+.vs-stage::before{background:radial-gradient(circle at 22% 60%,#4c8dff,#1b3fae 45%,#0c1c5c);clip-path:polygon(0 0,57% 0,43% 100%,0 100%);animation:vsInL .45s ease-out both;animation-delay:var(--e)}
+.vs-stage::after{background:radial-gradient(circle at 78% 60%,#ff6a6a,#b3203f 45%,#560b2b);clip-path:polygon(58% 0,100% 0,100% 100%,44% 100%);animation:vsInR .45s ease-out both;animation-delay:var(--e)}
+.vs-side{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.vs-name{font-weight:900;font-size:14px;margin-top:6px;text-align:center;overflow-wrap:anywhere}
+.vs-l{animation:vsInL .55s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(.15s + var(--e))}
+.vs-r{animation:vsInR .55s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(.15s + var(--e))}
+.vs-mid{align-self:center;flex:none;width:76px;text-align:center;font-size:50px;line-height:1.3;font-weight:900;font-style:italic;padding-right:6px;animation:slam .45s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(.6s + var(--e))}
+.vic{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;padding:18px 12px 14px;text-align:center;color:#fff;margin-bottom:12px;background:radial-gradient(100% 70% at 50% 46%,#6b4310 0,#33193f 48%,#0c0a20 100%)}
+.vic.lose{background:linear-gradient(180deg,#141b30,#2b3856)}
+.vic.tie{background:radial-gradient(100% 70% at 50% 46%,#1b6a8c,#123457 55%,#0a1430)}
+.vic-t{font-size:46px;line-height:1.25;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.vic-t span{display:inline-block;animation:slam .45s cubic-bezier(.2,1.2,.4,1) both}
+.vic.lose .vic-t{font-size:34px;color:#b9c4de}.vic.tie .vic-t{color:#d6f4ff}
+.vic-row{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:52px}
+.vic.lose .vic-row{margin-top:40px}.vic.tie .vic-row{margin-top:10px;gap:24px}
+.vic-f{position:relative;animation:heroIn .6s cubic-bezier(.3,1.25,.5,1) both;animation-delay:calc(.35s + var(--e))}
+.vic-f>div:last-child{transform-origin:50% 100%}
+.vic-up{animation:joy 1.3s ease-in-out infinite;animation-delay:calc(1.6s + var(--e))}
+.vic-dn{filter:grayscale(.55) brightness(.8);animation:droop 2.4s ease-in-out infinite alternate;animation-delay:var(--e)}
+.vic .kcrown.sm{width:44px;margin-left:-22px;top:-26px}
+.vic-say{position:relative;z-index:3;display:inline-block;background:#fff;color:#1f2937;font-weight:900;font-size:15px;border-radius:14px;padding:7px 14px;margin-top:12px;animation:vpop .4s both;animation-delay:calc(1.3s + var(--e))}
+.vic-sc{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.vic-sc>div{min-width:0;border-radius:12px;padding:8px 6px;background:rgba(255,255,255,.09);font-size:12px;overflow-wrap:anywhere}
+.vic-sc b{display:block;font-size:16px;margin-top:2px}
+.vic-sc .w{background:linear-gradient(180deg,#fff0b5,#eebb45);color:#4a2c00}
+@keyframes beamL{from{transform:rotate(-34deg)}to{transform:rotate(-8deg)}}
+@keyframes beamR{from{transform:rotate(34deg)}to{transform:rotate(8deg)}}
+@keyframes gdust{0%{transform:translateY(0);opacity:0}15%{opacity:1}70%{opacity:.8}100%{transform:translate(12px,-300px);opacity:0}}
+@keyframes pdIn{from{transform:translateY(40px);opacity:0}}
+@keyframes pdUp{from{transform:scaleY(0)}}
+@keyframes heroIn{0%{transform:translateY(-150px) scale(1.25);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes crownIn{0%{transform:translateY(-140px) rotate(-50deg);opacity:0}35%{opacity:1}100%{transform:none}}
+@keyframes crownbob{50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes glint{0%{transform:translateX(-120%)}45%,100%{transform:translateX(320%)}}
+@keyframes flash{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
+@keyframes slam{0%{transform:scale(3);opacity:0}100%{transform:none;opacity:1}}
+@keyframes joy{0%,100%{transform:none}30%{transform:translateY(-14px) rotate(-3deg)}60%{transform:none}80%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes droop{from{transform:rotate(1deg)}to{transform:rotate(4deg) translateY(4px)}}
+@keyframes vsInL{from{transform:translateX(-110%)}}
+@keyframes vsInR{from{transform:translateX(110%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .pop{top:56px;right:118px}
 </style>
@@ -486,7 +528,7 @@ const lib=()=>[...mine().filter(x=>!(x.sharedIn&&x.sharedIn[FB.cid()])&&!(x.shar
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),3500)}
 function go(t,s=null){document.querySelectorAll(".cfx,.cfx2").forEach(e=>e.remove());S.tab=t;S.scr=s;S.live=false;S.forceTop=1;if(t!="class"&&t!="study")S.bid=null;if(t!="study")S.hist=false;render()}
 function tabs(){$("#tabs").innerHTML=[["home","ホーム"],["study","勉強"],["make","つくる"],["class","クラス"],["chat","チャット"],["me","マイページ"]].map(([k,l])=>`<button class="${S.tab==k?"on":""} ${k=="make"?"mk":""}" ${S.tab==k?'aria-current="page"':""} onclick="go('${k}')"><span>${ico(k,k=="make"?26:24)}${k=="chat"&&S.unread?`<em>${S.unread>99?"99+":S.unread}</em>`:""}</span>${l}</button>`).join("")}
-function render(){if(S.tab=="chat")S.unread=0;tabs();$("#layer").innerHTML="";const m=$("#main"),y=m.scrollTop,key=S.tab+"|"+S.scr,keep=!S.forceTop&&key===S.lastKey;S.forceTop=0;S.lastKey=key;if(S.off){m.innerHTML=`<h1>暗トレ</h1><div class="card">招待メールのリンクからログインして開いてください。ログインできていない、または参加が許可されていない状態です。</div>`;return}
+function render(){if(S.tab=="chat")S.unread=0;tabs();$("#layer").innerHTML="";const m=$("#main"),y=m.scrollTop,key=S.tab+"|"+S.scr,keep=!S.forceTop&&key===S.lastKey;S.forceTop=0;S.lastKey=key;if(S.tab!="class"||S.bid||(S.ct||"rank")!="rank")S.podT=null;if(!S.bid)S.vicT=S.vsT=null;if(S.off){m.innerHTML=`<h1>暗トレ</h1><div class="card">招待メールのリンクからログインして開いてください。ログインできていない、または参加が許可されていない状態です。</div>`;return}
 if(!S.ready){m.innerHTML=loadScr();return}
 const cb0=document.getElementById("chatbody");if(cb0){S.chatTop=cb0.scrollTop;S.chatAt=cb0.scrollHeight-cb0.scrollTop-cb0.clientHeight<80}
 const foc=!!((S.live&&S.scr!="done")||S.bid);$("#app").classList.toggle("focus",foc);m.classList.toggle("fill",S.tab=="chat");const nh=(S.live?"":groupBar())+(S.bid?battleScr:({home,study,make,class:cls,chat:chatPage,me:mypage})[S.tab])();if(keep&&S.scr=="avatar"&&!S.bid){const n=m.cloneNode(false);n.innerHTML=nh;patch(m,n)}else m.innerHTML=nh;m.scrollTop=keep?y:0;if(S.live){bindCard();bindRed()}if(S.tab=="chat")paintChat();if(S.ready){hideSplash();if(!S.bsch){S.bsch=1;setTimeout(()=>maybeBonus(),1500)}}}
@@ -1399,13 +1441,35 @@ return `<div class="card"><div class="row sp"><b>がんばりグラフ</b><span 
 function togHid(){const me=S.M[S.me.id]||{},v=!me.hid;S.db.doc("members/"+S.me.id).update({hid:v}).then(()=>{me.hid=v;toast(v?"がんばり数を、かくしました":"がんばり数を、見せます");render()}).catch(()=>toast("変更できませんでした"))}
 function todayLeader(){const today=dk(),me=S.me.id;let best=null,bv=0;Object.values(S.M).forEach(m=>{if(m.hid&&m.id!=me)return;let v=m.dy==today?(m.dn||0):0;if(m.id==me&&S.priv.stats)v=Math.max(v,((((S.priv.stats.days||{})[today])||{}).n)||0)+(S.sd2?S.sd2.n:0);if(v>bv){bv=v;best=m.id}});return bv>0?best:null}
 function winStats(){const o={};(S.bts||[]).forEach(b=>{if(b.st!="done"||!b.from||!b.to)return;[b.from,b.to].forEach(u=>{o[u]=o[u]||{n:0,w:0}});o[b.from].n++;o[b.to].n++;if(b.w&&b.w!="tie"&&o[b.w])o[b.w].w++});return o}
+/* ===== 1位の演出 ===== */
+const LEAD='<b style="color:var(--gold)">👑 リード中</b>';
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* 演出の開始時刻をおぼえる。同じ key のあいだは描き直しても続きから動く。はじめてのときだけ first() を呼ぶ */
+function fxAt(slot,key,first){let a=S[slot];if(!a||a.k!=key){a=S[slot]={k:key,t:Date.now()};if(first)first()}return "--e:-"+(Date.now()-a.t)+"ms"}
+const fxD=s=>`animation-delay:calc(${s}s + var(--e))`;
+const CROWN=`<svg viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="kcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd84f"/><stop offset=".62" stop-color="#d08a12"/><stop offset=".8" stop-color="#ffe48a"/><stop offset="1" stop-color="#a8650a"/></linearGradient><linearGradient id="kcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffefa6"/><stop offset=".5" stop-color="#e2a322"/><stop offset="1" stop-color="#8f560a"/></linearGradient></defs><path d="M22 60Q60 48 98 60L96 66H24Z" fill="#7a1230"/><path d="M14 66L6 22L33 44L60 8L87 44L114 22L106 66Q60 54 14 66Z" fill="url(#kcg)" stroke="#8a5208" stroke-width="2" stroke-linejoin="round"/><path d="M14 64Q60 52 106 64L104 79Q60 68 16 79Z" fill="url(#kcb)" stroke="#8a5208" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="20" r="5.500" fill="url(#kcg)" stroke="#8a5208" stroke-width="1.500"/><circle cx="60" cy="7" r="6.500" fill="url(#kcg)" stroke="#8a5208" stroke-width="1.500"/><circle cx="114" cy="20" r="5.500" fill="url(#kcg)" stroke="#8a5208" stroke-width="1.500"/><path d="M60 30l8 11-8 11-8-11z" fill="#e11d48" stroke="#8a0f2e" stroke-width="1.200"/><path d="M60 30l3 11-3 11-8-11z" fill="#ff8fa6" opacity=".7"/><ellipse cx="60" cy="66" rx="7" ry="4.500" fill="#2563eb" stroke="#1e3a8a"/><ellipse cx="34" cy="69" rx="5" ry="3.800" fill="#10b981" stroke="#065f46"/><ellipse cx="86" cy="69" rx="5" ry="3.800" fill="#10b981" stroke="#065f46"/><path d="M57 64q3-2 6 0M32 67.500q2-1.500 4 0M84 67.500q2-1.500 4 0" stroke="#fff" stroke-width="1.300" fill="none" stroke-linecap="round" opacity=".9"/></svg>`;
+const LAUREL=(()=>{let h="";for(let i=0;i<9;i++){const a=(100+i*15.5)*Math.PI/180,x=100+82*Math.cos(a),y=100+82*Math.sin(a),r=a*180/Math.PI+90,k=1-i*.045;[-32,32].forEach(t=>{h+=`<path d="M0 0Q9 -11 25 0Q9 11 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r+t).toFixed(1)}) scale(${k.toFixed(2)})" fill="${t<0?"#ffdf7e":"#c98a1c"}" stroke="#8a5a10" stroke-width=".8"/>`})}return `<svg viewBox="-12 -6 224 200" style="display:block;width:100%;overflow:visible" aria-hidden="true"><g>${h}</g><g transform="matrix(-1 0 0 1 200 0)">${h}</g></svg>`})();
+const gdust=n=>`<div class="gdust">${[...Array(n)].map((_,i)=>`<i style="left:${(i*37+9)%97}%;${fxD((i*.83)%4)};animation-duration:${3.4+(i*7%5)*.5}s"></i>`).join("")}</div>`;
+/* 画面いっぱいの紙ふぶき。左右の下から打ち上げて、ひらひら落とす */
+function party(cols,n=130){if(calm())return;document.querySelectorAll(".fxcv").forEach(e=>e.remove());const c=document.createElement("canvas");c.className="fxcv";document.body.appendChild(c);const g=c.getContext("2d"),r=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;if(!g){c.remove();return}c.width=w*r;c.height=h*r;
+const R=Math.random,k=Math.sqrt(h/800),ps=[...Array(n)].map((_,i)=>{const l=i%2,a=(58+R()*30)*Math.PI/180,v=(620+R()*720)*k;return{x:l?-8:w+8,y:h*.8,vx:Math.cos(a)*v*(l?1:-1)*.75,vy:-Math.sin(a)*v,s:5+R()*6,q:R()<.25?2.4:.6,c:cols[i%cols.length],a:R()*6.3,va:(R()-.5)*9,f:R()*6.3,vf:5+R()*8,d:R()*.22}});
+let t0=0,pt=0;const step=t=>{if(!c.isConnected)return;if(!t0)t0=pt=t;const T=(t-t0)/1000,dt=Math.min(.04,(t-pt)/1000);pt=t;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);let on=0;
+for(const p of ps){if(T<p.d){on=1;continue}const dr=Math.exp(-1.5*dt);p.vx*=dr;p.vy=p.vy*dr+760*k*dt;p.x+=(p.vx+Math.sin(p.f)*26)*dt;p.y+=p.vy*dt;p.a+=p.va*dt;p.f+=p.vf*dt;if(p.y>h+20)continue;on=1;const z=Math.cos(p.f);g.save();g.translate(p.x,p.y);g.rotate(p.a);g.scale(1,z);g.globalAlpha=Math.min(1,Math.max(0,(5-T)/.8));g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s*p.q/2,p.s,p.s*p.q);if(z>.75){g.fillStyle="rgba(255,255,255,.55)";g.fillRect(-p.s/2,-p.s*p.q/2,p.s,p.s*p.q)}g.restore()}
+if(on&&T<5)requestAnimationFrame(step);else c.remove()};requestAnimationFrame(step)}
+const GOLDS=["#ffd84f","#fff0b0","#e0a126","#ffffff","#ff8fa6","#8ec5ff"];
+function fanfare(){if(!cfg("snd"))return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state=="suspended")actx.resume();const t=actx.currentTime;[[523,0,.14],[523,.15,.1],[523,.27,.1],[659,.4,.2],[784,.6,.2],[1047,.82,.7],[784,.82,.7],[659,.82,.7]].forEach(([f,d,l])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.1,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+l+.03)})}catch(e){}}
+/* 自分が今日の1位になったとき、1日1回だけ出す */
+function kingFx(n){if(document.querySelector(".kfx"))return;const ch=S.priv.avatar&&S.priv.avatar.v==2?S.priv.avatar:(S.M[S.me.id]||{}).ch,o=document.createElement("div");o.className="kfx";o.style.cssText="--e:0s";o.setAttribute("role","dialog");o.setAttribute("aria-label","今日の1位になりました");
+o.innerHTML=`<div class="kfx-in"><div class="kfx-s">いま、クラスでいちばん！</div><div class="kfx-t gold" style="${fxD(.15)}">今日の1位</div><div class="kfx-fig" style="${fxD(.6)}"><div class="halo" style="${fxD(.6)}"></div><div class="laurel" style="${fxD(1)}">${LAUREL}</div><div class="kcrown" style="${fxD(1.1)}">${CROWN}</div>${ch&&ch.v==2?avatarSVG({...ch,po:"dooya"},{w:168,nobg:true}):`<div style="font-size:110px">🙂</div>`}</div><div class="kfx-n">${esc(bnm(S.me.id))}　<span class="gold" style="font-size:26px">${n}問</span></div><button class="btn">やったね！</button></div><div class="flash" style="${fxD(1)}"></div>${gdust(16)}`;
+const end=()=>{if(!o.isConnected)return;o.remove();if(S.tab=="class"&&!S.bid&&!$("#layer").innerHTML){S.podT=null;render()}};o.onclick=end;document.body.appendChild(o);o.querySelector("button").focus({preventScroll:true});fanfare();setTimeout(()=>{if(o.isConnected)party(GOLDS,170)},1050)}
 function boardCard(){const today=dk(),mode=["all","win"].includes(S.bd)?S.bd:"day",me=S.me.id,st=S.priv.stats||{},U=mode=="win"?"勝":"問",WS=winStats();
 const ms=Object.values(S.M).map(m=>{const isMe=m.id==me,ws=WS[m.id]||{n:0,w:0};let v;if(mode=="win")v=ws.w;else{v=mode=="day"?(m.dy==today?(m.dn||0):0):(m.tot||0);if(isMe&&S.priv.stats)v=Math.max(v,mode=="day"?(((st.days||{})[today]||{}).n||0):(st.tot||0));v=v+(isMe&&S.sd2?S.sd2.n:0)}return{m,isMe,hid:!!m.hid&&!isMe,v,n:ws.n}}).filter(x=>!x.hid&&(mode=="win"?x.v>0:x.v>=0)).sort((a,b)=>b.v-a.v||b.n-a.n);
 const idx=ms.findIndex(x=>x.isMe),top=ms[0]&&ms[0].v>0?ms[0]:null,mx=Math.max(1,...ms.map(x=>x.v));
-if(mode=="day"&&top&&top.isMe&&(S.priv.tst||{}).kingDay!=today)tstSave({kingN:((S.priv.tst||{}).kingN||0)+1,kingDay:today});
+if(mode=="day"&&top&&top.isMe&&S.privOk&&(S.priv.tst||{}).kingDay!=today&&S.kingD!=today){S.kingD=today;tstSave({kingN:((S.priv.tst||{}).kingN||0)+1,kingDay:today});setTimeout(()=>kingFx(top.v),250)}
 const pc=(m,w,po,nb)=>{const ch=m.ch&&m.ch.v==2?{...m.ch,po}:null;return ch?avatarSVG(ch,{w,nobg:nb}):`<div style="font-size:${Math.round(w*.5)}px">🙂</div>`};
-const pod=(x,rk)=>{if(!x||!(x.v>0))return `<div class="podc"></div>`;const f=rk==0;return `<div class="podc"><div class="pav${f?" pav1":""}">${f?`<div class="rays"></div><div class="crownbig"><svg viewBox="0 0 60 38" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))"><path d="M4 30L8 10L20 22L30 4L40 22L52 10L56 30Z" fill="#fde047" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="29" width="52" height="7" rx="2" fill="#f59e0b" stroke="#b45309" stroke-width="1.6"/><circle cx="8" cy="10" r="2.8" fill="#ef4444"/><circle cx="30" cy="4" r="3" fill="#38bdf8"/><circle cx="52" cy="10" r="2.8" fill="#ef4444"/><circle cx="20" cy="22" r="2" fill="#a78bfa"/><circle cx="40" cy="22" r="2" fill="#a78bfa"/></svg></div><div class="kbody">${pc(x.m,116,"dooya",true)}<span class="kspark" style="left:2%;top:6%">✨</span><span class="kspark" style="right:4%;top:18%;animation-delay:.6s">⭐</span><span class="kspark" style="left:10%;bottom:14%;animation-delay:1.1s">✨</span></div>`:pc(x.m,72,"armcross",true)}</div><div class="pname">${f?"👑 ":""}${esc(x.m.name||"友達")}${x.isMe?"（あなた）":""}</div><div class="pv">${x.v}${U}</div><div class="pst pst${rk+1}"><b>${rk+1}</b></div></div>`};
-const podium=`<div class="podium">${pod(ms[1],1)}${pod(ms[0],0)}${pod(ms[2],2)}</div>`;
+const fxe=top?fxAt("podT",mode+"|"+top.m.id,()=>setTimeout(()=>{if(S.podT&&!document.querySelector(".kfx"))party(GOLDS,90)},1450)):"";
+const pod=(x,rk)=>{if(!x||!(x.v>0))return `<div class="pdc"></div>`;const f=rk==0,t=[.75,.4,.1][rk];return `<div class="pdc${f?" pdc1":""}"><div class="pdf" style="${fxD(t+.3)}" onclick="prof('${x.m.id}')">${f?`<div class="halo" style="${fxD(1.3)}"></div><div class="laurel" style="${fxD(1.4)}">${LAUREL}</div><div class="kcrown" style="${fxD(1.5)}">${CROWN}</div>`:""}${pc(x.m,f?118:74,f?"dooya":"armcross",true)}</div><div class="pdt" style="${fxD(t+.45)}"><div class="pdn">${esc(x.m.name||"友達")}${x.isMe?"（あなた）":""}</div><div class="pdv"><b>${x.v}</b>${U}</div></div><div class="pdb pdb${rk+1}" style="${fxD(t)}">${rk+1}${f?`<div class="glint"></div>`:""}</div></div>`};
+const podium=`<div class="pdm" style="${fxe}"><i class="beam l"></i><i class="beam r"></i><div class="pdm-row">${pod(ms[1],1)}${pod(ms[0],0)}${pod(ms[2],2)}</div>${gdust(12)}<div class="flash" style="${fxD(1.3)}"></div></div>`;
 const row=x=>{const rk=ms.indexOf(x);return `<div class="rkrow${x.isMe?" me":""}"><div class="rkn">${rk+1}</div>${av(x.m.id,online(x.m))}<div class="rkname"><b>${esc(x.m.name||"友達")}${x.isMe?"（あなた）":""}</b></div><div class="rkv">${x.v}${U}</div>${x.isMe?"":`<button class="stamp" aria-label="応援" onclick="cheer('${x.m.id}','👏')">👏</button>`}<div class="rkbar"><i style="width:${Math.round(x.v/mx*100)}%"></i></div></div>`};
 const tabs=[["day","今日"],["all","合計"],["win","勝利"]].map(([k,l])=>`<button class="chip" style="${mode==k?"background:var(--g);color:#fff":"background:var(--bg);color:var(--mu);border:1px solid var(--ln)"}" onclick="S.bd='${k}';render()">${l}</button>`).join("");
 const rest=ms.slice(3,8).map(row).join("")+(idx>=8?`<div class="mu" style="text-align:center;font-size:12px">…</div>`+row(ms[idx]):"");
@@ -1570,7 +1634,7 @@ async function rankUpdate(w){if(!S.me)return;const r=rankState();let nr={...r},g
  S.priv.rank=nr;
  S.db.collection("data/users/"+S.me.id).doc("rank").set(nr).catch(()=>{});
  S.db.doc("members/"+S.me.id).update({lg:nr.lg}).catch(()=>{});
- if(promo)setTimeout(()=>rankPromoFx(nr.lg),900);
+ if(promo)setTimeout(()=>rankPromoFx(nr.lg),3600);
  else if(gain)toast(gain>0?`🏆 +${gain} RP`:`${gain} RP`);
  render()}
 function rankPromoFx(lg){const o=document.createElement("div");o.className="bfx";o.innerHTML=`<div class="bbox" style="text-align:center"><div class="mu" style="color:#fde68a;font-weight:900">昇格！</div><div class="lgbig lg-${lg}">${LGN[lg]}リーグ</div><div class="mu" style="color:#fbcfe8;margin-top:6px">+1000🪙</div><div class="mu" style="font-size:11px;margin-top:10px">タップで閉じる</div></div>`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),4000)}
@@ -1654,24 +1718,27 @@ const last=S.bi==n-1,t=Date.now()-b.go,me=S.me.id;if(last){clearInterval(S.tk);S
 try{await S.db.doc("battles/"+b.id).update({["p."+me]:{i:last?n:S.bi+1,ok:S.bok,t,done:last}})}catch(e){toast("送れませんでした")}
 setTimeout(()=>{if(last){batCheckEnd(b.id)}else{S.bi++;S.bsel=null}render()},900)}
 function batQBody(q,sel){return `<div style="font-size:19px;font-weight:900;margin:14px 0;line-height:1.55">${esc(q.q)}</div><div style="display:grid;gap:8px">${q.o.map((x,i)=>`<button class="btn sub" ${sel!=null?"disabled":""} onclick="batAns(${i})" style="${sel!=null&&i==q.a?"background:#16a34a;color:#fff":sel==i?"background:#dc2626;color:#fff":""}">${esc(x)}</button>`).join("")}</div>${sel==null?`<button class="btn ghost" style="margin-top:8px" onclick="batAns(-1)">❓ わからない</button>`:""}`}
-function vsCard(b,me,opp){const A=(S.M[me]||{}).ch,B=(S.M[opp]||{}).ch,av2=(ch,w)=>ch&&ch.v==2?avatarSVG(ch,{w,round:"16px"}):`<div style="font-size:${Math.round(w*.5)}px">🙂</div>`;
-return `<div class="vs-stage"><div class="vs-side vs-l">${av2(A,96)}<div class="vs-name">${esc(bnm(me))}</div></div><div class="vs-mid">VS</div><div class="vs-side vs-r">${av2(B,96)}<div class="vs-name">${esc(bnm(opp))}</div></div></div>`}
+function vsCard(b,me,opp){const A=(S.M[me]||{}).ch,B=(S.M[opp]||{}).ch,av2=(ch,w)=>ch&&ch.v==2?avatarSVG(ch,{w,nobg:true}):`<div style="font-size:${Math.round(w*.5)}px">🙂</div>`;
+return `<div class="vs-stage" style="${fxAt("vsT",b.id)}"><div class="vs-side vs-l">${av2(A,104)}<div class="vs-name">${esc(bnm(me))}</div></div><div class="vs-mid gold">VS</div><div class="vs-side vs-r">${av2(B,104)}<div class="vs-name">${esc(bnm(opp))}</div></div><div class="flash" style="${fxD(.7)}"></div></div>`}
 function batRdyLine(rd,me,opp){return `<div class="mu" style="margin-top:10px;font-size:13px">あなた：${rd[me]?"✅ 準備OK":"⏳"}　${esc(bnm(opp))}：${rd[opp]?"✅ 準備OK":"⏳"}</div>`}
 function batPrev(b,Q,i){if(i<0)return "";if(b.mode=="write"){const A=b.a||{},x=A[i+"_"+Q.me],y=A[i+"_"+Q.opp];return `<div class="mu" style="font-size:12px;margin-bottom:6px">前の問題：あなた${x&&x.ok?"⭕":"❌"}　${esc(bnm(Q.opp))}${y&&y.ok?"⭕":"❌"}</div>`}
 const w=Q.win[i];return `<div class="mu" style="font-size:12px;margin-bottom:6px">前の問題：${w==Q.me?"🎉 あなたが正解！":w==Q.opp?"👀 "+esc(bnm(Q.opp))+"さんが正解":"両方とも不正解"}</div>`}
 function vicFx(b,me,opp){const w=b.w,win=w==me,tie=w=="tie",A=S.priv.avatar,myCh=A&&A.v==2?A:(S.M[me]||{}).ch,opCh=(S.M[opp]||{}).ch;
-const L=(ch,sz,cls)=>`<div class="${cls}">${ch&&ch.v==2?avatarSVG(ch,{w:sz,round:"18px"}):`<div style="font-size:${Math.round(sz*.55)}px">🙂</div>`}</div>`;
+const e=fxAt("vicT",b.id,()=>{if(win){fanfare();setTimeout(()=>{if(S.vicT&&S.vicT.k==b.id)party(GOLDS,170)},950)}else if(tie)setTimeout(()=>{if(S.vicT&&S.vicT.k==b.id)party(["#7dd3fc","#e0f2fe","#38bdf8","#fff"],70)},600)});
+const fig=(ch,sz,up)=>`<div class="${up?"vic-up":"vic-dn"}">${ch&&ch.v==2?avatarSVG(ch,{w:sz,nobg:true}):`<div style="font-size:${Math.round(sz*.55)}px">🙂</div>`}</div>`;
 const P=win?["ぼくの勝ち！やったー！","見たか！！","かんぱーい🎉","天才かも…！","えへへ、また勝っちゃった！"]:tie?["いい勝負だったね！","ほぼ同点！","次はどっちが勝つ？"]:["くやしい〜！","つぎは勝つ！","ドンマイ、ドンマイ…","ううっ、しょんぼり…"];
-const say=P[Math.floor(Math.random()*P.length)];
-const rain=(win||tie)?[...Array(28)].map(()=>{const e=["🎉","🎊","⭐","🏆","✨","🥳","🎈"][Math.floor(Math.random()*7)];return `<span style="left:${Math.round(Math.random()*100)}%;animation-duration:${(2+Math.random()*1.8).toFixed(2)}s;animation-delay:${(Math.random()*1.5).toFixed(2)}s">${e}</span>`}).join(""):"";
-const sweat=(!win&&!tie)?`<div class="sweat"><span style="left:28%">💦</span><span style="left:66%;animation-delay:.7s">💦</span></div>`:"";
-const title=win?"🏆 WINNER!":tie?"🤝 DRAW":"😢 LOSE";
-const mine=win||tie?"vic-char":"lose-char",theirs=win?"lose-char":"vic-char";
-return `<div class="vic-stage ${win?"win":tie?"tie":"lose"}"><div class="confetti">${rain}</div>${sweat}<div class="vic-title">${title}</div><div class="vic-row">${L(myCh,130,mine)}${L(opCh,96,theirs)}</div><div class="vic-say">「${esc(say)}」</div><div class="mu" style="position:relative;margin-top:8px;color:inherit">${esc(bnm(me))} vs ${esc(bnm(opp))}</div></div>`}
+const say=P[[...String(b.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%P.length];
+const title=[...(win?"WINNER!":tie?"DRAW":"LOSE…")].map((c,i)=>`<span class="${win?"gold":""}" style="${fxD((.1+i*.07).toFixed(2))}">${c}</span>`).join("");
+const crown=(sm,t)=>`<div class="kcrown${sm?" sm":""}" style="${fxD(t)}">${CROWN}</div>`;
+const row=win?`<div class="vic-f"><div class="halo" style="${fxD(.7)}"></div><div class="laurel" style="${fxD(.9)}">${LAUREL}</div>${crown(0,1)}${fig(myCh,136,1)}</div><div class="vic-f">${fig(opCh,78,0)}</div>`
+:tie?`<div class="vic-f">${fig(myCh,108,1)}</div><div class="vic-f">${fig(opCh,108,1)}</div>`
+:`<div class="vic-f">${fig(myCh,112,0)}</div><div class="vic-f">${crown(1,.9)}${fig(opCh,96,1)}</div>`;
+const sc=(u,on)=>`<div class="${on?"w":""}">${on?"👑 ":""}${esc(bnm(u))}<b>${batScore(b,u)}</b></div>`;
+return `<div class="vic ${win?"win":tie?"tie":"lose"}" style="${e}">${win?`<i class="beam l"></i><i class="beam r"></i>`:""}<div class="vic-t">${title}</div><div class="vic-row">${row}</div><div class="vic-say">「${esc(say)}」</div><div class="vic-sc">${sc(me,win)}${sc(opp,!win&&!tie)}</div>${win?gdust(14)+`<div class="flash" style="${fxD(.85)}"></div>`:""}</div>`}
 function battleScr(){const b=(S.bts||[]).find(x=>x.id==S.bid);if(!b){S.bid=null;return S.tab=="study"?study():cls()}
 const me=S.me.id,opp=b.from==me?b.to:b.from,m=b.mode||"time",n=b.qs.length,p=b.p||{},rd=b.rdy||{},head=`<button class="btn ghost" style="width:auto;padding:8px 14px;margin-bottom:8px" onclick="S.bid=null;render()">← もどる</button><h1>⚔️ ${esc(bnm(me))} vs ${esc(bnm(opp))}</h1><div class="mu" style="margin-bottom:10px">${esc(b.title)}・${n}問・<span class="mchip m-${m}">${MODE_NAME[m]}</span></div>`;
 const stop=()=>{if(S.cdT2){clearInterval(S.cdT2);S.cdT2=null}};
-if(b.st=="done"){stop();const res=b.w=="tie"?"🤝 引き分け！":b.w==me?"🏆 あなたの勝ち！（+30pt）":"😢 ざんねん…（+5pt）";return `${head}${vicFx(b,me,opp)}<div class="row sp">${esc(bnm(me))}<b>${batScore(b,me)}</b></div><div class="row sp">${esc(bnm(opp))}<b>${batScore(b,opp)}</b></div><div class="mu" style="text-align:center;margin:8px 0">${res}</div><button class="btn" onclick="S.bid=null;render()">もどる</button>`}
+if(b.st=="done"){stop();const res=b.w=="tie"?"🤝 引き分け！":b.w==me?"🏆 あなたの勝ち！（+30pt）":"😢 ざんねん…（+5pt）";return `${head}${vicFx(b,me,opp)}<div class="mu" style="text-align:center;margin:8px 0">${res}</div><button class="btn" onclick="S.bid=null;render()">もどる</button>`}
 if(!rd[me])return `${head}${vsCard(b,me,opp)}<div class="card" style="text-align:center"><div style="font-size:40px">⚔️</div><div class="mu" style="margin:8px 0 12px">準備ができたら押してね。両方そろうと3・2・1でスタート！</div><button class="btn" onclick="batReady()">準備完了！</button>${batRdyLine(rd,me,opp)}</div>`;
 if(rd[opp]&&!b.go&&!(S.goW||{})[b.id]){S.goW=S.goW||{};S.goW[b.id]=1;S.db.doc("battles/"+b.id).update({go:Date.now()+3500}).catch(()=>{})}
 if(!b.go)return `${head}${vsCard(b,me,opp)}<div class="card" style="text-align:center"><div style="font-size:40px">⏳</div><b>相手の準備を待っています…</b>${batRdyLine(rd,me,opp)}</div>`;
@@ -1685,10 +1752,10 @@ if(m=="time"){const a=p[me]||{},o=p[opp]||{};
 if(a.done)return `${head}<div class="card" style="text-align:center"><div style="font-size:40px">⏳</div><b>相手の結果を待っています…</b><div class="mu" style="margin-top:8px">あなた：${batScore(b,me)}</div><div class="mu" style="margin-top:6px">👀 ${esc(bnm(opp))}：${o.done?"✅ 完了！":`${o.i||0} / ${n}問`}</div></div>`;
 const i=S.bi,q=b.qs[i];if(!q)return `${head}<div class="card mu">結果を待っています…</div>`;
 const pb=(x,c)=>`<div class="bar" style="height:8px;margin:3px 0 8px"><i style="width:${Math.min(100,Math.round(x/n*100))}%;background:${c||"var(--ac)"}"></i></div>`;
-return `${head}${go}<div class="card"><div class="row sp"><b>${i+1} / ${n}問</b><span class="chip" id="btimer">${((now-b.go)/1000).toFixed(1)} 秒</span></div><div class="mu" style="font-size:12px;margin-top:8px">🙂 あなた　${i} / ${n}問・✅ ${S.bok}</div>${pb(i,"#f97316")}<div class="mu" style="font-size:12px">👀 ${esc(bnm(opp))}　${o.done?"✅ 完了！":`${o.i||0} / ${n}問・✅ ${o.ok||0}`}</div>${pb(o.i||0,"#3b82f6")}${batQBody(q,S.bsel)}</div>`}
+return `${head}${go}<div class="card"><div class="row sp"><b>${i+1} / ${n}問</b><span class="chip" id="btimer">${((now-b.go)/1000).toFixed(1)} 秒</span></div><div class="mu" style="font-size:12px;margin-top:8px">${S.bok>(o.ok||0)?LEAD:"🙂"} あなた　${i} / ${n}問・✅ ${S.bok}</div>${pb(i,"#f97316")}<div class="mu" style="font-size:12px">${(o.ok||0)>S.bok?LEAD:"👀"} ${esc(bnm(opp))}　${o.done?"✅ 完了！":`${o.i||0} / ${n}問・✅ ${o.ok||0}`}</div>${pb(o.i||0,"#3b82f6")}${batQBody(q,S.bsel)}</div>`}
 const Q=batQ(b);if(Q.done)return `${head}<div class="card mu" style="text-align:center">全問おわりました！結果を待っています…</div>`;
 const q=b.qs[Q.cur],A=(b.a||{})[Q.cur+"_"+me];
-const top=`<div class="row sp"><b>${Q.cur+1} / ${n}問</b><span class="chip" id="btimer">${((now-b.go)/1000).toFixed(1)} 秒</span></div><div class="mu" style="font-size:12px;margin-top:8px">🙂 あなた ✅ ${Q.wm}　👀 ${esc(bnm(opp))} ✅ ${Q.wo}</div>${batPrev(b,Q,Q.cur-1)}`;
+const top=`<div class="row sp"><b>${Q.cur+1} / ${n}問</b><span class="chip" id="btimer">${((now-b.go)/1000).toFixed(1)} 秒</span></div><div class="mu" style="font-size:12px;margin-top:8px">${Q.wm>Q.wo?LEAD:"🙂"} あなた ✅ ${Q.wm}　${Q.wo>Q.wm?LEAD:"👀"} ${esc(bnm(opp))} ✅ ${Q.wo}</div>${batPrev(b,Q,Q.cur-1)}`;
 if(A)return `${head}${go}<div class="card">${top}<div style="font-size:18px;font-weight:800;margin:12px 0;line-height:1.5">${esc(q.q)}</div><div class="mu" style="text-align:center;margin-top:10px">${A.ok?"⭕ 答えました！":"❌ 答えました"}・⏳ 相手の回答を待っています…</div></div>`;
 if(m=="rush")return `${head}${go}<div class="card">${top}${batQBody(q,null)}</div>`;
 return `${head}${go}<div class="card">${top}<div style="font-size:18px;font-weight:800;margin:12px 0;line-height:1.5">${esc(q.q)}</div><input id="bwi" autocomplete="off" placeholder="答えを入力" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();batWrite()}" style="${IN}width:100%"><div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1" onclick="batWrite()">送る</button><button class="btn ghost" style="flex:1" onclick="batAns(-1)">❓ わからない</button></div></div>`}
