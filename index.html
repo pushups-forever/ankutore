@@ -162,6 +162,20 @@ summary{cursor:pointer;font-weight:900}
 .mrw input{width:100%;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg)}
 .mrw input:nth-of-type(2){grid-column:1}.mrw button{grid-row:1;grid-column:2;height:44px;color:var(--mu);display:grid;place-items:center}
 
+.im-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 16px;border:2px dashed var(--mu);border-radius:16px;background:var(--bg);text-align:center;cursor:pointer;margin-bottom:10px}
+.im-drop b{font-size:19px}.im-drop span{font-size:13px;color:var(--mu);line-height:1.6}.im-drop.sm{padding:14px;font-weight:900}
+.im-drop input,.im-cam input{position:absolute;opacity:0;width:1px;height:1px}.im-cam{display:block;text-align:center;cursor:pointer}
+.im-drop:focus-within,.im-cam:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+.im-say{font-weight:900;font-size:14px;margin:12px 0 6px}
+.im-pg{padding:14px 0 0;margin-top:14px;border-top:1px solid var(--ln)}.im-pg>.row img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none}
+.im-it{padding:12px 0 6px;border-bottom:1px solid var(--ln)}.im-it:last-child{border-bottom:0}
+.im-tx{font-size:17px;line-height:2.1;overflow-wrap:anywhere}.im-tx.im-no{opacity:.5}
+.im-w{display:inline;font:inherit;color:inherit;padding:5px 1px;border-radius:6px;overflow-wrap:anywhere;text-align:left}
+.im-nb{white-space:nowrap}.im-w.on{background:#c2343a;color:#fff;font-weight:900;padding:5px 6px}.im-w.low{text-decoration:underline wavy var(--gold);text-underline-offset:5px}
+.im-ac{display:flex;align-items:center;gap:2px;min-height:40px}.im-ic{padding:10px;font-size:13px;font-weight:700;color:var(--mu)}
+.im-low{font-size:12px;font-weight:900;color:var(--gold)}.im-crop{display:block;max-width:100%;max-height:300px;border-radius:10px;margin:4px 0 10px}
+.im-it textarea{display:block;width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;font-size:16px;line-height:1.6}.im-it .btn{margin:0;flex:1}
+
 /* ===== 着せかえ・マイページ ===== */
 .stage,.avstage{position:relative;overflow:hidden;border-radius:20px;background:var(--sf2);display:flex;flex-direction:column;align-items:center}
 .stage{padding:18px 0}
@@ -480,7 +494,7 @@ function hideSplash(){const sp=document.getElementById("splash");if(sp&&!sp.clas
 setTimeout(hideSplash,4500);
 function loadScr(){const tips=["💡 連続で正解すると、キャラが応援してくれるよ","⚔️ 友達と早押しバトルができるよ","🟥 赤シートは、下にずらして使えるよ","🏆 今の1位は表彰台で輝くよ","🗂️ 教材はフォルダにまとめられるよ","🔥 毎日つづけると称号がもらえるよ","🎯 わからないときは「わからない」でOK"];const t=tips[Math.floor(Math.random()*tips.length)],A=(S.priv||{}).avatar;return `<div class="loadwrap"><div class="ljump">${A&&A.v==2?avatarSVG(A,{w:110,round:"16px"}):"🙂"}</div><h1 style="margin:8px 0 2px">暗トレ</h1><div class="ldots"><span></span><span></span><span></span></div><div class="mu" style="margin-top:14px">${t}</div>${Date.now()-S.t0>9000?`<button class="btn sub" style="margin-top:24px" onclick="location.reload()">読み込みなおす</button>`:""}</div>`}
 setTimeout(()=>{if(!S.ready&&!S.off&&S.me)render()},9500);
-function later(){clearTimeout(later.t);later.t=setTimeout(()=>{if(!S.ready)return;syncAv();syncStats();syncTitles();settleBattles();if((S.live&&S.scr!="done")||S.gen||$("#layer").innerHTML||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))return;const y=$("#main").scrollTop;render();$("#main").scrollTop=y},200)}
+function later(){clearTimeout(later.t);later.t=setTimeout(()=>{if(!S.ready)return;syncAv();syncStats();syncTitles();settleBattles();if(S.tab=="make"||(S.live&&S.scr!="done")||S.gen||$("#layer").innerHTML||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))return;const y=$("#main").scrollTop;render();$("#main").scrollTop=y},200)}
 async function init(){render();
 try{S.db=FB.db;S.user=FB.user;S.sample=FB.sample;S.me=await FB.user.me()}catch(e){}
 if(!S.db||!S.me||!S.me.id){S.off=true;render();return}
@@ -608,7 +622,7 @@ const kinds=new Set(rows.map(r=>r[1])).size;return{rows,bad,over,kinds,ok:rows.l
 function wrongOpts(k,all){const ty=s=>/^[\d.,]+\D{0,2}$/.test(s)?1:/^[\x20-\x7e]+$/.test(s)?2:/^[\u4e00-\u9fff々]+$/.test(s)?3:/^[\u30a0-\u30ff]+$/.test(s)?4:5;return all.filter(a=>a!==k).map(a=>({a,s:(ty(a)==ty(k)?0:3)+Math.min(4,Math.abs(a.length-k.length))+Math.random()*3})).sort((x,y)=>x.s-y.s).slice(0,3).map(x=>x.a)}
 function buildQs(rows,old){const all=[...new Set(rows.map(r=>r[1]))];const qs=rows.map(r=>{const p=(old||[]).find(q=>q.q==r[0]&&q.k==r[1])||{},o=mix([r[1],...wrongOpts(r[1],all)]);return{q:r[0],o,a:o.indexOf(r[1]),k:r[1],ai:r[2]||`「${r[0]}」の正解は「${r[1]}」です。`,go:r[3]||p.go||""}});
 return{text:rows.map(r=>r[0]+" → 【"+r[1]+"】").join("\n").slice(0,3000),qs}}
-const mkRows=()=>parseRows((S.mkt||"ai")=="ai"?S.mlD:(S.mr||[]).map(r=>[r.q,r.a].map(x=>String(x||"").replace(/[｜\n]/g," ").trim()).join("｜")).filter(l=>l!="｜").join("\n"));
+const mkRows=()=>parseRows(S.mkt!="row"?S.mlD:(S.mr||[]).map(r=>[r.q,r.a].map(x=>String(x||"").replace(/[｜\n]/g," ").trim()).join("｜")).filter(l=>l!="｜").join("\n"));
 function mlMsg(){const P=mkRows(),n=P.rows.length;if(!n&&!P.bad.length)return `<span class="mu">4問以上で教材になります</span>`;const m=[n>=4?`✅ ${n}問`:`あと${4-n}問で教材になります`];if(n>=4&&P.kinds<4)m.push(`答えの種類を増やしてね（いま${P.kinds}種類、4種類以上）`);if(P.bad.length)m.push(`<span style="color:var(--ng)">${P.bad.length}行は読めませんでした：${esc(P.bad[0].slice(0,24))}…</span>`);if(P.over)m.push(`100問までです。のこり${P.over}問は入りません`);return m.map(x=>`<div>${x}</div>`).join("")}
 function mrHtml(){if(!S.mr||!S.mr.length)S.mr=[1,2,3,4].map(()=>({q:"",a:""}));return S.mr.map((r,i)=>`<div class="mrw"><input aria-label="${i+1}問目の問題" maxlength="200" placeholder="問題 ${i+1}" value="${esc(r.q)}" oninput="mrSet(${i},'q',this.value)"><button aria-label="${i+1}問目を消す" onclick="mrDel(${i})">${ico("x",18)}</button><input aria-label="${i+1}問目の答え" maxlength="100" placeholder="答え" value="${esc(r.a)}" oninput="mrSet(${i},'a',this.value)"></div>`).join("")}
 function mrSet(i,k,v){S.mr[i][k]=v;mlCheck();draft();if(k=="a"&&v&&i==S.mr.length-1&&S.mr.length<100){S.mr.push({q:"",a:""});const d=document.createElement("div");d.innerHTML=mrHtml();$("#mrs").appendChild(d.lastElementChild)}}
@@ -1574,79 +1588,148 @@ function aiGuide(){return `<details style="background:var(--bg);border:1px solid
 function copyAI(){const ok=()=>toast("コピーしました！AIに貼りつけてね");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(AI_PROMPT).then(ok).catch(()=>fallbackCopy(AI_PROMPT,ok))}else fallbackCopy(AI_PROMPT,ok)}
 function fallbackCopy(t,ok){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("コピーできませんでした。手で選んでコピーしてね")}a.remove()}
 
-const TESS_SRC="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-let tessW=null,tessP=null;
-function camScript(u){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error("load"));document.head.appendChild(sc)})}
-function camWorker(onp){if(tessW)return Promise.resolve(tessW);if(!tessP)tessP=(async()=>{if(!window.Tesseract)await camScript(TESS_SRC);tessW=await Tesseract.createWorker("jpn",1,{logger:m=>onp&&onp(m),langPath:"https://tessdata.projectnaptha.com/4.0.0_best"});await tessW.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});return tessW})();return tessP.catch(e=>{tessP=null;throw e})}
+/* ===== 画像から教材（読み取りは ocr/ocr-worker.js が端末の中で行う） ===== */
+const IMG_MAX=10;
+let ocrW=null,ocrOn=false,ocrJob=null;
+S.im=[];
+function ocrWorker(){if(ocrW)return ocrW;ocrW=new Worker("ocr/ocr-worker.js");
+const fail=m=>{const j=ocrJob;ocrJob=null;if(j)j.no(new Error(m))};
+ocrW.onmessage=e=>{const m=e.data;if(m.t=="prog"&&!ocrOn)imgSay(`読み取りの準備中… ${Math.min(99,Math.round(m.got/m.all*100))}%`,m.got/m.all);
+else if(m.t=="ready"){ocrOn=true;try{localStorage.setItem("ocr1","1")}catch(_){}}
+else if(m.t=="step"&&ocrJob)imgSay(`${ocrJob.label}を読み取り中… ${m.i+1} / ${m.n}行`,(m.i+1)/m.n);
+else if(m.t=="done"&&ocrJob){const j=ocrJob;ocrJob=null;j.ok(m)}else if(m.t=="err")fail(m.m)};
+ocrW.onerror=e=>{ocrW.terminate();ocrW=null;ocrOn=false;fail(e.message||"worker")};return ocrW}
+function ocrRun(cv,label){return new Promise((ok,no)=>{ocrJob={ok,no,label};const d=cv.getContext("2d").getImageData(0,0,cv.width,cv.height);ocrWorker().postMessage({t:"run",w:cv.width,h:cv.height,buf:d.data.buffer},[d.data.buffer])})}
+function imgSay(t,r){S.imP=t;const e=$("#imgp");if(e)e.innerHTML=imgProg(t,r)}
+const imgProg=(t,r)=>t?`<div class="im-say" role="status">${esc(t)}</div>${r==null?"":`<div class="bar" style="height:8px"><i style="width:${Math.round(r*100)}%"></i></div>`}`:"";
 
-async function camBitmap(f){try{return await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){return await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(f)})}}
-function camPrep(src){const w0=src.width||src.naturalWidth,h0=src.height||src.naturalHeight,k=Math.min(1,2000/Math.max(w0,h0)),w=Math.round(w0*k),h=Math.round(h0*k);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data,g=new Float32Array(w*h);let lo=255,hi=0;for(let i=0,j=0;i<p.length;i+=4,j++){const v=Math.round(p[i]*.3+p[i+1]*.59+p[i+2]*.11);g[j]=v;if(v<lo)lo=v;if(v>hi)hi=v}
- const r0=hi>lo?255/(hi-lo):1;for(let j=0;j<g.length;j++)g[j]=Math.max(0,Math.min(255,(g[j]-lo)*r0));
- const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let row=0;for(let xx=0;xx<w;xx++){row+=g[y*w+xx];I[(y+1)*(w+1)+xx+1]=I[y*(w+1)+xx+1]+row}}
- const rad=Math.max(10,Math.round(Math.min(w,h)/36));
- for(let y=0;y<h;y++){const y0=Math.max(0,y-rad),y1=Math.min(h,y+rad+1);for(let xx=0;xx<w;xx++){const x0=Math.max(0,xx-rad),x1=Math.min(w,xx+rad+1);const area=(x1-x0)*(y1-y0);const sum=I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0];const v=g[y*w+xx]<sum/area-14?0:255;const k2=(y*w+xx)*4;p[k2]=p[k2+1]=p[k2+2]=v;p[k2+3]=255}}
- x.putImageData(d,0,0);return c}
+async function camBitmap(f){try{return await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){const u=URL.createObjectURL(f);try{return await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}}
+function imgCanvas(b,max){const w=b.width||b.naturalWidth,h=b.height||b.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c}
+async function imgAdd(files){const fs=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name||""));if(!fs.length)return;
+const room=IMG_MAX-S.im.length;if(fs.length>room)toast(`一度に入れられるのは${IMG_MAX}枚までです`);
+for(const f of fs.slice(0,Math.max(0,room))){try{const b=await camBitmap(f),c=imgCanvas(b,2600);S.im.push({id:"i"+Date.now()+Math.random().toString(36).slice(2,6),cv:c,th:imgCanvas(c,160).toDataURL("image/jpeg",.7),st:"wait",items:[]});if(b.close)b.close()}catch(e){toast("ひらけない画像がありました。JPEGかPNGで試してね")}}
+imgPaint();imgGo()}
+async function imgGo(){if(S.imBusy)return;S.imBusy=true;
+try{for(;;){const i=S.im.findIndex(x=>x.st=="wait");if(i<0)break;const x=S.im[i];x.st="busy";imgPaint();imgSay(ocrOn?`${i+1}枚目を読み取り中…`:"読み取りの準備中…",0);
+try{const r=await ocrRun(x.cv,`${i+1}枚目`);x.flip=r.flip;x.items=imgItems(r.lines);x.st=x.items.length?"done":"none";imgPick(x)}
+catch(e){console.error(e);x.st="err"}
+imgPaint()}}finally{S.imBusy=false;imgSay("");imgPaint()}}
+function imgRetry(id){const x=S.im.find(x=>x.id==id);if(x){x.st="wait";imgPaint();imgGo()}}
+function imgDel(id){const x=S.im.find(x=>x.id==id);if(!x||x.st=="busy")return;S.im=S.im.filter(y=>y!=x);imgPaint()}
 
-function camThumb(c){const t=document.createElement("canvas");t.width=96;t.height=Math.max(1,Math.round(96*c.height/c.width));t.getContext("2d").drawImage(c,0,0,t.width,t.height);return t.toDataURL("image/jpeg",.7)}
-function camLoad(u){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
-function camClean(t){return String(t||"").normalize("NFKC").split(/\r?\n/).map(l=>l.replace(/[\s\u3000]+/g," ").trim()).filter(l=>l.length>1&&/[\u3040-\u30ff\u4e00-\u9fffA-Za-z0-9]/.test(l))}
+/* ---- 読み取った行を、文と「ことば｜説明」の組にまとめる ---- */
+const chStr=a=>a.map(c=>c[0]).join("");
+const chTrim=a=>{let i=0,j=a.length;while(i<j&&/\s/.test(a[i][0]))i++;while(j>i&&/\s/.test(a[j-1][0]))j--;return a.slice(i,j)};
+function imgItems(lines){const v=lines.filter(l=>l.v&&l.ch.length>1),h=lines.filter(l=>!l.v||l.ch.length<2);
+const out=[...(v.length?imgLayout(v.map(l=>({c:l.ch,p:l.p,x0:l.cy-l.h/2,x1:l.cy+l.h/2,y:-l.cx,h:l.w,t:Math.tan(-l.a),src:[l]}))):[]),...(h.length?imgLayout(h.map(l=>({c:l.ch,p:l.p,x0:l.cx-l.w/2,x1:l.cx+l.w/2,y:l.cy,h:l.h,t:Math.tan(l.a),src:[l]}))):[])];
+return out.map(o=>({...o,id:"t"+Math.random().toString(36).slice(2,9)}))}
+function imgLayout(L){
+const at=(a,x)=>a.y+(x-(a.x0+a.x1)/2)*a.t,ascii=c=>c&&/[A-Za-z0-9,.!?')]/.test(c[0]);
+const glue=(a,b)=>{const p=a[a.length-1],q=b[0];return p&&q&&ascii(p)&&/[A-Za-z(]/.test(q[0])&&/[A-Za-z,.!?')]/.test(p[0])?[...a,[" ",1,0],...b]:[...a,...b]};
+/* 1. 同じ行の切れはしをつなぐ */
+L.sort((a,b)=>a.x0-b.x0);let ch=true;while(ch){ch=false;for(let i=0;i<L.length&&!ch;i++)for(let j=0;j<L.length;j++){if(i==j)continue;const a=L[i],b=L[j],g=b.x0-a.x1,H=Math.min(a.h,b.h);if(b.x0<=a.x0||g<-H||g>H*.75||Math.max(a.h,b.h)>H*1.7||Math.abs(at(a,a.x1)-at(b,b.x0))>H*.45)continue;
+const n=a.c.length+b.c.length,mk=(a.c[a.c.length-1]||[])[2]&&(b.c[0]||[])[2]&&g>-H*.1;/* マーカー2つの間の「、」は落ちやすい */L[i]={c:mk?[...a.c,["、",1,0],...b.c]:glue(a.c,b.c),p:(a.p*a.c.length+b.p*b.c.length)/n,x0:a.x0,x1:b.x1,y:(a.y+b.y)/2,h:(a.h*a.c.length+b.h*b.c.length)/n,t:(at(b,b.x1)-at(a,a.x0))/(b.x1-a.x0),src:[...a.src,...b.src]};L.splice(j,1);ch=true;break}}
+/* 2. 2列の表（左が短いことば、右が説明）を見つける */
+const out=[],used=new Set(),rows=[];
+for(const a of L){if(a.c.length>14)continue;const r=L.filter(b=>b!=a&&b.x0>a.x1&&Math.abs(at(a,(a.x1+b.x0)/2)-at(b,(a.x1+b.x0)/2))<Math.min(a.h,b.h)*.6).sort((p,q)=>p.x0-q.x0);if(r.length==1&&!L.some(b=>b!=a&&b.x1<a.x0&&Math.abs(at(a,(a.x0+b.x1)/2)-at(b,(a.x0+b.x1)/2))<a.h*.6)&&imgPair(a.c)==null&&imgPair(r[0].c)==null)rows.push([a,r[0]])}
+rows.sort((p,q)=>p[0].y-q[0].y);
+let run=[];const flush=()=>{if(run.length>2)run.forEach(([a,b])=>{used.add(a);used.add(b);const tail=[b];/* 右の説明が折り返しているとき */out.push({y:a.y,x0:a.x0,x1:b.x1,h:a.h,k:"pair",...pairOf(a.c,b.c),src:[...a.src,...tail.flatMap(t=>t.src)]})});run=[]};
+for(const r of rows){const l=run[run.length-1];if(l&&Math.abs(l[1].x0-r[1].x0)<r[0].h*2.2&&r[0].y-l[0].y<r[0].h*5)run.push(r);else{flush();run=[r]}}flush();
+/* 3. 上下にならぶ行を段落にまとめる */
+const rest=L.filter(l=>!used.has(l)).sort((a,b)=>a.y-b.y),bl=[];
+for(const l of rest){let best=null;for(const b of bl){const m=b[b.length-1],ov=Math.min(m.x1,l.x1)-Math.max(m.x0,l.x0),dy=l.y-at(m,(Math.max(m.x0,l.x0)+Math.min(m.x1,l.x1))/2),H=Math.max(m.h,l.h);if(ov>Math.min(m.x1-m.x0,l.x1-l.x0)*.5&&dy>0&&dy<H*2.4&&H/Math.min(m.h,l.h)<1.4&&(!best||dy<best.d))best={b,d:dy}}if(best)best.b.push(l);else bl.push([l])}
+for(const b of bl){const R=Math.max(...b.map(l=>l.x1)),H=b[0].h;let cur=null;const push=()=>{if(cur)imgSplit(cur).forEach((o,i)=>out.push({y:cur.y+i*.01,x0:cur.x0,x1:R,h:H,...o}));cur=null};
+b.forEach((l,i)=>{const c=chTrim(l.c);if(cur){cur.c=glue(cur.c,c);cur.at.push([cur.c.length,l.src])}else cur={c,y:l.y,x0:l.x0,at:[[c.length,l.src]]};
+const n=b[i+1],s=chStr(c),full=l.x1>R-H*2.6;if(!n||!full||/[。.!?！？」]$/.test(s)||IMG_BUL.test(chStr(n.c))||imgPair(n.c)!=null)push()})}
+/* 4. 読む順：段（列）ごとに上から下 */
+const cols=[];[...out].sort((a,b)=>a.x0-b.x0).forEach(o=>{const c=cols.find(c=>Math.min(c.x1,o.x1)-Math.max(c.x0,o.x0)>0);if(c){c.x0=Math.min(c.x0,o.x0);c.x1=Math.max(c.x1,o.x1);c.a.push(o)}else cols.push({x0:o.x0,x1:o.x1,a:[o]})});
+return cols.sort((a,b)=>a.x0-b.x0).flatMap(c=>c.a.sort((a,b)=>a.y-b.y))}
+const IMG_BUL=/^\s*(?:[・●○■□◆◇▶►★☆※*•]|[-–]\s|[(（]\d{1,2}[)）]|\d{1,2}[.)．）](?!\d)|[①-⑳]|(?:Q|問|問題)\s*\d*[.．:：]\s*)\s*/;
+/* 「ことば：説明」「word 意味」の区切り位置。なければ null */
+function imgPair(c){const s=c.map(x=>x[0].length==1?x[0]:"□").join(""),b=(s.match(IMG_BUL)||[""])[0].length,t=s.slice(b);
+let m=t.match(/^(.{1,40}?)\s*(?:[：＝=→⇒]|:(?!\/)|…+|‥+)\s*(.+)$/);if(m&&!(/\d$/.test(m[1])&&/^\d/.test(m[2]))&&!/[。、]/.test(m[1])){const e=b+m[1].length,r=t.slice(m[1].length).match(/^\s*(?:[：＝=→⇒:]|…+|‥+)\s*/)[0].length;return[b,e,e+r]}
+m=t.match(/^([A-Za-z][A-Za-z'’ ~\-]{1,40}?)\s*([\u3040-\u30ff\u4e00-\u9fff（(〜].*)$/);if(m&&!/[。]/.test(m[2]))return[b,b+m[1].length,b+t.length-m[2].length];
+return null}
+function pairOf(l,r){const a=chStr(chTrim(l)).replace(IMG_BUL,""),b=chStr(chTrim(r)),low=[...l,...r].some(c=>c[1]<.6);
+const keep=/[?？]$/.test(a)||/^[\x20-\x7e’]+$/.test(a)&&/[^\x00-\x7f]/.test(b)||b.length<=a.length;return{...(keep?{q:a,a:b}:{q:b,a}),low}}
+/* 段落 → 1文ずつ。「ことば：説明」になっている行は組にする */
+function imgSplit(cur){const c=cur.c,src=(i,j)=>{let p=0;const r=[];for(const[e,s]of cur.at){if(e>i&&p<j)r.push(...s);p=e}return r};
+const p=imgPair(c);if(p&&c.length-p[2]>0)return[{k:"pair",...pairOf(c.slice(p[0],p[1]),c.slice(p[2])),src:src(0,c.length)}];
+const out=[];let i=0,q=0;for(let j=0;j<=c.length;j++){const e=j==c.length||/[。！？]/.test(c[j][0])&&!q;if(j<c.length){if(/[「『（(]/.test(c[j][0]))q++;else if(/[」』）)]/.test(c[j][0]))q=Math.max(0,q-1)}
+if(!e)continue;let s=chTrim(c.slice(i,j+1));const b=(chStr(s).match(IMG_BUL)||[""])[0].length;s=s.slice(b);if(s.length>1&&/[\u3040-\u30ff\u4e00-\u9fffA-Za-z]/.test(chStr(s)))out.push({k:"text",tk:imgTok(s),src:src(i,Math.min(c.length,j+1))});i=j+1}
+return out}
+/* 文 → タップできる言葉。漢字どうし・カタカナ・「1603年」はまとめる */
+const IMG_CNT=/^(?:年代|世紀|年間|年|月|日|時間|時|分|秒|人|個|回|代|条|度|倍|歳|円|万|億|兆|km|cm|mm|m|kg|g|L|℃|%|％)/;
+function imgTok(c){const out=[];let i=0;while(i<c.length){let j=i;const k=c[i][2]||0;while(j<c.length&&(c[j][2]||0)==k)j++;const g=c.slice(i,j);if(k)out.push({t:chStr(g),k,low:g.some(x=>x[1]<.6)});else words(g).forEach(t=>out.push(t));i=j}return out;
+function words(g){const s=chStr(g).replace(/をっ/g,"をつ");let w;try{w=[...new Intl.Segmenter("ja",{granularity:"word"}).segment(s)].map(x=>x.segment)}catch(e){w=s.match(/[一-龯々〆ヶ]+|[ァ-ヶー]+|[A-Za-z'’-]+|[\d.,]+|[ぁ-ん]+|./gu)||[]}
+const ty=x=>/^[一-龯々〆]+$/.test(x)?"k":/^[ァ-ヶー・]+$/.test(x)&&x!="・"?"t":/^\d[\d.,]*$/.test(x)?"n":"";const r=[];
+for(const x of w){const l=r[r.length-1],a=l&&l.ty,b=ty(x);
+if(l&&a=="n"&&IMG_CNT.test(x)){l.t+=x;l.ty="d"}else if(l&&(a=="k"&&b=="k"||a=="t"&&b=="t"||a=="n"&&b=="n"||a=="k"&&x=="ヶ")&&!/(?:将軍|天皇|大臣)$/.test(l.t))l.t+=x;else r.push({t:x,ty:b})}
+let p=0;return r.map(x=>{const n=[...x.t].length,low=g.slice(p,p+n).some(y=>y[1]<.6);p+=n;return{t:x.t,ty:x.ty,low}})}}
+/* 最初にかくす言葉を選ぶ。赤字やマーカーがあればそれを優先し、なければ重要そうな言葉を1文に2つまで */
+const IMG_STOP=/^(?:時代|場合|現在|以下|以上|次|図|表|問題|問|例|自分|今日|日本|人々|多く|一部|大部分|部分|方法|内容|意見|体制|年|月|日|中|上|下|前|後|間|年中|一年中|意味|必要|重要|最も|結果|影響|関係|変化|目的)$/;
+function imgScore(t){const s=t.t;if(t.low||IMG_STOP.test(s))return 0;if(t.ty=="k")return s.length>3?5:s.length==3?4:s.length==2?2:0;if(t.ty=="t")return s.length>2?4:0;if(t.ty=="d")return 3;return 0}
+function imgPick(x){const tx=x.items.filter(i=>i.k=="text"),mk=tx.reduce((a,i)=>a+i.tk.filter(t=>t.k).length,0);
+x.mk=mk;x.items.forEach(i=>{if(i.k=="pair")i.on=true;else i.tk.forEach(t=>{t.on=!!t.k&&/[\u3040-\u30ff\u4e00-\u9fffA-Za-z0-9]/.test(t.t)})});
+if(mk<2)tx.forEach(i=>imgAuto(i,2));if(imgRows().length<4)tx.forEach(i=>{if(!i.tk.some(t=>t.on))imgAuto(i,2)})}
+function imgAuto(i,n){const s=i.tk.map(t=>t.t).join("");if(s.length<16&&!/[。はがをに]|した|する/.test(s)||!i.tk.some(t=>/^(?:は|が|を|に|で|と|の|した|する|is|are|was)$/.test(t.t)))return;const had=new Set(i.tk.filter(t=>t.on).map(t=>t.t));i.tk.map((t,j)=>({t,j,s:imgScore(t)})).filter(o=>o.s>1).sort((a,b)=>b.s-a.s||a.j-b.j).forEach(o=>{if(had.size<n&&!had.has(o.t.t)&&!(i.tk[o.j-1]||{}).on&&!(i.tk[o.j+1]||{}).on){o.t.on=true;had.add(o.t.t)}})}
+/* となり合う言葉を選ぶと1つの答えになる */
+function imgRuns(tk){const r=[];tk.forEach((t,j)=>{if(!t.on)return;const l=r[r.length-1];if(l&&l.j==j-1&&!(t.k&&tk[j-1].k&&t.k!=tk[j-1].k)){l.t+=t.t;l.j=j}else r.push({t:t.t,i:j,j})});return r}
+function imgRows(){const rows=[],seen=new Set(),cl=s=>String(s).replace(/[｜|\n]/g," ").trim();
+for(const x of S.im)for(const i of x.items){if(i.off)continue;
+if(i.k=="pair"){const q=cl(i.q),a=cl(i.a);if(i.on&&q&&a&&!seen.has(q)){seen.add(q);rows.push([q,a])}continue}
+const all=i.tk.map(t=>t.t).join("");for(const r of imgRuns(i.tk)){const a=cl(r.t);if(!a)continue;
+const q=cl(all.split(r.t).join("（　　）"));if(seen.has(q)||!q.replace(/[（）　。、\s]/g,""))continue;seen.add(q);rows.push([q,a,all.slice(0,300)])}}
+return rows.slice(0,100)}
 
-function camOpen(){S.src=S.src||[];S.camP=S.camP||"";camRender()}
-function camClose(){const l=document.getElementById("layer");if(l)l.innerHTML=""}
-async function camAdd(files){S.src=S.src||[];const room=20-S.src.length;const fs=[...(files||[])].slice(0,Math.max(0,room));if(!fs.length){if(room<=0)toast("一度に読めるのは20枚までです");return}
- for(const f of fs){try{const c=camPrep(await camBitmap(f));S.src.push({id:Date.now()+Math.random(),th:camThumb(c),img:c.toDataURL("image/jpeg",.85),text:"",st:"none",use:true})}catch(e){toast("読めない写真がありました")}}
- camRender()}
-function camDel(i){S.src.splice(i,1);camRender()}
-function camParse(lines){const out=[];const cl=l=>l.replace(/^[(（]?\d+[)）.、．]\s*/,"").replace(/^[①-⑳]\s*/,"").trim();
- for(let i=0;i<lines.length;i++){const l=cl(lines[i]);if(!l)continue;
-  const qa=l.match(/^(?:Q|問)[.．:：]?\s*(.+?)\s*[｜|:：\t]\s*(?:A|答え?)?[.．:：]?\s*(.+)$/i);
-  if(qa){out.push({q:qa[1].trim(),a:qa[2].trim(),ok:true});continue}
-  const sp=l.split(/[｜|\t：:]/);if(sp.length>=2&&sp[0].trim()&&sp.slice(1).join(" ").trim()){out.push({q:sp[0].trim(),a:sp.slice(1).join(" ").trim(),ok:true});continue}
-  if(/[?？]$/.test(l)&&lines[i+1]&&!/[?？]$/.test(cl(lines[i+1]))){out.push({q:l.replace(/[?？]$/,"？"),a:cl(lines[i+1]),ok:true});i++;continue}
-  out.push({q:l,a:"",ok:false})}
- return out}
+/* ---- 画面 ---- */
+const IMG_PUN=/^[\s、。，．,.・「」『』（）()！？!?：:]+$/;
+const imgFind=id=>{for(const x of S.im){const i=x.items.find(i=>i.id==id);if(i)return{x,i}}return{}};
+function imgItem(i){const b=(f,l,t)=>`<button class="im-ic" aria-label="${l}" title="${l}" onclick="${f}('${i.id}')">${t}</button>`;
+if(S.imE==i.id)return `<div class="im-it" id="${i.id}">${i.k=="pair"?`<label class="mu">問題<textarea id="ie1" rows="2">${esc(i.q)}</textarea></label><label class="mu">答え<textarea id="ie2" rows="1">${esc(i.a)}</textarea></label>`:`<label class="mu">文を直す<textarea id="ie1" rows="3">${esc(i.tk.map(t=>t.t).join(""))}</textarea></label>`}<div class="row" style="gap:8px"><button class="btn" onclick="imgSave('${i.id}')">直した</button><button class="btn ghost" onclick="S.imE=null;imgRow('${i.id}')">やめる</button></div></div>`;
+const body=i.k=="pair"?`<div class="im-tx${i.on?"":" im-no"}"><button class="im-w${i.on?" on":""}" aria-pressed="${!!i.on}" onclick="imgOn('${i.id}')">${esc(i.a)}</button><span class="mu">← 答え</span><div>${esc(i.q)}</div></div>`
+:`<div class="im-tx">${i.tk.map((t,j)=>IMG_PUN.test(t.t)?(j&&!IMG_PUN.test(i.tk[j-1].t)&&i.tk[j-1].t.length<9?"":`<span>${esc(t.t)}</span>`):`${(i.tk[j+1]&&IMG_PUN.test(i.tk[j+1].t)&&t.t.length<9)?'<span class="im-nb">':"<span>"}<button class="im-w${t.on?" on":""}${t.low?" low":""}" aria-pressed="${!!t.on}" onclick="imgTog('${i.id}',${j})">${esc(t.t)}</button>${i.tk[j+1]&&IMG_PUN.test(i.tk[j+1].t)&&t.t.length<9?esc(i.tk[j+1].t):""}</span>`).join("")}</div>`;
+return `<div class="im-it" id="${i.id}">${body}<div class="im-ac">${(i.k=="pair"?i.low:i.tk.some(t=>t.low))?'<span class="im-low">字を確かめてね</span>':""}<span style="flex:1"></span>${b("imgSee","元の画像を見る","画像")}${i.k=="pair"?b("imgSwap","問題と答えを入れかえる","入れかえ"):""}${b("imgEdit","文字を直す","直す")}${b("imgCut","この文を消す","消す")}</div>${i.see?`<img class="im-crop" alt="元の画像" src="${i.see}">`:""}</div>`}
+function imgRow(id){const {i}=imgFind(id),e=document.getElementById(id);if(e&&i)e.outerHTML=imgItem(i);imgCount()}
+function imgTog(id,j){const {i}=imgFind(id);i.tk[j].on=!i.tk[j].on;imgRow(id)}
+function imgOn(id){const {i}=imgFind(id);i.on=!i.on;imgRow(id)}
+function imgMore(){const n=imgRows().length;S.im.forEach(x=>x.items.forEach(i=>{if(i.k=="text")imgAuto(i,imgRuns(i.tk).length+1)}));imgPaint();const d=imgRows().length-n;toast(d?d+"問ふやしました":"これ以上は自動でえらべません。言葉をタップしてね")}
+function imgNone(){S.im.forEach(x=>x.items.forEach(i=>{if(i.k=="text")i.tk.forEach(t=>t.on=false)}));imgPaint()}
+function imgSwap(id){const {i}=imgFind(id);[i.q,i.a]=[i.a,i.q];imgRow(id)}
+function imgCut(id){const {x}=imgFind(id);x.items=x.items.filter(i=>i.id!=id);const e=document.getElementById(id);if(e)e.remove();imgCount()}
+function imgEdit(id){const o=S.imE;S.imE=id;if(o&&o!=id)imgRow(o);imgRow(id);const e=$("#ie1");if(e)e.focus()}
+function imgSave(id){const {i}=imgFind(id),v=$("#ie1").value.replace(/\s*\n\s*/g,"").trim();if(!v){toast("文字を入れてね");return}
+if(i.k=="pair"){const a=$("#ie2").value.replace(/\s*\n\s*/g,"").trim();if(!a){toast("答えを入れてね");return}i.q=v;i.a=a;i.low=false;i.on=true}
+else{const on=imgRuns(i.tk).map(r=>r.t),c=[...v].map(x=>[x,1,0]);on.forEach(t=>{const n=[...t].length,p=v.indexOf(t);if(p<0)return;const k=[...v.slice(0,p)].length;for(let q=k;q<k+n;q++)c[q][2]=1});i.tk=imgTok(c);i.tk.forEach(t=>{t.on=!!t.k;t.k=0})}
+S.imE=null;imgRow(id)}
+function imgSee(id){const {x,i}=imgFind(id);if(i.see){i.see=null;imgRow(id);return}
+let x0=1e9,y0=1e9,x1=0,y1=0;const W=x.cv.width,H=x.cv.height;for(const l of i.src){const c=Math.abs(Math.cos(l.a)),s=Math.abs(Math.sin(l.a)),w=l.w*c+l.h*s,h=l.w*s+l.h*c,X=x.flip?W-l.cx:l.cx,Y=x.flip?H-l.cy:l.cy;x0=Math.min(x0,X-w/2);x1=Math.max(x1,X+w/2);y0=Math.min(y0,Y-h/2);y1=Math.max(y1,Y+h/2)}
+x0=Math.max(0,x0-8);y0=Math.max(0,y0-8);x1=Math.min(W,x1+8);y1=Math.min(H,y1+8);const w=x1-x0,h=y1-y0,k=Math.min(1,1000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,w*k);c.height=Math.max(1,h*k);const g=c.getContext("2d");if(x.flip){g.translate(c.width,c.height);g.rotate(Math.PI)}g.drawImage(x.cv,x0,y0,w,h,0,0,c.width,c.height);i.see=c.toDataURL("image/jpeg",.85);imgRow(id)}
+function imgMsg(){const r=imgRows(),k=new Set(r.map(x=>x[1])).size;if(!S.im.some(x=>x.items.length))return "";return r.length<4?`あと${4-r.length}問で教材になります。答えにしたい言葉をタップしてね`:k<4?`答えの種類を増やしてね（いま${k}種類、4種類以上）`:`✅ ${r.length}問できます`}
+function imgCount(){const e=$("#imgc");if(e)e.textContent=imgMsg()}
+function imgBody(){const n=S.im.length,ST={wait:"順番を待っています",busy:"読み取り中…",none:"文字が見つかりませんでした。明るい場所で、文字が大きく写るように撮り直してみてね",err:"読み取れませんでした。通信を確かめてね（iPhoneはiOS 16.4以上で使えます）"};let first=true;try{first=!localStorage.getItem("ocr1")}catch(e){}
+return `<div class="wz-step"><div class="wz-h"><span class="wz-n">1</span>画像を入れる</div><label class="im-drop${n?" sm":""}">${n?"＋ 画像をふやす":`<b>画像をえらぶ</b><span>教科書・ノート・プリントの写真やスクショ（${IMG_MAX}枚まで）</span>`}<input type="file" accept="image/*" multiple onchange="imgAdd(this.files);this.value=''"></label><label class="btn sub wz-big im-cam">カメラで撮る<input type="file" accept="image/*" capture="environment" onchange="imgAdd(this.files);this.value=''"></label>
+<div id="imgp">${imgProg(S.imBusy?S.imP:"")}</div><div class="mu sp8" style="line-height:1.7">${first?"はじめの1回だけ、読み取り用のデータ（約46MB）を取りこみます。Wi-Fiがおすすめです。<br>":""}画像はこの端末の中で読み取り、どこにも送りません。</div></div>
+${n?`<div class="wz-step"><div class="wz-h"><span class="wz-n">2</span>答えにする言葉をえらぶ</div><div class="mu" style="line-height:1.7;margin-bottom:6px">赤くなった言葉が、かくれて答えになります。タップで変えられます。となり合う言葉をえらぶと、つながって1つの答えになります。</div>${S.im.some(x=>x.items.some(i=>i.k=="text"))?`<div class="row" style="gap:8px"><button class="chip" onclick="imgMore()">答えをふやす</button><button class="chip" onclick="imgNone()">全部外す</button></div>`:""}${S.im.map((x,k)=>`<div class="im-pg"><div class="row" style="gap:10px"><img src="${x.th}" alt=""><div style="flex:1;min-width:0"><b>${k+1}枚目</b><div class="mu">${x.st=="done"?(x.mk>1?"赤字やマーカーの言葉をえらびました":"大事そうな言葉をえらびました"):ST[x.st]}</div></div>${x.st=="err"?`<button class="chip" onclick="imgRetry('${x.id}')">もう一度</button>`:""}${x.st=="busy"?"":`<button class="im-ic" onclick="imgDel('${x.id}')">外す</button>`}</div>${x.items.map(imgItem).join("")}</div>`).join("")}</div>`:""}`}
+function imgPaint(){const e=$("#imgbox");if(e)e.innerHTML=imgBody();imgCount()}
+document.addEventListener("paste",e=>{if(S.tab=="make"&&S.scr!="ok"&&(S.mkt||"img")=="img"&&e.clipboardData&&e.clipboardData.files.length){e.preventDefault();imgAdd(e.clipboardData.files)}});
+function imgMake(){if(S.imBusy){toast("読み取りが終わるまで待ってね");return}const rows=imgRows();if(!rows.length&&!S.im.length){toast("先に画像を入れてね");return}
+if(rows.length<4||new Set(rows.map(r=>r[1])).size<4){toast("問題を4つ以上、答えを4種類以上にしてね");return}matSave(rows,()=>{S.im=[];S.imE=null})}
 
-async function camRun(){const todo=(S.src||[]).filter(x=>x.st!="done");if(!todo.length)return;S.camP="読み取りの準備中…";camRender();
- let w;try{w=await camWorker(m=>{if(m.progress!=null&&m.status&&String(m.status).indexOf("recognizing")>=0){S.camP="読み取り中… "+Math.round(m.progress*100)+"%";const q=document.getElementById("campg");if(q)q.textContent=S.camP}})}
- catch(e){S.camP="読み取りを始められません。通信を確かめてね";camRender();return}
- S.camRows=S.camRows||[];let i=0;
- for(const x of todo){i++;x.st="busy";S.camP=i+" / "+todo.length+" 枚目を読み取り中";camRender();
-  try{const im=await camLoad(x.img);const r=await w.recognize(im);const lines=camClean(r.data.text);x.text=lines.join("\n");x.st=lines.length?"done":"err";
-   camParse(lines).forEach(row=>S.camRows.push({...row,on:row.ok}))}catch(e){x.st="err"}
-  camRender()}
- S.camP=S.camRows.length?"読み取りが終わりました。表を直して、使うものにチェックを入れてね":"文字が見つかりませんでした。写真を明るく撮り直してみてね";camRender()}
-
-function camUse(){const rows=(S.camRows||[]).filter(r=>r.on&&r.q&&r.a);if(!rows.length){toast("答えを書いて、使う行にチェックを入れてね");return}
- const cur=(S.mlD||"").replace(/\s+$/,"");S.mlD=(cur?cur+"\n":"")+rows.map(r=>r.q+"｜"+r.a).join("\n");S.camRows=[];S.src=[];camClose();render();toast(rows.length+"行を入れました。下の「教材をつくる」を押してね")}
-
-function camRender(){const list=S.src||[],n=list.length,done=list.filter(x=>x.st=="done").length,busy=list.some(x=>x.st=="busy"),rows=S.camRows||[];
- const stTxt=x=>x.st=="done"?"読み取り済み":x.st=="err"?"読めませんでした":x.st=="busy"?"読み取り中…":"未読み取り";
- const thumbs=list.map((x,i)=>`<div class="camit"><img src="${x.th}" alt=""><div style="flex:1;min-width:0"><b>${i+1}枚目</b> <span class="mu" style="font-size:12px">${stTxt(x)}</span><div class="row" style="gap:10px;margin-top:4px"><button class="chip" onclick="camDel(${i})">削除</button></div></div></div>`).join("");
- const trs=rows.map((r,i)=>`<div class="camrow"><input type="checkbox" ${r.on?"checked":""} onchange="S.camRows[${i}].on=this.checked"><input value="${esc(r.q)}" placeholder="問題" oninput="S.camRows[${i}].q=this.value" style="${IN}flex:1;min-width:0;margin:0"><span class="mu">｜</span><input value="${esc(r.a)}" placeholder="答え" oninput="S.camRows[${i}].a=this.value" style="${IN}flex:1;min-width:0;margin:0">${r.ok?"":'<span class="camwarn">要確認</span>'}<button class="chip" onclick="S.camRows.splice(${i},1);camRender()">×</button></div>`).join("");
- $("#layer").innerHTML=`<div class="sheet" onclick="if(event.target==this)camClose()"><div><div class="grab"></div><b style="font-size:17px">📷 写真から教材の内容を作る</b>
- <div class="mu" style="font-size:12px;margin:6px 0 10px">写真を選んで「読み取る」。結果は「問題｜答え」の形に並べるので、直してから入れてね。写真は保存されません。</div>
- <div class="row" style="gap:8px"><label class="btn sub" style="flex:1;text-align:center;cursor:pointer;margin:0">📷 撮る<input type="file" accept="image/*" capture="environment" onchange="camAdd(this.files);this.value=''" style="display:none"></label><label class="btn sub" style="flex:1;text-align:center;cursor:pointer;margin:0">🖼 選ぶ<input type="file" accept="image/*" multiple onchange="camAdd(this.files);this.value=''" style="display:none"></label></div>
- <div class="mu sp8">${n}枚（${done}枚 読み取り済み）</div>
- <div class="camlist">${thumbs||'<div class="mu">まだ写真がありません。「撮る」か「選ぶ」で追加してね</div>'}</div>
- <button class="btn sub sp8" onclick="camRun()" ${n&&!busy?"":"disabled"}>読み取る</button>
- <div class="mu sp8" id="campg" style="font-size:12px;min-height:16px">${esc(S.camP||"")}</div>
- ${rows.length?`<div class="mu sp8" style="font-weight:900">読み取り結果（直してから入れる）</div><div class="camtable">${trs}</div>`:""}
- <button class="btn sp8" onclick="camUse()" ${rows.length&&!busy?"":"disabled"}>選んだ行を教材の欄に入れる</button>
- <button class="btn ghost sp8" onclick="camClose()">閉じる</button></div></div>`}
-
-function textForm(){const t=S.mkt||"ai";return `<div class="seg"><button class="${t=="ai"?"on":""}" aria-pressed="${t=="ai"}" onclick="S.mkt='ai';render()">写真からAIで</button><button class="${t=="row"?"on":""}" aria-pressed="${t=="row"}" onclick="S.mkt='row';render()">自分で書く</button></div>
-${t=="ai"?`<div class="wz-step"><div class="wz-h"><span class="wz-n">1</span>指示文をコピー</div><button class="btn wz-big" onclick="copyAI()">指示文をコピーする</button><details style="margin-top:12px"><summary class="mu">指示文を見る</summary><pre class="wz-pre">${esc(AI_PROMPT)}</pre></details></div>
+function textForm(){const t=S.mkt||"img";return `<div class="seg"><button class="${t=="img"?"on":""}" aria-pressed="${t=="img"}" onclick="S.mkt='img';render()">画像から</button><button class="${t=="ai"?"on":""}" aria-pressed="${t=="ai"}" onclick="S.mkt='ai';render()">文を貼る</button><button class="${t=="row"?"on":""}" aria-pressed="${t=="row"}" onclick="S.mkt='row';render()">自分で書く</button></div>
+${t=="img"?`<div id="imgbox">${imgBody()}</div>`:t=="ai"?`<div class="wz-step"><div class="wz-h"><span class="wz-n">1</span>指示文をコピー</div><button class="btn wz-big" onclick="copyAI()">指示文をコピーする</button><details style="margin-top:12px"><summary class="mu">指示文を見る</summary><pre class="wz-pre">${esc(AI_PROMPT)}</pre></details></div>
 <div class="wz-step"><div class="wz-h"><span class="wz-n">2</span>AIに写真と指示文を送る</div><div class="mu" style="margin-bottom:12px;line-height:1.7">教科書やノートの写真を選び、コピーした指示文を貼りつけて送信します。写真は明るい場所で、1枚に1ページが読みやすいです。</div><a class="btn sub wz-big" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a><div class="mu sp8">ChatGPTなど、ほかのAIでも大丈夫です。</div></div>
 <div class="wz-step"><div class="wz-h"><span class="wz-n">3</span>返ってきた文を貼る</div><button class="btn sub wz-big" onclick="pasteML()">コピーした文を貼りつける</button><textarea id="ml" aria-label="問題と答え" rows="7" placeholder="江戸幕府を開いた人は？｜徳川家康&#10;参勤交代を決めた将軍は？｜徳川家光" style="${IN}width:100%;margin:10px 0 6px;line-height:1.6;background:var(--bg)" oninput="S.mlD=this.value;mlCheck();draft()">${esc(S.mlD||"")}</textarea><div id="mlchk" class="wz-chk">${mlMsg()}</div></div>`
 :`<div class="wz-step"><div class="mu">問題と答えを入れると、次の欄が増えます。</div><div id="mrs">${mrHtml()}</div><button class="btn sub sp8" onclick="mrAdd()">＋ 問題をふやす</button><div id="mlchk" class="wz-chk sp8">${mlMsg()}</div></div>`}
-<div class="wz-step"><label class="wz-h" for="mt">${t=="ai"?'<span class="wz-n">4</span>':""}教材の名前</label><input id="mt" maxlength="30" placeholder="例：日本史・江戸時代" value="${esc(S.mtD||"")}" oninput="S.mtD=this.value;draft()" style="${IN}width:100%;margin-bottom:12px;background:var(--bg)"><button class="btn wz-big" onclick="manual()">教材をつくる</button></div>
-<div class="mu" style="line-height:1.7">AIの答えは間違うことがあります。つくる前に見直してね。教科書やワークの文章をそのまま写して共有すると、著作権の問題になることがあります。自分でまとめた内容を中心にしてください。</div>`}
+<div class="wz-step"><label class="wz-h" for="mt">${t=="ai"?'<span class="wz-n">4</span>':t=="img"?'<span class="wz-n">3</span>':""}教材の名前</label><input id="mt" maxlength="30" placeholder="例：日本史・江戸時代" value="${esc(S.mtD||"")}" oninput="S.mtD=this.value;draft()" style="${IN}width:100%;margin-bottom:12px;background:var(--bg)">${t=="img"?`<div id="imgc" class="wz-chk" style="margin-bottom:10px" role="status">${imgMsg()}</div>`:""}<button class="btn wz-big" onclick="${t=="img"?"imgMake()":"manual()"}">教材をつくる</button></div>
+<div class="mu" style="line-height:1.7">${t=="img"?"読み取りは間違うことがあります。":"AIの答えは間違うことがあります。"}つくる前に見直してね。教科書やワークの文章をそのまま写して共有すると、著作権の問題になることがあります。自分でまとめた内容を中心にしてください。</div>`}
 function mlCheck(){const el=document.getElementById("mlchk");if(el)el.innerHTML=mlMsg()}
 
 function makeExplain(items){return items.map(r=>({ai:`「${r[0]}」の正解は「${r[1]}」です。`,go:""}))}
 function manual(){if(S.mkBusy)return;const P=mkRows();if(!P.ok){toast("問題を4つ以上、答えを4種類以上にしてね");return}
-S.mkBusy=true;const title=($("#mt").value||"").trim().slice(0,30)||"新しい教材",id="m_"+Date.now(),doc={title,...buildQs(P.rows),ts:Date.now(),shared:false};
-S.pv.doc(id).set(doc).then(()=>{S.mlD="";S.mtD="";S.mr=null;draft();S.mk={...doc,id};S.shared=null;S.scr="ok";S.forceTop=1;render()}).catch(()=>toast("保存できませんでした")).finally(()=>{S.mkBusy=false})}
+matSave(P.rows,()=>{S.mlD="";S.mr=null})}
+function matSave(rows,ok){if(S.mkBusy)return;S.mkBusy=true;const title=($("#mt").value||"").trim().slice(0,30)||"新しい教材",id="m_"+Date.now(),doc={title,...buildQs(rows),ts:Date.now(),shared:false};
+S.pv.doc(id).set(doc).then(()=>{ok();S.mtD="";draft();S.mk={...doc,id};S.shared=null;S.scr="ok";S.forceTop=1;render()}).catch(()=>toast("保存できませんでした")).finally(()=>{S.mkBusy=false})}
 function confirmShare(){const m=S.mk;if(S.shFor!=m.id||!S.shSel){S.shSel=m.sharedIn&&m.sharedIn[FB.cid()]?{}:{[FB.cid()]:true};S.shFor=m.id}shSheet()}
 function shSheet(){const m=S.mk,gs=FB.groups(),done=m.sharedIn||{},sel=S.shSel,n=Object.keys(sel).filter(k=>sel[k]&&!done[k]).length;
 $("#layer").innerHTML=`<div class="sheet"><div><div class="grab"></div><b style="font-size:17px">どのグループに共有する？</b><div class="mu sp8" style="margin-bottom:10px">えらんだグループの仲間だけに見えます。点数は共有されません。</div>${gs.map(x=>{const d=done[x.id],on=sel[x.id];return `<button class="card row" style="width:100%;text-align:left;${on&&!d?"border-color:var(--ac);":""}${d?"opacity:.55":""}" ${d?"disabled":`onclick="shTog('${x.id}')"`}><div style="font-size:22px">${d?"✅":on?"☑️":"⬜"}</div><div style="flex:1"><b>${esc(x.id==FB.cid()?gName():x.name)}</b><div class="mu">${d?"共有ずみ":x.id==FB.cid()?"いまのグループ":""}</div></div></button>`}).join("")}<button class="btn sp8" ${n?"":"disabled"} onclick="doShare()">${n?n+"つのグループに共有する":"グループをえらんでね"}</button><button class="btn ghost" onclick="$('#layer').innerHTML=''">やめる</button></div></div>`}
