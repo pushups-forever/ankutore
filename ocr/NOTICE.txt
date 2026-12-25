@@ -1,0 +1,7 @@
+このフォルダの読み取りデータとプログラム
+- det.onnx / rec.onnx / dict.txt : PP-OCRv6 small (PaddlePaddle) Apache License 2.0
+  https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx
+  https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx
+- ort.wasm.min.js / ort-wasm-simd-threaded.* : onnxruntime-web 1.31.1 (Microsoft) MIT License
+  https://github.com/microsoft/onnxruntime
+- ocr-worker.js : 暗トレ用に書いたもの
