@@ -492,6 +492,64 @@ summary{cursor:pointer;font-weight:900}
 @keyframes vsInR{from{transform:translateX(110%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .pop{top:56px;right:118px}
+
+/* ===== タブレット（広い画面） =====
+   .wide は下の fit() が付ける。横向きのスマホ（高さが足りない）には付かない。
+   .cols と .col は、スマホでは無いのと同じで、広い画面でだけ左右2列になる。 */
+.cols,.col,.opts,.fgrid{display:contents}
+.wide body{background:var(--bg)}
+.wide #app{--mw:640px;--rail:0px;max-width:none;height:100%;margin:0;border:0;border-radius:0;box-shadow:none}
+.wide main{padding:20px max(24px,calc((100% - var(--rail) - var(--mw))/2)) 28px}
+.wide main.fill{padding-bottom:12px}
+.wide .toast{margin:0 auto;max-width:480px;text-align:center}
+.wide .sheet{align-items:center;justify-content:center;padding:24px}
+.wide .sheet>div{max-width:560px;max-height:100%;border-radius:24px;padding:20px 22px 22px}
+.wide .grab{display:none}
+.wide .tabs{justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.wide .tabs button{max-width:120px;font-size:13px}
+.wide .tgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.wide .tile{padding:18px 10px 14px}.wide .tile .te{font-size:36px}.wide .tile .tt{font-size:15px}
+.wide .avstage{width:min(34%,280px)}.wide .avstage>svg{width:100%}.wide .avwrap{gap:20px}
+.wide .igrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.wide .shead{margin-bottom:16px}.wide .shead .bar{height:12px}.wide .scount{font-size:17px}
+.wide .qcard{font-size:26px;padding:32px 28px;margin-bottom:18px}
+.wide .opt{font-size:19px;padding:20px 18px;border-radius:16px}
+.wide .winp{font-size:22px!important;padding:20px}
+.wide .fb p{font-size:16px}
+.wide .fc{height:min(50vh,460px)}.wide .fcf{padding:30px}.wide .fcf p{font-size:36px}.wide .fcf p.lg{font-size:24px}
+.wide .fcb .btn{padding:20px;font-size:19px}
+.wide .paper{padding-left:28px;padding-right:28px}
+.wide .paper .pr{display:grid;grid-template-columns:3fr 2fr;gap:24px;align-items:center;font-size:19px;padding:14px 0}
+.wide .paper .prose{font-size:20px}
+.wide .pop{right:calc(max(24px,(100% - var(--mw))/2) + 102px)}
+@media(min-width:740px){
+.wide #app{--mw:960px}
+.wide main:is([data-v=chat],[data-v=quiz],[data-v=write],[data-v=red],[data-v=fc]){--mw:800px}
+.wide #app:has(main:is([data-v=quiz],[data-v=write],[data-v=red],[data-v=fc])){--mw:800px}
+.wide main:is([data-v=class],[data-v=make],[data-v=done],[data-v=battle],[data-v=hist]){--mw:680px}
+.wide .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+.wide .col{display:block;min-width:0}
+.wide .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.wide .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.wide .opts .opt,.wide .opts .btn{margin:0}
+.wide .bopts{grid-template-columns:repeat(2,minmax(0,1fr))}.wide .bopts .btn{margin:0;padding:18px 14px}
+.wide .modegrid{grid-template-columns:repeat(4,1fr);gap:12px}
+.wide .rk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 中身が少ない画面は、ひとまわり大きく見せる */
+@media(min-width:800px){.wide main:is([data-v=home],[data-v=mode]){zoom:1.15;--mw:900px}}
+/* 横向き：メニューを左に置いて、縦の広さをかせぐ */
+@media(min-width:900px){
+.wide #app{--rail:104px;display:grid;grid-template:minmax(0,1fr)/auto minmax(0,1fr)}
+.wide main{grid-area:1/2;min-width:0}
+.wide .tabs{grid-area:1/1;width:104px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;overflow:hidden auto;border-top:0;border-right:1px solid var(--ln);padding:14px 8px}
+.wide .tabs button{flex:none;max-width:none;padding:9px 0;border-radius:14px}
+.wide .tabs button.on{background:var(--sf2)}
+.wide .tabs button:first-child{margin-top:auto}.wide .tabs button:last-child{margin-bottom:auto}
+.wide .tabs .mk span{margin-top:0}
+.wide.kb #app:not(.focus) .tabs{display:flex}
+.wide #app.focus{--rail:0px}
+}
 </style>
 <script>
 (function(){var r=document.documentElement,v=window.visualViewport,bw=0,bh=0;
@@ -502,6 +560,7 @@ function fit(){
  if(h>bh)bh=h;
  r.style.setProperty('--vh',h+'px');
  r.classList.toggle('kb',h<bh*0.8);
+ r.classList.toggle('wide',w>=600&&bh>=500);
  if(window.scrollY||(v&&v.offsetTop))window.scrollTo(0,0);
 }
 fit();
@@ -538,7 +597,7 @@ function tabs(){$("#tabs").innerHTML=[["home","ホーム"],["study","勉強"],["
 function render(){if(S.tab=="chat")S.unread=0;tabs();$("#layer").innerHTML="";const m=$("#main"),y=m.scrollTop,key=S.tab+"|"+S.scr,keep=!S.forceTop&&key===S.lastKey;S.forceTop=0;S.lastKey=key;if(S.tab!="class"||S.bid||(S.ct||"rank")!="rank")S.podT=null;if(!S.bid)S.vicT=S.vsT=null;if(S.off){m.innerHTML=`<h1>暗トレ</h1><div class="card">招待メールのリンクからログインして開いてください。ログインできていない、または参加が許可されていない状態です。</div>`;return}
 if(!S.ready){m.innerHTML=loadScr();return}
 const cb0=document.getElementById("chatbody");if(cb0){S.chatTop=cb0.scrollTop;S.chatAt=cb0.scrollHeight-cb0.scrollTop-cb0.clientHeight<80}
-const foc=!!((S.live&&S.scr!="done")||S.bid);$("#app").classList.toggle("focus",foc);m.classList.toggle("fill",S.tab=="chat");const nh=(S.live?"":groupBar())+(S.bid?battleScr:({home,study,make,class:cls,chat:chatPage,me:mypage})[S.tab])();if(keep&&S.scr=="avatar"&&!S.bid){const n=m.cloneNode(false);n.innerHTML=nh;patch(m,n)}else m.innerHTML=nh;m.scrollTop=keep?y:0;if(S.live){bindCard();bindRed()}if(S.tab=="chat")paintChat();if(S.ready){hideSplash();if(!S.bsch){S.bsch=1;setTimeout(()=>maybeBonus(),1500)}}}
+const foc=!!((S.live&&S.scr!="done")||S.bid);$("#app").classList.toggle("focus",foc);m.classList.toggle("fill",S.tab=="chat");m.dataset.v=S.bid?"battle":S.live?S.scr:S.tab=="study"&&S.hist?"hist":["avatar","mode"].includes(S.scr)?S.scr:S.tab;const nh=(S.live?"":groupBar())+(S.bid?battleScr:({home,study,make,class:cls,chat:chatPage,me:mypage})[S.tab])();if(keep&&S.scr=="avatar"&&!S.bid){const n=m.cloneNode(false);n.innerHTML=nh;patch(m,n)}else m.innerHTML=nh;m.scrollTop=keep?y:0;if(S.live){bindCard();bindRed()}if(S.tab=="chat")paintChat();if(S.ready){hideSplash();if(!S.bsch){S.bsch=1;setTimeout(()=>maybeBonus(),1500)}}}
 function hideSplash(){const sp=document.getElementById("splash");if(sp&&!sp.classList.contains("gone")){sp.classList.add("gone");setTimeout(()=>sp.remove(),600)}}
 setTimeout(hideSplash,4500);
 function loadScr(){const tips=["💡 連続で正解すると、キャラが応援してくれるよ","⚔️ 友達と早押しバトルができるよ","🟥 赤シートは、下にずらして使えるよ","🏆 今の1位は表彰台で輝くよ","🗂️ 教材はフォルダにまとめられるよ","🔥 毎日つづけると称号がもらえるよ","🎯 わからないときは「わからない」でOK"];const t=tips[Math.floor(Math.random()*tips.length)],A=(S.priv||{}).avatar;return `<div class="loadwrap"><div class="ljump">${A&&A.v==2?avatarSVG(A,{w:110,round:"16px"}):"🙂"}</div><h1 style="margin:8px 0 2px">暗トレ</h1><div class="ldots"><span></span><span></span><span></span></div><div class="mu" style="margin-top:14px">${t}</div>${Date.now()-S.t0>9000?`<button class="btn sub" style="margin-top:24px" onclick="location.reload()">読み込みなおす</button>`:""}</div>`}
@@ -802,10 +861,10 @@ const n=revList().length,tn=todayN(),G=dayGoal(),pr=Math.min(1,tn/G),C=2*Math.PI
 const cta=n?`<div style="font-weight:900;font-size:17px;line-height:1.4">今日の復習が<br>${n}問あります</div><button class="btn sp8" style="padding:12px" onclick="review()">復習する</button>`
 :`<div style="font-weight:900;font-size:17px;line-height:1.4">${Object.keys(srsAll()).length?"今日の復習は<br>ぜんぶ終わり！":"今日も少しずつ<br>覚えていこう"}</div>${tm?`<div class="mu">あしたは${tm}問</div>`:""}<button class="btn sp8" style="padding:12px" onclick="go('study')">教材をえらぶ</button>`;
 return `<div class="row" style="margin-bottom:14px"><div class="logo">🧠</div><h1 style="margin:0;flex:1">暗トレ</h1><button class="chip r" onclick="openAv()" aria-label="着せかえ・ストアを開く">🪙 ${pts()}</button></div>
-<div class="card hero"><button class="dring" onclick="goalSheet()" aria-label="今日 ${tn}問、目標 ${G}問。タップで目標を変える"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--sf2)" stroke-width="10"/>${pr>0?`<circle cx="56" cy="56" r="50" fill="none" stroke="${pr>=1?"var(--gr)":"var(--ac)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><div><b>${tn}</b><small>${pr>=1?"目標達成！":"/ "+G+"問"}</small></div></button><div style="flex:1;min-width:0">${cta}</div></div>
+<div class="cols"><div class="col"><div class="card hero"><button class="dring" onclick="goalSheet()" aria-label="今日 ${tn}問、目標 ${G}問。タップで目標を変える"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--sf2)" stroke-width="10"/>${pr>0?`<circle cx="56" cy="56" r="50" fill="none" stroke="${pr>=1?"var(--gr)":"var(--ac)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><div><b>${tn}</b><small>${pr>=1?"目標達成！":"/ "+G+"問"}</small></div></button><div style="flex:1;min-width:0">${cta}</div></div>
 ${la?`<button class="card linkcard" onclick="openMat('${la.id}')"><div class="te">${esc(emo(la))}</div><div><div class="mu">前回のつづき</div><b>${esc(la.title)}</b></div><span class="mu">定着 ${mastery(la)}%</span></button>`:""}
-${streakCard(m)}
-${pushTip()}
+</div><div class="col">${streakCard(m)}
+${pushTip()}</div></div>
 <div class="row" style="margin:4px 2px 12px">${on.slice(0,6).map(x=>av(x.id,1)).join("")}<span class="mu">${on.length?on.length+"人が勉強中":"いま勉強中の人はいません"}</span></div>
 ${risk?`<h2>仲間の様子</h2><div class="card"><div class="row" style="align-items:flex-start">${av(risk.id)}<div style="flex:1;font-size:14px"><b>${nm(risk.id)}さん</b>の連続記録が今日中に途切れそうです（あと約${24-new Date().getHours()}時間）<div class="row sp8">${["👏","🔥","💪","📚"].map(s=>`<button class="stamp" aria-label="${s}で応援" onclick="cheer('${risk.id}','${s}')">${s}</button>`).join("")}</div></div></div></div>`:""}`}
 function study(){if(S.scr=="mode"&&S.cur)return modeScr();if(S.scr=="rank")return rankScr();if(S.live)return session();if(S.hist)return histScr();
@@ -820,7 +879,7 @@ return `<div class="row sp" style="margin-bottom:8px"><button class="chip off" o
 S.fo=null}
 const folders=CF.map(f=>{const n=(f.items||[]).filter(id=>S.mats.some(m=>m.id==id)).length;return `<button class="card linkcard" style="margin-bottom:10px" onclick="S.fo='${f.id}';S.forceTop=1;render()"><div class="te">📁</div><div><b>${esc(f.name)}</b><div class="mu">${n}教材</div></div><span class="mu">›</span></button>`}).join("");
 const loose=S.lib.filter(x=>!x.pv&&!inAny(x.id)),own=S.lib.filter(x=>x.pv);
-return `<h1>勉強</h1>${battleCard()}<h2>教材</h2>${search}${sortBar()}${folders}${adm?`<button class="chip off" style="margin-bottom:12px" onclick="foldNew()">＋ フォルダをつくる</button>`:""}${loose.length?`${folders?'<div class="mu" style="margin:6px 0 8px">フォルダに入っていない教材</div>':""}<div class="tgrid">${loose.map(rowOf).join("")}</div>`:""}${own.length?`<div class="mu" style="margin:14px 0 8px">🔒 自分だけの教材</div><div class="tgrid">${own.map(rowOf).join("")}</div>`:""}${S.lib.length?"":`<div class="card" style="text-align:center"><div class="mu" style="margin-bottom:12px">${S.onlyNew?"まだ解いていない教材はありません。":"教材がまだありません。"}</div>${S.onlyNew?"":`<button class="btn" onclick="go('make')">教材をつくる</button>`}</div>`}`}
+return `<h1>勉強</h1>${battleCard()}<h2>教材</h2>${search}${sortBar()}${folders?`<div class="fgrid">${folders}</div>`:""}${adm?`<button class="chip off" style="margin-bottom:12px" onclick="foldNew()">＋ フォルダをつくる</button>`:""}${loose.length?`${folders?'<div class="mu" style="margin:6px 0 8px">フォルダに入っていない教材</div>':""}<div class="tgrid">${loose.map(rowOf).join("")}</div>`:""}${own.length?`<div class="mu" style="margin:14px 0 8px">🔒 自分だけの教材</div><div class="tgrid">${own.map(rowOf).join("")}</div>`:""}${S.lib.length?"":`<div class="card" style="text-align:center"><div class="mu" style="margin-bottom:12px">${S.onlyNew?"まだ解いていない教材はありません。":"教材がまだありません。"}</div>${S.onlyNew?"":`<button class="btn" onclick="go('make')">教材をつくる</button>`}</div>`}`}
 
 function foldSheet(title,val,btn,fn){$("#layer").innerHTML=`<div class="sheet" onclick="if(event.target==this)$('#layer').innerHTML=''"><div><div class="grab"></div><b style="font-size:17px">${title}</b><input id="fnn" maxlength="20" value="${esc(val)}" style="${IN}width:100%;margin:10px 0"><button class="btn" onclick="${fn}">${btn}</button><button class="btn ghost" onclick="$('#layer').innerHTML=''">やめる</button></div></div>`}
 function foldNew(){S.foldFor=null;foldSheet("フォルダの名前","","つくる","foldSave()")}
@@ -1506,9 +1565,9 @@ const MODES=[["🟥","赤シート","シートをずらして確認","red"],["�
 const share=c.pv?`<button class="btn sub" onclick="S.mk=S.cur;confirmShare()">グループに共有する</button>`:c.by==S.me.id?`<button class="btn sub" onclick="S.mk={...(S.priv[S.cur.id]||S.cur),id:S.cur.id};S.shSel=null;confirmShare()">他のグループにも共有する</button>`:`<button class="btn sub" onclick="reShare()">他のグループにも共有する（コピー）</button>`;
 return `<button class="mu" style="padding:8px 0" onclick="go('study')">‹ もどる</button><h1>${esc(emo(c))} ${esc(c.title)}</h1><div class="mast"><span class="mu">${c.qs.length}問</span><div class="bar"><i style="width:${mastery(c)}%"></i></div><b>定着 ${mastery(c)}%</b></div>
 <div class="modegrid">${MODES.map(([i,t,d,k])=>`<button class="card modebtn" onclick="start('${k}')"><span class="mi">${i}</span><b>${t}</b><span class="mu">${d}</span></button>`).join("")}</div>
-<div class="seg" role="group" aria-label="出す問題">${[["all","ぜんぶ"],["10","10問だけ"],["weak","苦手 "+wk+"問"]].map(([k,l])=>`<button class="${O==k?"on":""}" aria-pressed="${O==k}" onclick="S.opt='${k}';render()">${l}</button>`).join("")}</div>
-<div class="card" style="padding:4px 16px 12px">${sw(sh,"シャッフル","問題の順番をまぜる","S.shuf=(S.shuf===false);render()")}${sw(mx,"まちがいを再出題","少しあとにもう一度出す","S.mix=(S.mix===false);render()")}${sw(!!S.rvs,"答えから問題をあてる","問題と答えを入れかえる（赤シートはそのまま）","S.rvs=!S.rvs;render()")}</div>
-${share}<h2>教材の設定</h2><div class="row" style="flex-wrap:wrap;gap:8px">${ownBar(c)}${adm&&!c.pv?`<button class="chip off" onclick="foldPick('${c.id}')">フォルダに入れる</button>`:""}${emojiPick(c)}</div>`}
+<div class="cols"><div class="col"><div class="seg" role="group" aria-label="出す問題">${[["all","ぜんぶ"],["10","10問だけ"],["weak","苦手 "+wk+"問"]].map(([k,l])=>`<button class="${O==k?"on":""}" aria-pressed="${O==k}" onclick="S.opt='${k}';render()">${l}</button>`).join("")}</div>
+<div class="card" style="padding:4px 16px 12px">${sw(sh,"シャッフル","問題の順番をまぜる","S.shuf=(S.shuf===false);render()")}${sw(mx,"まちがいを再出題","少しあとにもう一度出す","S.mix=(S.mix===false);render()")}${sw(!!S.rvs,"答えから問題をあてる","問題と答えを入れかえる（赤シートはそのまま）","S.rvs=!S.rvs;render()")}</div></div>
+<div class="col">${share}<h2>教材の設定</h2><div class="row" style="flex-wrap:wrap;gap:8px">${ownBar(c)}${adm&&!c.pv?`<button class="chip off" onclick="foldPick('${c.id}')">フォルダに入れる</button>`:""}${emojiPick(c)}</div></div></div>`}
 
 function delAsk(){const c=S.cur;$("#layer").innerHTML=`<div class="sheet"><div><div class="grab"></div><b style="font-size:17px">「${esc(c.title)}」を削除しますか？</b><div class="mu sp8" style="margin-bottom:12px">${c.pv?"":"クラスのみんなからも見えなくなります。"}元に戻せません。</div><button class="btn" onclick="delMat()">削除する</button><button class="btn ghost" onclick="$('#layer').innerHTML=''">やめる</button></div></div>`}
 async function delMat(){const c=S.cur;try{if(!c.pv)await S.db.doc("materials/"+c.id).delete();try{await S.pv.doc(c.id).delete()}catch(e){}S.wr.filter(w=>w.uid==S.me.id&&w.key.startsWith(c.id+"_")).forEach(w=>S.db.doc("wrong/"+w.id).delete().catch(()=>{}));toast("🗑 削除しました");go("study")}catch(e){toast("削除できませんでした")}}
@@ -1529,7 +1588,7 @@ const meta=`<div class="smeta"><b style="flex:1">${name}${q.rv?`　<span class="
 const nav=S.qi>0||back?`<div class="row sp" style="margin-top:14px">${S.qi>0?`<button class="mu" style="padding:8px 0" onclick="prevQ()">‹ 前の問題</button>`:"<span></span>"}${back?`<button class="mu" style="padding:8px 0" onclick="next()">次の問題 ›</button>`:""}</div>`:"";
 if(k=="fc"){const lg=s=>String(s).length>40?' class="lg"':"";return head+meta+`<div class="fcw" id="fcw" role="button" tabindex="0" aria-label="カードをめくる"><div class="fc"><div class="fcf"><small>問題</small><p${lg(q.q)}>${esc(q.q)}</p><small>タップでめくる</small></div><div class="fcf back"><small>答え</small><p${lg(q.k)}>${esc(q.k)}</p><small>${realNote(q)?esc(q.ai):"&nbsp;"}</small></div></div></div><div class="fcb"><button class="btn no" onclick="fin(false)">× まだ</button><button class="btn yes" onclick="fin(true)">○ 覚えた</button></div><div class="row sp sp8"><span class="mu">左右にスワイプでも選べます</span><span class="row" style="gap:0">${spk()}</span></div>`+nav}
 const card=`<div class="card qcard">${spk()}${esc(q.q)}</div>`;
-if(k=="quiz")return head+meta+card+q.o.map((o,i)=>`<button class="opt ${S.sel!=null?(i==q.a?"good":i==S.sel?"bad":"dim"):""}" ${S.sel!=null?"disabled":""} onclick="pk(${i})"><i>${"ABCDEFGH"[i]}</i><span>${esc(o)}</span>${S.sel!=null&&i==q.a?"<b>○</b>":S.sel===i?"<b>×</b>":""}</button>`).join("")+(S.sel!=null?fbPanel(q,S.sel==q.a):nav);
+if(k=="quiz")return head+meta+card+`<div class="opts">`+q.o.map((o,i)=>`<button class="opt ${S.sel!=null?(i==q.a?"good":i==S.sel?"bad":"dim"):""}" ${S.sel!=null?"disabled":""} onclick="pk(${i})"><i>${"ABCDEFGH"[i]}</i><span>${esc(o)}</span>${S.sel!=null&&i==q.a?"<b>○</b>":S.sel===i?"<b>×</b>":""}</button>`).join("")+"</div>"+(S.sel!=null?fbPanel(q,S.sel==q.a):nav);
 return head+meta+card+(S.wres?fbPanel(q,S.wres=="ok"):`<input id="wa" class="winp" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="答え" placeholder="答え（${q.k.length}文字）" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();wc()}"><button class="btn" onclick="wc()">答え合わせ</button><button class="btn ghost" onclick="wc(1)">わからない</button>`+nav)}
 function fin(ok){const q=S.set[S.qi];ans(q,ok);next()}
 function pk(i){if(S.sel!=null)return;const q=S.set[S.qi],ok=i==q.a;S.sel=i;ans(q,ok);feel(ok);render();afterAns(ok)}
@@ -1731,7 +1790,7 @@ if(S.bsel!=null||!b.go||Date.now()<b.go)return;const q=b.qs[S.bi];if(!q)return;c
 const last=S.bi==n-1,t=Date.now()-b.go,me=S.me.id;if(last){clearInterval(S.tk);S.tk=null}render();
 try{await S.db.doc("battles/"+b.id).update({["p."+me]:{i:last?n:S.bi+1,ok:S.bok,t,done:last}})}catch(e){toast("送れませんでした")}
 setTimeout(()=>{if(last){batCheckEnd(b.id)}else{S.bi++;S.bsel=null}render()},900)}
-function batQBody(q,sel){return `<div style="font-size:19px;font-weight:900;margin:14px 0;line-height:1.55">${esc(q.q)}</div><div style="display:grid;gap:8px">${q.o.map((x,i)=>`<button class="btn sub" ${sel!=null?"disabled":""} onclick="batAns(${i})" style="${sel!=null&&i==q.a?"background:#16a34a;color:#fff":sel==i?"background:#dc2626;color:#fff":""}">${esc(x)}</button>`).join("")}</div>${sel==null?`<button class="btn ghost" style="margin-top:8px" onclick="batAns(-1)">❓ わからない</button>`:""}`}
+function batQBody(q,sel){return `<div style="font-size:19px;font-weight:900;margin:14px 0;line-height:1.55">${esc(q.q)}</div><div class="bopts" style="display:grid;gap:8px">${q.o.map((x,i)=>`<button class="btn sub" ${sel!=null?"disabled":""} onclick="batAns(${i})" style="${sel!=null&&i==q.a?"background:#16a34a;color:#fff":sel==i?"background:#dc2626;color:#fff":""}">${esc(x)}</button>`).join("")}</div>${sel==null?`<button class="btn ghost" style="margin-top:8px" onclick="batAns(-1)">❓ わからない</button>`:""}`}
 function vsCard(b,me,opp){const A=(S.M[me]||{}).ch,B=(S.M[opp]||{}).ch,av2=(ch,w)=>ch&&ch.v==2?avatarSVG(ch,{w,nobg:true}):`<div style="font-size:${Math.round(w*.5)}px">🙂</div>`;
 return `<div class="vs-stage" style="${fxAt("vsT",b.id)}"><div class="vs-side vs-l">${av2(A,104)}<div class="vs-name">${esc(bnm(me))}</div></div><div class="vs-mid gold">VS</div><div class="vs-side vs-r">${av2(B,104)}<div class="vs-name">${esc(bnm(opp))}</div></div><div class="flash" style="${fxD(.7)}"></div></div>`}
 function batRdyLine(rd,me,opp){return `<div class="mu" style="margin-top:10px;font-size:13px">あなた：${rd[me]?"✅ 準備OK":"⏳"}　${esc(bnm(opp))}：${rd[opp]?"✅ 準備OK":"⏳"}</div>`}
@@ -1967,8 +2026,8 @@ function addSub(){sfRead();S.list.push(bl());S.ti=S.list.length-1;S.keep=true;re
 function delSub(){sfRead();S.list.splice(S.ti,1);if(!S.list.length)S.list.push(bl());S.ti=Math.min(S.ti,S.list.length-1);S.keep=true;render()}
 function mypage(){if(S.scr=="avatar")return avatarScreen();const m=S.M[S.me.id]||{},s=m.streak||0,adm=FB.g().admin==S.me.id;
 const sw=(on,t,d,act)=>`<button class="set" role="switch" aria-checked="${!!on}" onclick="${act}"><div><b>${t}</b><div class="mu">${d}</div></div><div class="sw${on?" on":""}"><i></i></div></button>`;
-return `<h1>マイページ</h1>${avCard()}${statCard()}<div class="card">${pStats(S.me.id).replace("margin-top:12px","")}${ttGallery(S.me.id)}</div><h2>設定</h2>${nameCard()}<div class="card" style="padding:4px 16px 14px">${sw(!m.hid,"がんばり数をみんなに見せる","解いた数をランキングに出します","togHid()")}${sw(cfg("auto"),"正解したら自動で次へ","テストと記述で、正解のとき","setCfg('auto')")}${sw(cfg("snd"),"効果音","正解とまちがいの音","setCfg('snd')")}<button class="set" onclick="goalSheet()"><div><b>1日の目標</b><div class="mu">ホームの輪に出ます</div></div><span class="chip">${dayGoal()}問</span></button></div>${pushCard(sw)}
-<details class="card"><summary>グループの友達</summary><div style="margin-top:6px">${members(0,adm)}</div></details><div class="mu">友達に見えるのは、連続記録、オンライン状況、キャラクター、称号、共有した教材と、上で「見せる」にしたときの解いた数です。</div>${adm?`<div class="lock" style="margin-top:12px">👑 あなたはこのグループの管理者です。友達の一覧の「外す」が使えます。</div>`:""}<button class="btn ghost" style="margin-top:14px;color:var(--ng)" onclick="leaveAsk()">このグループから抜ける</button>`}
+return `<h1>マイページ</h1><div class="cols"><div class="col">${avCard()}${statCard()}</div><div class="col"><div class="card">${pStats(S.me.id).replace("margin-top:12px","")}${ttGallery(S.me.id)}</div></div></div><h2>設定</h2><div class="cols"><div class="col">${nameCard()}<div class="card" style="padding:4px 16px 14px">${sw(!m.hid,"がんばり数をみんなに見せる","解いた数をランキングに出します","togHid()")}${sw(cfg("auto"),"正解したら自動で次へ","テストと記述で、正解のとき","setCfg('auto')")}${sw(cfg("snd"),"効果音","正解とまちがいの音","setCfg('snd')")}<button class="set" onclick="goalSheet()"><div><b>1日の目標</b><div class="mu">ホームの輪に出ます</div></div><span class="chip">${dayGoal()}問</span></button></div></div><div class="col">${pushCard(sw)}
+<details class="card"><summary>グループの友達</summary><div style="margin-top:6px">${members(0,adm)}</div></details><div class="mu">友達に見えるのは、連続記録、オンライン状況、キャラクター、称号、共有した教材と、上で「見せる」にしたときの解いた数です。</div>${adm?`<div class="lock" style="margin-top:12px">👑 あなたはこのグループの管理者です。友達の一覧の「外す」が使えます。</div>`:""}<button class="btn ghost" style="margin-top:14px;color:var(--ng)" onclick="leaveAsk()">このグループから抜ける</button></div></div>`}
 async function saveGoal(){sfRead();const sb=S.list.map((x,i)=>({n:(x.n.trim()||"教科"+(i+1)),g:+x.g||0,l:+x.l||0,e:!(x.n.trim()||x.g||x.l)})).filter(x=>!x.e).map(({n,g,l})=>({n,g,l}));try{await S.pv.doc("goal").set({name:$("#gn").value.slice(0,30),date:$("#gd").value,subs:sb});S.keep=false;S.list=null;toast("🔒 保存しました（自分だけ）")}catch(e){toast("保存できませんでした")}}
 /* 通知：設定はこの端末だけに保存し、サーバーには届け先として登録する */
 const pushCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem("push")||"{}")}catch(e){}return{on:false,chat:true,share:true,body:true,...c}};
