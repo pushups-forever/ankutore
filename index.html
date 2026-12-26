@@ -648,12 +648,14 @@ const body=prose?`<div class="prose">${esc(tx).replace(/【(.+?)】/g,(a,w)=>`<s
 return `<div class="smeta">${prose?"":`<button class="chip off" onclick="S.redQ=!S.redQ;render()">${rq?"答えをかくす":"問題をかくす"}</button>`}<button class="chip off" onclick="redAll()">ぜんぶ見る／かくす</button></div><div class="paper${hint?" hint":""}" id="paper">${body}<div class="rsheet" id="rs" style="top:0"></div><div class="rhandle" id="rh" style="top:0" role="slider" tabindex="0" aria-label="赤シートの位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${hint?`<span>↓ 下にずらすと${rq?"問題":"答え"}が見える</span>`:""}</div></div><button class="btn" onclick="touch();S.scr='done';S.log=[];S.forceTop=1;render()">ひと通り見た！</button><div class="mu sp8" style="text-align:center">かくれた字は、タップで1つずつ見られます</div>`}
 function redPos(y){const p=$("#paper"),r=$("#rs"),h=$("#rh");if(!p)return;const mx=p.clientHeight-22;y=Math.max(0,Math.min(mx,y));r.style.top=h.style.top=y+"px";h.setAttribute("aria-valuenow",Math.round(y/mx*100));S.ry=y;if(y>12)redSaw()}
 function redAll(){const p=$("#paper"),o=[...p.querySelectorAll(".hid")],all=o.every(e=>e.classList.contains("open"));o.forEach(e=>e.classList.toggle("open",!all));if(all)redPos(0)}
-function bindRed(){const h=$("#rh"),m=$("#main");if(!h)return;S.ry=0;let g=null,py=0,iv=0,y0=0,moved=false;const mv=()=>redPos(py-$("#paper").getBoundingClientRect().top-g);
-h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);py=y0=e.clientY;moved=false;g=py-$("#paper").getBoundingClientRect().top-S.ry;clearInterval(iv);iv=setInterval(()=>{if(!moved)return;const b=m.getBoundingClientRect();if(py>b.bottom-70)m.scrollTop+=7;else if(py<b.top+50)m.scrollTop-=7;else return;mv()},16)};
+function bindRed(){const h=$("#rh"),m=$("#main");if(!h)return;S.ry=0;let g=null,py=0,iv=0,y0=0,moved=false;const mv=()=>redPos(Math.min(py-g,m.getBoundingClientRect().bottom-40)-$("#paper").getBoundingClientRect().top);
+/* 下へずらす間は画面を動かさない（動くと、見るつもりのない答えまで出てしまう）。指をはなしたら、シートを紙に止めたまま続きを上へ送る */
+const feed=()=>{const b=m.getBoundingClientRect(),P=$("#paper").getBoundingClientRect(),y=P.top+S.ry-b.top,d=Math.min(y-b.height*.3,P.bottom-b.bottom+24);if(y>b.height*.6&&d>0)m.scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
+h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);m.scrollTo({top:m.scrollTop,behavior:"instant"});py=y0=e.clientY;moved=false;g=py-$("#paper").getBoundingClientRect().top-S.ry;clearInterval(iv);iv=setInterval(()=>{if(!moved)return;if(py<y0&&py<m.getBoundingClientRect().top+50){m.scrollTop-=7;mv()}},16)};
 h.onpointermove=e=>{if(g==null)return;py=e.clientY;if(!moved&&Math.abs(py-y0)<5)return;moved=true;mv()};
 const end=()=>{g=null;clearInterval(iv)};h.onpointercancel=h.onlostpointercapture=end;
 /* つまむ所に重なった字も、ずらさずにタップしたら開く */
-h.onpointerup=e=>{const tap=g!=null&&!moved;end();if(!tap)return;h.style.pointerEvents="none";const t=document.elementFromPoint(e.clientX,e.clientY);h.style.pointerEvents="";const w=t&&t.closest("#paper .hid");if(w)w.click()};
+h.onpointerup=e=>{const on=g!=null;end();if(!on)return;if(moved){feed();return}h.style.pointerEvents="none";const t=document.elementFromPoint(e.clientX,e.clientY);h.style.pointerEvents="";const w=t&&t.closest("#paper .hid");if(w)w.click()};
 h.onkeydown=e=>{const d={ArrowDown:40,ArrowUp:-40}[e.key];if(d){e.preventDefault();redPos(S.ry+d);h.scrollIntoView({block:"nearest"})}}}
 
 /* ===== カードのスワイプ ===== */
