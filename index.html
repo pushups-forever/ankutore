@@ -492,6 +492,62 @@ summary{cursor:pointer;font-weight:900}
 @keyframes vsInR{from{transform:translateX(110%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .pop{top:56px;right:118px}
+
+/* ===== タブレット（広い画面） =====
+   html の .wide は、下の fit() が画面の大きさを見て付ける。スマホには付かないので、ここの指定はスマホに影響しない。
+   キーボードが出て画面が低くなっても切りかわらないよう、@media ではなく .wide で分ける。 */
+.wide{--rail:96px}
+.wide body{background:var(--bg)}
+.wide #app{max-width:none;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;flex-direction:row}
+.wide main{--mw:1120px;padding:24px max(28px,calc((100% - var(--rail) - var(--mw))/2)) 32px}
+.wide main.fill{padding-bottom:16px}
+.wide main.nar{--mw:760px}
+.wide .focus{--rail:0px}
+.wide h1{font-size:28px}.wide h2{font-size:18px}
+.wide .mu{font-size:14px}.wide .chip{font-size:14px}
+.wide .hscroll{margin:0 0 14px;padding:2px 0;flex-wrap:wrap}
+.wide .seg button{font-size:15px;padding:12px 4px}
+/* 下のバーは、左にたてに並べる */
+.wide .tabs{order:-1;flex:none;width:var(--rail);flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:12px 8px;border-top:0;border-right:1px solid var(--ln);overflow:hidden auto}
+.wide #app:not(.focus) .tabs{display:flex}
+.wide .tabs button{flex:none;font-size:12px;gap:4px;padding:10px 0;border-radius:16px}
+.wide .tabs button.on:not(.mk){background:var(--acs)}
+.wide .tabs .mk span{margin-top:0}
+/* お知らせと、下から出る小窓は、まん中に出す */
+.wide .toast,.wide #cbanner{width:min(480px,calc(100% - 24px));margin-inline:auto}
+.wide .sheet{align-items:center;justify-content:center;padding:20px}
+.wide .sheet>div{max-width:560px;max-height:100%;border-radius:24px;padding:20px 24px 24px}
+.wide .grab{display:none}
+.wide .pop{top:24px;right:max(28px,calc((100% - 760px)/2))}
+/* 一覧 */
+.wide .tgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.wide .tile{padding:20px 12px 14px}.wide .tile .te{font-size:38px}.wide .tile .tt{font-size:16px}.wide .tile .tn{font-size:13px}
+.wide .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:12px}.wide .fgrid>*{margin:0!important}
+.wide .mlist{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.wide .mlist .tl:last-child{border-bottom:1px solid var(--ln)}
+.wide .modegrid{grid-template-columns:repeat(4,1fr)}.wide .modebtn .mi{font-size:34px}.wide .modebtn b{font-size:18px}
+/* ホーム */
+.wide .hero{gap:28px;padding:24px}.wide .dring{width:152px;height:152px}.wide .dring svg{width:100%;height:100%}.wide .dring b{font-size:42px}.wide .dring small{font-size:14px}
+.wide .wk i{width:40px;height:40px;font-size:19px}
+/* 勉強中 */
+.wide .shead .bar{height:12px}.wide .scount{font-size:16px}
+.wide .qcard{font-size:26px;padding:32px 28px}
+.wide .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.wide .opts .opt{margin:0;padding:20px 18px;font-size:19px}
+.wide .fb{padding:18px 22px}.wide .fb>b{font-size:21px}.wide .fb p{font-size:16px}
+.wide .sfoot{margin:0;padding-inline:0;bottom:-32px}
+.wide .winp{font-size:22px!important;padding:18px}
+.wide .fc{height:clamp(240px,50vh,460px)}.wide .fcf p{font-size:36px}.wide .fcf p.lg{font-size:24px}.wide .fcb .btn{padding:20px;font-size:19px}
+.wide .paper{padding-inline:32px}.wide .paper .pr{font-size:20px}.wide .paper .prose{font-size:21px}
+/* 着せかえ */
+.wide .avwrap{gap:24px}.wide .avwrap .avstage{width:min(34%,320px)}.wide .avstage svg{width:100%}
+.wide .igrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.wide .it{font-size:14px}.wide .it .ip{font-size:12px}
+/* バトル */
+.wide .batq{font-size:24px!important}
+.wide .pdm{margin-inline:auto;max-width:560px}
+/* 横向き：左右2列に分ける */
+@media(min-width:1000px){
+.wide .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.wide .cols h2:first-child{margin-top:0}
+}
 </style>
 <script>
 (function(){var r=document.documentElement,v=window.visualViewport,bw=0,bh=0;
@@ -502,6 +558,7 @@ function fit(){
  if(h>bh)bh=h;
  r.style.setProperty('--vh',h+'px');
  r.classList.toggle('kb',h<bh*0.8);
+ r.classList.toggle('wide',w>=700&&bh>=500);
  if(window.scrollY||(v&&v.offsetTop))window.scrollTo(0,0);
 }
 fit();
@@ -538,7 +595,7 @@ function tabs(){$("#tabs").innerHTML=[["home","ホーム"],["study","勉強"],["
 function render(){if(S.tab=="chat")S.unread=0;tabs();$("#layer").innerHTML="";const m=$("#main"),y=m.scrollTop,key=S.tab+"|"+S.scr,keep=!S.forceTop&&key===S.lastKey;S.forceTop=0;S.lastKey=key;if(S.tab!="class"||S.bid||(S.ct||"rank")!="rank")S.podT=null;if(!S.bid)S.vicT=S.vsT=null;if(S.off){m.innerHTML=`<h1>暗トレ</h1><div class="card">招待メールのリンクからログインして開いてください。ログインできていない、または参加が許可されていない状態です。</div>`;return}
 if(!S.ready){m.innerHTML=loadScr();return}
 const cb0=document.getElementById("chatbody");if(cb0){S.chatTop=cb0.scrollTop;S.chatAt=cb0.scrollHeight-cb0.scrollTop-cb0.clientHeight<80}
-const foc=!!((S.live&&S.scr!="done")||S.bid);$("#app").classList.toggle("focus",foc);m.classList.toggle("fill",S.tab=="chat");const nh=(S.live?"":groupBar())+(S.bid?battleScr:({home,study,make,class:cls,chat:chatPage,me:mypage})[S.tab])();if(keep&&S.scr=="avatar"&&!S.bid){const n=m.cloneNode(false);n.innerHTML=nh;patch(m,n)}else m.innerHTML=nh;m.scrollTop=keep?y:0;if(S.live){bindCard();bindRed()}if(S.tab=="chat")paintChat();if(S.ready){hideSplash();if(!S.bsch){S.bsch=1;setTimeout(()=>maybeBonus(),1500)}}}
+const foc=!!((S.live&&S.scr!="done")||S.bid);$("#app").classList.toggle("focus",foc);m.classList.toggle("fill",S.tab=="chat");m.classList.toggle("nar",!!(S.live||S.bid||S.hist||["make","chat"].includes(S.tab)||(S.tab=="class"&&S.ct=="feed")));const nh=(S.live?"":groupBar())+(S.bid?battleScr:({home,study,make,class:cls,chat:chatPage,me:mypage})[S.tab])();if(keep&&S.scr=="avatar"&&!S.bid){const n=m.cloneNode(false);n.innerHTML=nh;patch(m,n)}else m.innerHTML=nh;m.scrollTop=keep?y:0;if(S.live){bindCard();bindRed()}if(S.tab=="chat")paintChat();if(S.ready){hideSplash();if(!S.bsch){S.bsch=1;setTimeout(()=>maybeBonus(),1500)}}}
 function hideSplash(){const sp=document.getElementById("splash");if(sp&&!sp.classList.contains("gone")){sp.classList.add("gone");setTimeout(()=>sp.remove(),600)}}
 setTimeout(hideSplash,4500);
 function loadScr(){const tips=["💡 連続で正解すると、キャラが応援してくれるよ","⚔️ 友達と早押しバトルができるよ","🟥 赤シートは、下にずらして使えるよ","🏆 今の1位は表彰台で輝くよ","🗂️ 教材はフォルダにまとめられるよ","🔥 毎日つづけると称号がもらえるよ","🎯 わからないときは「わからない」でOK"];const t=tips[Math.floor(Math.random()*tips.length)],A=(S.priv||{}).avatar;return `<div class="loadwrap"><div class="ljump">${A&&A.v==2?avatarSVG(A,{w:110,round:"16px"}):"🙂"}</div><h1 style="margin:8px 0 2px">暗トレ</h1><div class="ldots"><span></span><span></span><span></span></div><div class="mu" style="margin-top:14px">${t}</div>${Date.now()-S.t0>9000?`<button class="btn sub" style="margin-top:24px" onclick="location.reload()">読み込みなおす</button>`:""}</div>`}
@@ -802,12 +859,12 @@ const n=revList().length,tn=todayN(),G=dayGoal(),pr=Math.min(1,tn/G),C=2*Math.PI
 const cta=n?`<div style="font-weight:900;font-size:17px;line-height:1.4">今日の復習が<br>${n}問あります</div><button class="btn sp8" style="padding:12px" onclick="review()">復習する</button>`
 :`<div style="font-weight:900;font-size:17px;line-height:1.4">${Object.keys(srsAll()).length?"今日の復習は<br>ぜんぶ終わり！":"今日も少しずつ<br>覚えていこう"}</div>${tm?`<div class="mu">あしたは${tm}問</div>`:""}<button class="btn sp8" style="padding:12px" onclick="go('study')">教材をえらぶ</button>`;
 return `<div class="row" style="margin-bottom:14px"><div class="logo">🧠</div><h1 style="margin:0;flex:1">暗トレ</h1><button class="chip r" onclick="openAv()" aria-label="着せかえ・ストアを開く">🪙 ${pts()}</button></div>
-<div class="card hero"><button class="dring" onclick="goalSheet()" aria-label="今日 ${tn}問、目標 ${G}問。タップで目標を変える"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--sf2)" stroke-width="10"/>${pr>0?`<circle cx="56" cy="56" r="50" fill="none" stroke="${pr>=1?"var(--gr)":"var(--ac)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><div><b>${tn}</b><small>${pr>=1?"目標達成！":"/ "+G+"問"}</small></div></button><div style="flex:1;min-width:0">${cta}</div></div>
-${la?`<button class="card linkcard" onclick="openMat('${la.id}')"><div class="te">${esc(emo(la))}</div><div><div class="mu">前回のつづき</div><b>${esc(la.title)}</b></div><span class="mu">定着 ${mastery(la)}%</span></button>`:""}
-${streakCard(m)}
+<div class="cols"><div><div class="card hero"><button class="dring" onclick="goalSheet()" aria-label="今日 ${tn}問、目標 ${G}問。タップで目標を変える"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--sf2)" stroke-width="10"/>${pr>0?`<circle cx="56" cy="56" r="50" fill="none" stroke="${pr>=1?"var(--gr)":"var(--ac)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><div><b>${tn}</b><small>${pr>=1?"目標達成！":"/ "+G+"問"}</small></div></button><div style="flex:1;min-width:0">${cta}</div></div>
+${la?`<button class="card linkcard" onclick="openMat('${la.id}')"><div class="te">${esc(emo(la))}</div><div><div class="mu">前回のつづき</div><b>${esc(la.title)}</b></div><span class="mu">定着 ${mastery(la)}%</span></button>`:""}</div>
+<div>${streakCard(m)}
 ${pushTip()}
 <div class="row" style="margin:4px 2px 12px">${on.slice(0,6).map(x=>av(x.id,1)).join("")}<span class="mu">${on.length?on.length+"人が勉強中":"いま勉強中の人はいません"}</span></div>
-${risk?`<h2>仲間の様子</h2><div class="card"><div class="row" style="align-items:flex-start">${av(risk.id)}<div style="flex:1;font-size:14px"><b>${nm(risk.id)}さん</b>の連続記録が今日中に途切れそうです（あと約${24-new Date().getHours()}時間）<div class="row sp8">${["👏","🔥","💪","📚"].map(s=>`<button class="stamp" aria-label="${s}で応援" onclick="cheer('${risk.id}','${s}')">${s}</button>`).join("")}</div></div></div></div>`:""}`}
+${risk?`<h2>仲間の様子</h2><div class="card"><div class="row" style="align-items:flex-start">${av(risk.id)}<div style="flex:1;font-size:14px"><b>${nm(risk.id)}さん</b>の連続記録が今日中に途切れそうです（あと約${24-new Date().getHours()}時間）<div class="row sp8">${["👏","🔥","💪","📚"].map(s=>`<button class="stamp" aria-label="${s}で応援" onclick="cheer('${risk.id}','${s}')">${s}</button>`).join("")}</div></div></div></div>`:""}</div></div>`}
 function study(){if(S.scr=="mode"&&S.cur)return modeScr();if(S.scr=="rank")return rankScr();if(S.live)return session();if(S.hist)return histScr();
 const pins=(S.priv.prefs||{}).pins||{},adm=!!FB.g()&&FB.g().admin==S.me.id,CF=(S.cf||[]).slice().sort((a,b)=>(a.ts||0)-(b.ts||0)),map=srsAll();
 const mst={};S.lib=lib();S.lib.forEach(x=>mst[x.id]=mastery(x,map));
@@ -820,7 +877,7 @@ return `<div class="row sp" style="margin-bottom:8px"><button class="chip off" o
 S.fo=null}
 const folders=CF.map(f=>{const n=(f.items||[]).filter(id=>S.mats.some(m=>m.id==id)).length;return `<button class="card linkcard" style="margin-bottom:10px" onclick="S.fo='${f.id}';S.forceTop=1;render()"><div class="te">📁</div><div><b>${esc(f.name)}</b><div class="mu">${n}教材</div></div><span class="mu">›</span></button>`}).join("");
 const loose=S.lib.filter(x=>!x.pv&&!inAny(x.id)),own=S.lib.filter(x=>x.pv);
-return `<h1>勉強</h1>${battleCard()}<h2>教材</h2>${search}${sortBar()}${folders}${adm?`<button class="chip off" style="margin-bottom:12px" onclick="foldNew()">＋ フォルダをつくる</button>`:""}${loose.length?`${folders?'<div class="mu" style="margin:6px 0 8px">フォルダに入っていない教材</div>':""}<div class="tgrid">${loose.map(rowOf).join("")}</div>`:""}${own.length?`<div class="mu" style="margin:14px 0 8px">🔒 自分だけの教材</div><div class="tgrid">${own.map(rowOf).join("")}</div>`:""}${S.lib.length?"":`<div class="card" style="text-align:center"><div class="mu" style="margin-bottom:12px">${S.onlyNew?"まだ解いていない教材はありません。":"教材がまだありません。"}</div>${S.onlyNew?"":`<button class="btn" onclick="go('make')">教材をつくる</button>`}</div>`}`}
+return `<h1>勉強</h1>${battleCard()}<h2>教材</h2>${search}${sortBar()}${folders?`<div class="fgrid">${folders}</div>`:""}${adm?`<button class="chip off" style="margin-bottom:12px" onclick="foldNew()">＋ フォルダをつくる</button>`:""}${loose.length?`${folders?'<div class="mu" style="margin:6px 0 8px">フォルダに入っていない教材</div>':""}<div class="tgrid">${loose.map(rowOf).join("")}</div>`:""}${own.length?`<div class="mu" style="margin:14px 0 8px">🔒 自分だけの教材</div><div class="tgrid">${own.map(rowOf).join("")}</div>`:""}${S.lib.length?"":`<div class="card" style="text-align:center"><div class="mu" style="margin-bottom:12px">${S.onlyNew?"まだ解いていない教材はありません。":"教材がまだありません。"}</div>${S.onlyNew?"":`<button class="btn" onclick="go('make')">教材をつくる</button>`}</div>`}`}
 
 function foldSheet(title,val,btn,fn){$("#layer").innerHTML=`<div class="sheet" onclick="if(event.target==this)$('#layer').innerHTML=''"><div><div class="grab"></div><b style="font-size:17px">${title}</b><input id="fnn" maxlength="20" value="${esc(val)}" style="${IN}width:100%;margin:10px 0"><button class="btn" onclick="${fn}">${btn}</button><button class="btn ghost" onclick="$('#layer').innerHTML=''">やめる</button></div></div>`}
 function foldNew(){S.foldFor=null;foldSheet("フォルダの名前","","つくる","foldSave()")}
@@ -1488,7 +1545,7 @@ const row=x=>{const rk=ms.indexOf(x);return `<div class="rkrow${x.isMe?" me":""}
 const tabs=[["day","今日"],["all","合計"],["win","勝利"]].map(([k,l])=>`<button class="chip" style="${mode==k?"background:var(--g);color:#fff":"background:var(--bg);color:var(--mu);border:1px solid var(--ln)"}" onclick="S.bd='${k}';render()">${l}</button>`).join("");
 const rest=ms.slice(3,8).map(row).join("")+(idx>=8?`<div class="mu" style="text-align:center;font-size:12px">…</div>`+row(ms[idx]):"");
 const mine=idx<0?"":idx<3?`<div class="mu" style="font-size:12px;text-align:center;margin-top:4px">🎉 あなたは表彰台！（${idx+1}位・${ms[idx].v}${U}）</div>`:`<div class="mu" style="font-size:12px;margin-top:6px">あなたは <b>${idx+1}位</b>（${ms[idx].v}${U}）・${esc(ms[idx-1].m.name||"友達")}さんまであと ${ms[idx-1].v-ms[idx].v+1}${U}</div>`;
-return `<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap">${tabs}</div>${top?podium:`<div class="mu" style="text-align:center;padding:12px 0">${mode=="win"?"まだ勝った人がいません":"まだだれも解いていません"}</div>`}${rest}${mine}</div>`}
+return `<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap">${tabs}</div><div class="${rest?"cols":""}"><div>${top?podium:`<div class="mu" style="text-align:center;padding:12px 0">${mode=="win"?"まだ勝った人がいません":"まだだれも解いていません"}</div>`}</div><div>${rest}${mine}</div></div></div>`}
 function isDone(x){return !!((((S.priv||{}).stats||{}).mats||{})[x.id]||{}).n}
 function libSort(a,b){return S.sortBy=="qs"?(b.qs.length-a.qs.length):((b.ts||0)-(a.ts||0))}
 function setSort(k){S.sortBy=k;render()}
@@ -1506,9 +1563,9 @@ const MODES=[["🟥","赤シート","シートをずらして確認","red"],["�
 const share=c.pv?`<button class="btn sub" onclick="S.mk=S.cur;confirmShare()">グループに共有する</button>`:c.by==S.me.id?`<button class="btn sub" onclick="S.mk={...(S.priv[S.cur.id]||S.cur),id:S.cur.id};S.shSel=null;confirmShare()">他のグループにも共有する</button>`:`<button class="btn sub" onclick="reShare()">他のグループにも共有する（コピー）</button>`;
 return `<button class="mu" style="padding:8px 0" onclick="go('study')">‹ もどる</button><h1>${esc(emo(c))} ${esc(c.title)}</h1><div class="mast"><span class="mu">${c.qs.length}問</span><div class="bar"><i style="width:${mastery(c)}%"></i></div><b>定着 ${mastery(c)}%</b></div>
 <div class="modegrid">${MODES.map(([i,t,d,k])=>`<button class="card modebtn" onclick="start('${k}')"><span class="mi">${i}</span><b>${t}</b><span class="mu">${d}</span></button>`).join("")}</div>
-<div class="seg" role="group" aria-label="出す問題">${[["all","ぜんぶ"],["10","10問だけ"],["weak","苦手 "+wk+"問"]].map(([k,l])=>`<button class="${O==k?"on":""}" aria-pressed="${O==k}" onclick="S.opt='${k}';render()">${l}</button>`).join("")}</div>
-<div class="card" style="padding:4px 16px 12px">${sw(sh,"シャッフル","問題の順番をまぜる","S.shuf=(S.shuf===false);render()")}${sw(mx,"まちがいを再出題","少しあとにもう一度出す","S.mix=(S.mix===false);render()")}${sw(!!S.rvs,"答えから問題をあてる","問題と答えを入れかえる（赤シートはそのまま）","S.rvs=!S.rvs;render()")}</div>
-${share}<h2>教材の設定</h2><div class="row" style="flex-wrap:wrap;gap:8px">${ownBar(c)}${adm&&!c.pv?`<button class="chip off" onclick="foldPick('${c.id}')">フォルダに入れる</button>`:""}${emojiPick(c)}</div>`}
+<div class="cols"><div><div class="seg" role="group" aria-label="出す問題">${[["all","ぜんぶ"],["10","10問だけ"],["weak","苦手 "+wk+"問"]].map(([k,l])=>`<button class="${O==k?"on":""}" aria-pressed="${O==k}" onclick="S.opt='${k}';render()">${l}</button>`).join("")}</div>
+<div class="card" style="padding:4px 16px 12px">${sw(sh,"シャッフル","問題の順番をまぜる","S.shuf=(S.shuf===false);render()")}${sw(mx,"まちがいを再出題","少しあとにもう一度出す","S.mix=(S.mix===false);render()")}${sw(!!S.rvs,"答えから問題をあてる","問題と答えを入れかえる（赤シートはそのまま）","S.rvs=!S.rvs;render()")}</div></div>
+<div>${share}<h2>教材の設定</h2><div class="row" style="flex-wrap:wrap;gap:8px">${ownBar(c)}${adm&&!c.pv?`<button class="chip off" onclick="foldPick('${c.id}')">フォルダに入れる</button>`:""}${emojiPick(c)}</div></div></div>`}
 
 function delAsk(){const c=S.cur;$("#layer").innerHTML=`<div class="sheet"><div><div class="grab"></div><b style="font-size:17px">「${esc(c.title)}」を削除しますか？</b><div class="mu sp8" style="margin-bottom:12px">${c.pv?"":"クラスのみんなからも見えなくなります。"}元に戻せません。</div><button class="btn" onclick="delMat()">削除する</button><button class="btn ghost" onclick="$('#layer').innerHTML=''">やめる</button></div></div>`}
 async function delMat(){const c=S.cur;try{if(!c.pv)await S.db.doc("materials/"+c.id).delete();try{await S.pv.doc(c.id).delete()}catch(e){}S.wr.filter(w=>w.uid==S.me.id&&w.key.startsWith(c.id+"_")).forEach(w=>S.db.doc("wrong/"+w.id).delete().catch(()=>{}));toast("🗑 削除しました");go("study")}catch(e){toast("削除できませんでした")}}
@@ -1529,7 +1586,7 @@ const meta=`<div class="smeta"><b style="flex:1">${name}${q.rv?`　<span class="
 const nav=S.qi>0||back?`<div class="row sp" style="margin-top:14px">${S.qi>0?`<button class="mu" style="padding:8px 0" onclick="prevQ()">‹ 前の問題</button>`:"<span></span>"}${back?`<button class="mu" style="padding:8px 0" onclick="next()">次の問題 ›</button>`:""}</div>`:"";
 if(k=="fc"){const lg=s=>String(s).length>40?' class="lg"':"";return head+meta+`<div class="fcw" id="fcw" role="button" tabindex="0" aria-label="カードをめくる"><div class="fc"><div class="fcf"><small>問題</small><p${lg(q.q)}>${esc(q.q)}</p><small>タップでめくる</small></div><div class="fcf back"><small>答え</small><p${lg(q.k)}>${esc(q.k)}</p><small>${realNote(q)?esc(q.ai):"&nbsp;"}</small></div></div></div><div class="fcb"><button class="btn no" onclick="fin(false)">× まだ</button><button class="btn yes" onclick="fin(true)">○ 覚えた</button></div><div class="row sp sp8"><span class="mu">左右にスワイプでも選べます</span><span class="row" style="gap:0">${spk()}</span></div>`+nav}
 const card=`<div class="card qcard">${spk()}${esc(q.q)}</div>`;
-if(k=="quiz")return head+meta+card+q.o.map((o,i)=>`<button class="opt ${S.sel!=null?(i==q.a?"good":i==S.sel?"bad":"dim"):""}" ${S.sel!=null?"disabled":""} onclick="pk(${i})"><i>${"ABCDEFGH"[i]}</i><span>${esc(o)}</span>${S.sel!=null&&i==q.a?"<b>○</b>":S.sel===i?"<b>×</b>":""}</button>`).join("")+(S.sel!=null?fbPanel(q,S.sel==q.a):nav);
+if(k=="quiz")return head+meta+card+`<div class="opts">`+q.o.map((o,i)=>`<button class="opt ${S.sel!=null?(i==q.a?"good":i==S.sel?"bad":"dim"):""}" ${S.sel!=null?"disabled":""} onclick="pk(${i})"><i>${"ABCDEFGH"[i]}</i><span>${esc(o)}</span>${S.sel!=null&&i==q.a?"<b>○</b>":S.sel===i?"<b>×</b>":""}</button>`).join("")+"</div>"+(S.sel!=null?fbPanel(q,S.sel==q.a):nav);
 return head+meta+card+(S.wres?fbPanel(q,S.wres=="ok"):`<input id="wa" class="winp" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="答え" placeholder="答え（${q.k.length}文字）" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();wc()}"><button class="btn" onclick="wc()">答え合わせ</button><button class="btn ghost" onclick="wc(1)">わからない</button>`+nav)}
 function fin(ok){const q=S.set[S.qi];ans(q,ok);next()}
 function pk(i){if(S.sel!=null)return;const q=S.set[S.qi],ok=i==q.a;S.sel=i;ans(q,ok);feel(ok);render();afterAns(ok)}
@@ -1731,7 +1788,7 @@ if(S.bsel!=null||!b.go||Date.now()<b.go)return;const q=b.qs[S.bi];if(!q)return;c
 const last=S.bi==n-1,t=Date.now()-b.go,me=S.me.id;if(last){clearInterval(S.tk);S.tk=null}render();
 try{await S.db.doc("battles/"+b.id).update({["p."+me]:{i:last?n:S.bi+1,ok:S.bok,t,done:last}})}catch(e){toast("送れませんでした")}
 setTimeout(()=>{if(last){batCheckEnd(b.id)}else{S.bi++;S.bsel=null}render()},900)}
-function batQBody(q,sel){return `<div style="font-size:19px;font-weight:900;margin:14px 0;line-height:1.55">${esc(q.q)}</div><div style="display:grid;gap:8px">${q.o.map((x,i)=>`<button class="btn sub" ${sel!=null?"disabled":""} onclick="batAns(${i})" style="${sel!=null&&i==q.a?"background:#16a34a;color:#fff":sel==i?"background:#dc2626;color:#fff":""}">${esc(x)}</button>`).join("")}</div>${sel==null?`<button class="btn ghost" style="margin-top:8px" onclick="batAns(-1)">❓ わからない</button>`:""}`}
+function batQBody(q,sel){return `<div class="batq" style="font-size:19px;font-weight:900;margin:14px 0;line-height:1.55">${esc(q.q)}</div><div style="display:grid;gap:8px">${q.o.map((x,i)=>`<button class="btn sub" ${sel!=null?"disabled":""} onclick="batAns(${i})" style="${sel!=null&&i==q.a?"background:#16a34a;color:#fff":sel==i?"background:#dc2626;color:#fff":""}">${esc(x)}</button>`).join("")}</div>${sel==null?`<button class="btn ghost" style="margin-top:8px" onclick="batAns(-1)">❓ わからない</button>`:""}`}
 function vsCard(b,me,opp){const A=(S.M[me]||{}).ch,B=(S.M[opp]||{}).ch,av2=(ch,w)=>ch&&ch.v==2?avatarSVG(ch,{w,nobg:true}):`<div style="font-size:${Math.round(w*.5)}px">🙂</div>`;
 return `<div class="vs-stage" style="${fxAt("vsT",b.id)}"><div class="vs-side vs-l">${av2(A,104)}<div class="vs-name">${esc(bnm(me))}</div></div><div class="vs-mid gold">VS</div><div class="vs-side vs-r">${av2(B,104)}<div class="vs-name">${esc(bnm(opp))}</div></div><div class="flash" style="${fxD(.7)}"></div></div>`}
 function batRdyLine(rd,me,opp){return `<div class="mu" style="margin-top:10px;font-size:13px">あなた：${rd[me]?"✅ 準備OK":"⏳"}　${esc(bnm(opp))}：${rd[opp]?"✅ 準備OK":"⏳"}</div>`}
@@ -1939,8 +1996,8 @@ function tlHtml(a){return a.map(f=>{const c=f.cnt>1?` <span class="chip">×${f.c
 function tlBox(){const f=S.ff||"all",a=feedView(f),shown=S.fmore?a:a.slice(0,8);
 return `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${[["all","すべて"],["share","教材"],["outfit","コーデ"],["streak","記録"],["cheer","応援"]].map(([k,l])=>`<button class="chip" style="${f==k?"background:var(--g);color:#fff":"background:var(--bg);color:var(--mu);border:1px solid var(--ln)"}" onclick="S.ff='${k}';S.fmore=false;render()">${l}</button>`).join("")}</div><div class="card" style="padding:4px 14px">${tlHtml(shown)||`<div class="tl mu">まだありません</div>`}</div>${a.length>8?`<button class="btn ghost" onclick="S.fmore=!S.fmore;render()">${S.fmore?"▲ 少なくする":"▼ もっと見る（あと"+(a.length-8)+"件）"}</button>`:""}`}
 function cls(){const r=Object.values(S.wr.reduce((g,w)=>{(g[w.key]=g[w.key]||{key:w.key,q:w.q,u:new Set()}).u.add(w.uid);return g},{})).filter(x=>S.mats.some(m=>x.key.startsWith(m.id+"_"))).sort((a,b)=>b.u.size-a.u.size).slice(0,10);S.rk=r;const t=S.ct||"rank";
-const V={rank:()=>boardCard(),feed:()=>tlBox(),weak:()=>`<div class="mu" style="margin-bottom:10px">グループのみんながまちがえた問題です。タップで解説とメモを見られます。</div>${r.map((x,i)=>`<button class="card linkcard" onclick="rkOpen(${i})"><b style="font-size:20px;color:var(--ac);width:24px">${i+1}</b><div><b>${esc(x.q)}</b><div class="mu">${x.u.size}人がまちがえました</div></div><span class="mu">›</span></button>`).join("")||`<div class="card mu">まだ集計がありません。ミニテストでまちがえた問題がここに集まります。</div>`}`,
-mem:()=>`<div class="card" style="padding:4px 16px">${members(1)}</div>`};
+const V={rank:()=>boardCard(),feed:()=>tlBox(),weak:()=>`<div class="mu" style="margin-bottom:10px">グループのみんながまちがえた問題です。タップで解説とメモを見られます。</div><div class="fgrid">${r.map((x,i)=>`<button class="card linkcard" onclick="rkOpen(${i})"><b style="font-size:20px;color:var(--ac);width:24px">${i+1}</b><div><b>${esc(x.q)}</b><div class="mu">${x.u.size}人がまちがえました</div></div><span class="mu">›</span></button>`).join("")||`<div class="card mu">まだ集計がありません。ミニテストでまちがえた問題がここに集まります。</div>`}</div>`,
+mem:()=>`<div class="card mlist" style="padding:4px 16px">${members(1)}</div>`};
 return `<h1>クラス</h1><div class="seg">${[["rank","ランキング"],["feed","動き"],["weak","苦戦中"],["mem","メンバー"]].map(([k,l])=>`<button class="${t==k?"on":""}" aria-pressed="${t==k}" onclick="S.ct='${k}';S.forceTop=1;render()">${l}</button>`).join("")}</div>${V[t]()}`}
 function rkOpen(i){const k=S.rk[i].key,j=k.lastIndexOf("_"),m=S.mats.find(x=>x.id==k.slice(0,j)),q=m&&m.qs[+k.slice(j+1)];if(q)explain(q,k,null)}
 const chatTime=ts=>{const d=new Date(ts),p=v=>String(v).padStart(2,"0");return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes())};
@@ -1967,8 +2024,8 @@ function addSub(){sfRead();S.list.push(bl());S.ti=S.list.length-1;S.keep=true;re
 function delSub(){sfRead();S.list.splice(S.ti,1);if(!S.list.length)S.list.push(bl());S.ti=Math.min(S.ti,S.list.length-1);S.keep=true;render()}
 function mypage(){if(S.scr=="avatar")return avatarScreen();const m=S.M[S.me.id]||{},s=m.streak||0,adm=FB.g().admin==S.me.id;
 const sw=(on,t,d,act)=>`<button class="set" role="switch" aria-checked="${!!on}" onclick="${act}"><div><b>${t}</b><div class="mu">${d}</div></div><div class="sw${on?" on":""}"><i></i></div></button>`;
-return `<h1>マイページ</h1>${avCard()}${statCard()}<div class="card">${pStats(S.me.id).replace("margin-top:12px","")}${ttGallery(S.me.id)}</div><h2>設定</h2>${nameCard()}<div class="card" style="padding:4px 16px 14px">${sw(!m.hid,"がんばり数をみんなに見せる","解いた数をランキングに出します","togHid()")}${sw(cfg("auto"),"正解したら自動で次へ","テストと記述で、正解のとき","setCfg('auto')")}${sw(cfg("snd"),"効果音","正解とまちがいの音","setCfg('snd')")}<button class="set" onclick="goalSheet()"><div><b>1日の目標</b><div class="mu">ホームの輪に出ます</div></div><span class="chip">${dayGoal()}問</span></button></div>${pushCard(sw)}
-<details class="card"><summary>グループの友達</summary><div style="margin-top:6px">${members(0,adm)}</div></details><div class="mu">友達に見えるのは、連続記録、オンライン状況、キャラクター、称号、共有した教材と、上で「見せる」にしたときの解いた数です。</div>${adm?`<div class="lock" style="margin-top:12px">👑 あなたはこのグループの管理者です。友達の一覧の「外す」が使えます。</div>`:""}<button class="btn ghost" style="margin-top:14px;color:var(--ng)" onclick="leaveAsk()">このグループから抜ける</button>`}
+return `<h1>マイページ</h1><div class="cols"><div>${avCard()}${statCard()}<div class="card">${pStats(S.me.id).replace("margin-top:12px","")}${ttGallery(S.me.id)}</div></div><div><h2>設定</h2>${nameCard()}<div class="card" style="padding:4px 16px 14px">${sw(!m.hid,"がんばり数をみんなに見せる","解いた数をランキングに出します","togHid()")}${sw(cfg("auto"),"正解したら自動で次へ","テストと記述で、正解のとき","setCfg('auto')")}${sw(cfg("snd"),"効果音","正解とまちがいの音","setCfg('snd')")}<button class="set" onclick="goalSheet()"><div><b>1日の目標</b><div class="mu">ホームの輪に出ます</div></div><span class="chip">${dayGoal()}問</span></button></div>${pushCard(sw)}
+<details class="card"><summary>グループの友達</summary><div style="margin-top:6px">${members(0,adm)}</div></details><div class="mu">友達に見えるのは、連続記録、オンライン状況、キャラクター、称号、共有した教材と、上で「見せる」にしたときの解いた数です。</div>${adm?`<div class="lock" style="margin-top:12px">👑 あなたはこのグループの管理者です。友達の一覧の「外す」が使えます。</div>`:""}<button class="btn ghost" style="margin-top:14px;color:var(--ng)" onclick="leaveAsk()">このグループから抜ける</button></div></div>`}
 async function saveGoal(){sfRead();const sb=S.list.map((x,i)=>({n:(x.n.trim()||"教科"+(i+1)),g:+x.g||0,l:+x.l||0,e:!(x.n.trim()||x.g||x.l)})).filter(x=>!x.e).map(({n,g,l})=>({n,g,l}));try{await S.pv.doc("goal").set({name:$("#gn").value.slice(0,30),date:$("#gd").value,subs:sb});S.keep=false;S.list=null;toast("🔒 保存しました（自分だけ）")}catch(e){toast("保存できませんでした")}}
 /* 通知：設定はこの端末だけに保存し、サーバーには届け先として登録する */
 const pushCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem("push")||"{}")}catch(e){}return{on:false,chat:true,share:true,body:true,...c}};
