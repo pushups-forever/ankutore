@@ -141,15 +141,20 @@ summary{cursor:pointer;font-weight:900}
 .fcb .no{background:var(--ngs);color:var(--ng)}.fcb .yes{background:var(--ok);color:var(--gr)}
 
 /* ===== 赤シート：紙の赤い字の上に赤い板を「比較（暗）」で重ねると、同じ色の字だけが消える ===== */
-.paper{position:relative;isolation:isolate;background:#fffdf7;color:#1c2440;border-radius:16px;padding:58px 16px 20px;margin-bottom:14px;overflow:hidden}
+.paper{position:relative;isolation:isolate;background:#fffdf7;color:#1c2440;border-radius:16px;padding:26px 16px 28px;margin-bottom:14px;overflow:hidden}
 .paper .pr{padding:10px 0;border-bottom:1px solid #e4e0d3;line-height:1.6;font-size:16px;font-weight:700;overflow-wrap:anywhere}.paper .pr:last-of-type{border-bottom:0}
 .paper .hid{color:var(--sheetred);cursor:pointer;font-weight:900}
 .paper .pr .hid{display:block;width:100%;text-align:left;padding:2px 0;min-height:30px}
 .paper .prose{white-space:pre-wrap;font-size:17px;line-height:2.2}
 .paper .hid.open{color:#1c2440;text-decoration:underline;text-decoration-color:var(--sheetred);text-decoration-thickness:3px;text-underline-offset:4px}
 .rsheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheetred);mix-blend-mode:darken;pointer-events:none;z-index:1}
-.rhandle{position:absolute;left:0;right:0;height:46px;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;background:#c2343a;color:#fff;font-weight:900;font-size:14px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.rhandle:focus-visible{outline-offset:-4px;outline-color:#fff}
+.paper.hint{padding-top:50px}
+/* つまむ所は透明。シートのふちの線と小さなつまみだけを見せて、下の文字をかくさない */
+.rhandle{position:absolute;left:0;right:0;height:60px;margin-top:-16px;z-index:2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rhandle::before{content:"";position:absolute;left:0;right:0;top:16px;height:2px;background:#c2343a}
+.rhandle::after{content:"";position:absolute;left:50%;top:22px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(150,30,36,.45)}
+.rhandle span{position:absolute;left:0;right:0;top:32px;text-align:center;color:#1c2440;font-weight:900;font-size:13px;line-height:20px}
+.rhandle:focus-visible{outline-offset:-4px;outline-color:#1c2440}
 
 /* ===== つくる ===== */
 .wz-step{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -634,15 +639,21 @@ if(n&&L.some(x=>(n.length>=2&&x.includes(n))||(x.length>=3&&ed1(n,x))))return "n
 function ed1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]==b[i])i++;let x=a.length,y=b.length;while(x>i&&y>i&&a[x-1]==b[y-1]){x--;y--}return x-i<=1&&y-i<=1}
 
 /* ===== 赤シート ===== */
-function redPaper(){const c=S.cur,tx=String(c.text||""),prose=tx.length<2990&&/【.+?】/.test(tx)&&tx.split("\n").some(l=>l.trim()&&!/^.+ → 【.+】$/.test(l)),rq=!!S.redQ;
+/* 「下にずらすと…」の案内は、一度ずらしたらもう出さない */
+function redSeen(){try{return !!(S.redSeen||localStorage.getItem("redSeen"))}catch(e){return !!S.redSeen}}
+function redSaw(){const t=$("#rh span");if(t)t.remove();if(S.redSeen)return;S.redSeen=true;try{localStorage.setItem("redSeen","1")}catch(e){}}
+function redPaper(){const c=S.cur,tx=String(c.text||""),prose=tx.length<2990&&/【.+?】/.test(tx)&&tx.split("\n").some(l=>l.trim()&&!/^.+ → 【.+】$/.test(l)),rq=!!S.redQ,hint=!redSeen();
 const h=(s,on)=>on?`<button class="hid" onclick="this.classList.toggle('open')">${esc(s)}</button>`:`<div>${esc(s)}</div>`;
 const body=prose?`<div class="prose">${esc(tx).replace(/【(.+?)】/g,(a,w)=>`<span class="hid" role="button" onclick="this.classList.toggle('open')">${w}</span>`)}</div>`:S.set.map(q=>`<div class="pr">${h(q.q,rq)}${h(q.k,!rq)}</div>`).join("");
-return `<div class="smeta">${prose?"":`<button class="chip off" onclick="S.redQ=!S.redQ;render()">${rq?"答えをかくす":"問題をかくす"}</button>`}<button class="chip off" onclick="redAll()">ぜんぶ見る／かくす</button></div><div class="paper" id="paper">${body}<div class="rsheet" id="rs" style="top:0"></div><div class="rhandle" id="rh" style="top:0" role="slider" tabindex="0" aria-label="赤シートの位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">↕ 下にずらすと答えが見える</div></div><button class="btn" onclick="touch();S.scr='done';S.log=[];S.forceTop=1;render()">ひと通り見た！</button><div class="mu sp8" style="text-align:center">かくれた字は、タップで1つずつ見られます</div>`}
-function redPos(y){const p=$("#paper"),r=$("#rs"),h=$("#rh");if(!p)return;const mx=p.clientHeight-46;y=Math.max(0,Math.min(mx,y));r.style.top=h.style.top=y+"px";h.setAttribute("aria-valuenow",Math.round(y/mx*100));S.ry=y}
+return `<div class="smeta">${prose?"":`<button class="chip off" onclick="S.redQ=!S.redQ;render()">${rq?"答えをかくす":"問題をかくす"}</button>`}<button class="chip off" onclick="redAll()">ぜんぶ見る／かくす</button></div><div class="paper${hint?" hint":""}" id="paper">${body}<div class="rsheet" id="rs" style="top:0"></div><div class="rhandle" id="rh" style="top:0" role="slider" tabindex="0" aria-label="赤シートの位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${hint?`<span>↓ 下にずらすと${rq?"問題":"答え"}が見える</span>`:""}</div></div><button class="btn" onclick="touch();S.scr='done';S.log=[];S.forceTop=1;render()">ひと通り見た！</button><div class="mu sp8" style="text-align:center">かくれた字は、タップで1つずつ見られます</div>`}
+function redPos(y){const p=$("#paper"),r=$("#rs"),h=$("#rh");if(!p)return;const mx=p.clientHeight-22;y=Math.max(0,Math.min(mx,y));r.style.top=h.style.top=y+"px";h.setAttribute("aria-valuenow",Math.round(y/mx*100));S.ry=y;if(y>12)redSaw()}
 function redAll(){const p=$("#paper"),o=[...p.querySelectorAll(".hid")],all=o.every(e=>e.classList.contains("open"));o.forEach(e=>e.classList.toggle("open",!all));if(all)redPos(0)}
-function bindRed(){const h=$("#rh"),m=$("#main");if(!h)return;S.ry=0;let g=null,py=0,iv=0;const mv=()=>redPos(py-$("#paper").getBoundingClientRect().top-g);
-h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);py=e.clientY;g=e.clientY-h.getBoundingClientRect().top;clearInterval(iv);iv=setInterval(()=>{const b=m.getBoundingClientRect();if(py>b.bottom-70)m.scrollTop+=7;else if(py<b.top+50)m.scrollTop-=7;else return;mv()},16)};
-h.onpointermove=e=>{if(g==null)return;py=e.clientY;mv()};h.onpointerup=h.onpointercancel=()=>{g=null;clearInterval(iv)};h.onlostpointercapture=h.onpointerup;
+function bindRed(){const h=$("#rh"),m=$("#main");if(!h)return;S.ry=0;let g=null,py=0,iv=0,y0=0,moved=false;const mv=()=>redPos(py-$("#paper").getBoundingClientRect().top-g);
+h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);py=y0=e.clientY;moved=false;g=py-$("#paper").getBoundingClientRect().top-S.ry;clearInterval(iv);iv=setInterval(()=>{if(!moved)return;const b=m.getBoundingClientRect();if(py>b.bottom-70)m.scrollTop+=7;else if(py<b.top+50)m.scrollTop-=7;else return;mv()},16)};
+h.onpointermove=e=>{if(g==null)return;py=e.clientY;if(!moved&&Math.abs(py-y0)<5)return;moved=true;mv()};
+const end=()=>{g=null;clearInterval(iv)};h.onpointercancel=h.onlostpointercapture=end;
+/* つまむ所に重なった字も、ずらさずにタップしたら開く */
+h.onpointerup=e=>{const tap=g!=null&&!moved;end();if(!tap)return;h.style.pointerEvents="none";const t=document.elementFromPoint(e.clientX,e.clientY);h.style.pointerEvents="";const w=t&&t.closest("#paper .hid");if(w)w.click()};
 h.onkeydown=e=>{const d={ArrowDown:40,ArrowUp:-40}[e.key];if(d){e.preventDefault();redPos(S.ry+d);h.scrollIntoView({block:"nearest"})}}}
 
 /* ===== カードのスワイプ ===== */
