@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>SLIPLINE | 友達と走るグランプリ</title>
+<meta name="description" content="ブラウザで遊べるオリジナルのフォーミュラレースゲーム。友達との対戦とボット参加に対応。">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14161d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SLIPLINE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="SLIPLINE | 友達と走るグランプリ">
+<meta property="og:description" content="登録なしで遊べる、オリジナルのフォーミュラレースゲーム">
+<meta property="og:image" content="https://pushups-forever.github.io/ankutore/slipline/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,600;1,700;1,900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<section id="title" class="screen">
+  <div class="hero">
+    <h1>SLIPLINE</h1>
+    <p>5つのグランプリ、3周の真剣勝負。</p>
+    <button class="big hot" id="bSolo">ひとりで走る</button>
+    <button class="big" id="bHost">友達と対戦する</button>
+    <form id="joinF"><input id="code" maxlength="5" placeholder="部屋コード" autocomplete="off" autocapitalize="characters" aria-label="部屋コード"><button>参加</button></form>
+    <label class="name">名前 <input id="name" maxlength="10" placeholder="プレイヤー" autocomplete="off"></label>
+    <div class="links"><button class="link" id="bApp">アプリとして追加</button><button class="link" id="bSet">設定と操作方法</button></div>
+  </div>
+  <small class="fine">登場する選手・チーム・大会はすべて架空です。</small>
+</section>
+
+<section id="gps" class="screen">
+  <header><button class="back" data-back>戻る</button><h2>グランプリを選ぶ</h2></header>
+  <div id="gpList"></div>
+</section>
+
+<section id="setup" class="screen">
+  <header><button class="back" data-back>戻る</button><h2 id="suTitle"></h2><div id="room"></div></header>
+  <aside id="carP"><h3>マシン</h3><div id="cars"></div></aside>
+  <aside id="drvP"><h3>レーサー</h3><div id="drvs"></div><div id="drvInfo"></div></aside>
+  <footer><div id="opts"></div><button class="big hot" id="bStart">スタート</button></footer>
+</section>
+
+<section id="hud">
+  <div id="pos"><b id="hPos">1</b><span id="hOf">/10</span><div id="hLap"></div></div>
+  <ol id="tower"></ol>
+  <canvas id="map" width="300" height="300"></canvas>
+  <div id="msg"></div><div id="msg2"></div>
+  <div id="dash">
+    <div id="tyre"><i></i><span>タイヤ</span></div>
+    <div id="spd"><div id="rev"></div><b id="hSpd">0</b><span>km/h</span><em id="hGear">1</em></div>
+    <div id="ers"><i></i><span>ブースト</span></div>
+  </div>
+  <button id="bBox">BOX<small></small></button>
+  <div id="gauge"><p>緑で押す</p><div><u></u><i></i></div></div>
+  <button id="bPause" aria-label="メニュー">Ⅱ</button>
+  <div id="touch"><div id="tS"><i></i></div><button id="tBoost">ブースト</button><button id="tBrk">ブレーキ</button><button id="tGas">アクセル</button></div>
+</section>
+
+<section id="result" class="screen"><div class="card"><h2 id="rTitle"></h2><table><tbody id="rBody"></tbody></table><p id="rNote"></p><div class="row"><button class="big hot" id="bAgain">もう一度</button><button class="big" id="bHome">タイトルへ</button></div></div></section>
+
+<div id="modal"><div class="card"><h2 id="mTitle"></h2><div id="mBody"></div><div class="row" id="mBtn"></div></div></div>
+<div id="load"><p id="loadT">準備中</p><div><i></i></div></div>
+<div id="toast" role="status"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
