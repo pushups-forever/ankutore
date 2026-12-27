@@ -1,0 +1,243 @@
+// 校舎：間取り・壁・家具・テクスチャ。W に当たり判定・ドア・調べられる物を入れて game.js に渡す。
+const W = { cols: [], doors: [], spots: [], greens: [], rooms: {}, vis: {} };
+{
+  const R = (id, name, x0, z0, x1, z1, lock) => (W.rooms[id] = { id, name, x0, z0, x1, z1, lock });
+  R('sci', '理科室', 0, 0, 10, 8, 'sci'); R('a2', '2年A組', 10, 0, 19, 8); R('b2', '2年B組', 19, 0, 28, 8);
+  R('lib', '図書室', 28, 0, 39, 8); R('wc', 'トイレ', 39, 0, 45, 8);
+  R('bro', '放送室', 3, 11, 10, 18); R('nur', '保健室', 10, 11, 21, 18); R('art', '美術室', 24, 11, 33, 18); R('sto', '倉庫', 33, 11, 42, 18);
+  R('mus', '音楽室', 0, 21, 11, 29, 'mus'); R('pri', '校長室', 11, 21, 19, 29, 'pri'); R('sta', '職員室', 19, 21, 31, 29, 'sta');
+  R('hall', '昇降口', 31, 21, 45, 29);
+}
+const roomAt = (x, z) => { for (const k in W.rooms) { const r = W.rooms[k]; if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return k; } return 'cor'; };
+
+function buildWorld(scene, maxAniso) {
+  const H = 3, T3 = THREE;
+  const rnd = (s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0), ((s ^ (s >>> 13)) >>> 0) / 4294967296))(20);
+  // ---- テクスチャ ----
+  const tex = (w, h, draw, rep) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
+    const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = Math.min(8, maxAniso);
+    if (rep) t.wrapS = t.wrapT = T3.RepeatWrapping; return t;
+  };
+  const grime = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { const x = rnd() * w, y = rnd() * h, r = 8 + rnd() * 70; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(20,16,8,${a * rnd()})`); q.addColorStop(1, 'rgba(20,16,8,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } };
+  const speck = (g, w, h, n, cols) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); } };
+  const tWall = tex(512, 512, (g, w, h) => { // 3m四方。下1mは緑の腰壁
+    g.fillStyle = '#cfcab4'; g.fillRect(0, 0, w, h); speck(g, w, h, 2500, ['#c4bfa8', '#d8d3bf']);
+    g.fillStyle = '#5d7a68'; g.fillRect(0, h * .66, w, h * .34); g.fillStyle = '#3d5246'; g.fillRect(0, h * .655, w, 7); g.fillStyle = '#2b2a25'; g.fillRect(0, h - 18, w, 18);
+    for (let i = 0; i < 16; i++) { const x = rnd() * w; const q = g.createLinearGradient(0, 0, 0, 60 + rnd() * 240); q.addColorStop(0, 'rgba(50,40,20,.28)'); q.addColorStop(1, 'rgba(50,40,20,0)'); g.fillStyle = q; g.fillRect(x, 0, 2 + rnd() * 10, 300); }
+    grime(g, w, h, 26, .3);
+  }, true);
+  const tCor = tex(512, 512, (g, w, h) => {
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = (i + j) % 2 ? 0 : 8, q = rnd() * 9 | 0; g.fillStyle = `rgb(${96 + v + q},${112 + v + q},${98 + v + q})`; g.fillRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(20,28,22,.5)'; g.strokeRect(i * 64, j * 64, 64, 64); }
+    speck(g, w, h, 3000, ['rgba(40,50,40,.5)', 'rgba(170,185,165,.4)']); grime(g, w, h, 30, .4);
+  }, true);
+  const tWood = tex(512, 512, (g, w, h) => {
+    for (let j = 0; j < 8; j++) { let x = -rnd() * 200; while (x < w) { const l = 150 + rnd() * 160, q = rnd() * 26 | 0; g.fillStyle = `rgb(${120 + q},${86 + q},${52 + q * .7 | 0})`; g.fillRect(x, j * 64, l, 64); g.strokeStyle = 'rgba(30,16,6,.7)'; g.strokeRect(x, j * 64, l, 64); x += l; } for (let k = 0; k < 14; k++) { g.strokeStyle = 'rgba(50,28,10,.2)'; g.beginPath(); const y = j * 64 + rnd() * 64; g.moveTo(0, y); g.bezierCurveTo(170, y + 5, 340, y - 5, w, y); g.stroke(); } }
+    grime(g, w, h, 24, .45);
+  }, true);
+  const tCeil = tex(256, 256, (g, w, h) => { g.fillStyle = '#a9a899'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(40,40,34,.55)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } g.strokeStyle = '#55554c'; g.strokeRect(0, 0, w, h / 2); g.strokeRect(0, h / 2, w, h / 2); grime(g, w, h, 8, .35); }, true);
+  const sky = full => tex(256, 256, (g, w, h) => {
+    const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#0a1826'); q.addColorStop(1, '#31536a'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+    if (full) { g.fillStyle = '#d9e6e4'; g.beginPath(); g.arc(180, 62, 15, 0, 7); g.fill(); g.fillStyle = 'rgba(200,225,230,.13)'; g.beginPath(); g.arc(180, 62, 42, 0, 7); g.fill(); }
+    g.fillStyle = '#07100f'; for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(i * 34, h - 8, 26 + rnd() * 14, 34 + rnd() * 44, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#50554d'; g.fillRect(0, 0, w, 7); g.fillRect(0, h - 7, w, 7); g.fillRect(0, 0, 7, h); g.fillRect(w - 7, 0, 7, h); g.fillRect(w / 2 - 5, 0, 10, h);
+  });
+  const tSky = sky(false), tMoon = sky(true);
+  const tDoor = tex(256, 448, (g, w, h) => { g.fillStyle = '#8a6a45'; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(50,28,10,.13)'; g.fillRect(rnd() * w, 0, 1 + rnd() * 3, h); } g.fillStyle = '#17262b'; g.fillRect(46, 46, w - 92, 150); g.fillStyle = 'rgba(150,190,200,.16)'; g.beginPath(); g.moveTo(60, 190); g.lineTo(130, 50); g.lineTo(165, 50); g.lineTo(95, 190); g.fill(); g.strokeStyle = '#4a3520'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); g.strokeRect(46, 46, w - 92, 150); g.fillStyle = '#2a2a28'; g.fillRect(16, 235, 14, 50); grime(g, w, h, 8, .4); });
+  const label = (txt, bg, fg, w = 256, h = 64, font = '"Zen Kaku Gothic New",sans-serif', size) => tex(w, h, g => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = `700 ${size || h * .62}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 2, w - 16); });
+  // ---- 静的メッシュを素材ごとに束ねる ----
+  const P = o => new T3.MeshPhongMaterial({ shininess: 8, specular: 0x111111, ...o });
+  const mats = { plain: P({ vertexColors: true }), wall: P({ map: tWall }), cor: P({ map: tCor, shininess: 45, specular: 0x333a36 }), wood: P({ map: tWood, shininess: 30, specular: 0x2a2218 }), ceil: P({ map: tCeil }), glow: new T3.MeshBasicMaterial({ vertexColors: true }) };
+  const buf = {}; for (const k in mats) buf[k] = { p: [], n: [], u: [], c: [] };
+  const uvS = { wall: 3, cor: 4, wood: 3.2, ceil: 1.8 }, v3 = new T3.Vector3(), n3 = new T3.Vector3(), col = new T3.Color();
+  const add = (mat, geo, m, color) => {
+    const g = geo.index ? geo.toNonIndexed() : geo, b = buf[mat], P0 = g.attributes.position, N0 = g.attributes.normal, nm = new T3.Matrix3().getNormalMatrix(m), s = uvS[mat] || 1;
+    col.set(color || '#ffffff').convertSRGBToLinear();
+    for (let i = 0; i < P0.count; i++) {
+      v3.fromBufferAttribute(P0, i).applyMatrix4(m); n3.fromBufferAttribute(N0, i).applyMatrix3(nm).normalize();
+      b.p.push(v3.x, v3.y, v3.z); b.n.push(n3.x, n3.y, n3.z); b.c.push(col.r, col.g, col.b);
+      if (Math.abs(n3.y) > .7) b.u.push(v3.x / s, v3.z / s); else if (Math.abs(n3.x) > .7) b.u.push(v3.z / s, v3.y / s); else b.u.push(v3.x / s, v3.y / s);
+    }
+  };
+  const unit = new T3.BoxGeometry(1, 1, 1).toNonIndexed(), M = new T3.Matrix4(), Q = new T3.Quaternion(), E = new T3.Euler();
+  const mat4 = (x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) => M.compose(new T3.Vector3(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), new T3.Vector3(w, h, d));
+  // y は底面
+  const box = (c, x, y, z, w, h, d, ry = 0, mat = 'plain') => add(mat, unit, mat4(x, y + h / 2, z, w, h, d, ry), c);
+  const cylG = new T3.CylinderGeometry(1, 1, 1, 14), sphG = new T3.SphereGeometry(1, 14, 10);
+  const cyl = (c, x, y, z, r, h, rx = 0, rz = 0) => add('plain', cylG, mat4(x, y + h / 2, z, r, h, r, 0, rx, rz), c);
+  const sph = (c, x, y, z, a, b, d) => add('plain', sphG, mat4(x, y, z, a, b || a, d || a), c);
+  const solid = (x, z, w, d, h = 1) => W.cols.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, low: h < 1.4 });
+  const pic = (t, x, y, z, w, h, ry, o = {}) => { const m = new T3.Mesh(new T3.PlaneGeometry(w, h), o.basic ? new T3.MeshBasicMaterial({ map: t, transparent: !!o.tr }) : P({ map: t, transparent: !!o.tr })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = !o.basic; scene.add(m); return m; };
+
+  // ---- 床と天井 ----
+  const quad = (mat, x0, z0, x1, z1, y, up) => { const g = new T3.PlaneGeometry(x1 - x0, z1 - z0); add(mat, g, new T3.Matrix4().makeRotationX(up ? -Math.PI / 2 : Math.PI / 2).setPosition((x0 + x1) / 2, y, (z0 + z1) / 2)); };
+  quad('cor', 0, 0, 45, 29, 0, true); quad('ceil', 0, 0, 45, 29, H, false);
+  for (const k of ['a2', 'b2', 'lib', 'mus', 'pri', 'art']) { const r = W.rooms[k]; quad('wood', r.x0, r.z0, r.x1, r.z1, .006, true); }
+
+  // ---- 壁。op: {c:中心,w,t:'d'|'w'|'x'} d=ドア w=廊下窓 x=外窓 ----
+  const TH = .2, paneX = [], moon = [];
+  function wall(hz, k, a, b, ops = []) {
+    const put = (s, e, y, h, o) => { const c = (s + e) / 2, l = e - s; if (l < .01) return; hz ? box('#fff', c, y, k, l, h, TH, 0, 'wall') : box('#fff', k, y, c, TH, h, l, 0, 'wall'); if (o) { hz ? W.cols.push({ x0: s, x1: e, z0: k - TH / 2, z1: k + TH / 2, low: o === 2 }) : W.cols.push({ x0: k - TH / 2, x1: k + TH / 2, z0: s, z1: e, low: o === 2 }); } };
+    let s = a; ops.sort((p, q) => p.c - q.c);
+    for (const o of ops) {
+      const l = o.c - o.w / 2, r = o.c + o.w / 2; put(s, l, 0, H, 1); s = r;
+      if (o.t === 'd') put(l, r, 2.1, H - 2.1);
+      else {
+        const y0 = o.t === 'x' ? .95 : 1.12, y1 = o.t === 'x' ? 2.5 : 2.2; put(l, r, 0, y0, o.t === 'x' ? 1 : 2); put(l, r, y1, H - y1);
+        if (o.t === 'x') { const out = o.out, m = pic(moon.length % 5 === 2 ? tMoon : tSky, hz ? o.c : k + out * .06, (y0 + y1) / 2, hz ? k + out * .06 : o.c, o.w, y1 - y0, hz ? (out < 0 ? 0 : Math.PI) : (out < 0 ? Math.PI / 2 : -Math.PI / 2), { basic: 1 }); paneX.push(m); moon.push([hz, k, o.c, o.w, -out]); }
+        else { const n = Math.max(2, Math.round(o.w / 1.2)); for (let i = 0; i <= n; i++) box('#5b5c52', l + (r - l) * i / n, y0, k, .05, y1 - y0, .07); box('#5b5c52', o.c, y0, k, o.w, .05, .14); box('#5b5c52', o.c, y1 - .05, k, o.w, .05, .14); const g = new T3.Mesh(new T3.PlaneGeometry(o.w, y1 - y0), new T3.MeshPhongMaterial({ color: 0x86a8ad, transparent: true, opacity: .1, side: T3.DoubleSide, depthWrite: false, shininess: 90, specular: 0x99aaaa })); g.position.set(o.c, (y0 + y1) / 2, k); scene.add(g); }
+      }
+    }
+    put(s, b, 0, H, 1);
+  }
+  const d = c => ({ c, w: 1.2, t: 'd' }), wi = (c, w) => ({ c, w, t: 'w' }), xw = (out, ...cs) => cs.map(c => ({ c, w: 1.9, t: 'x', out }));
+  wall(true, 0, 0, 45, xw(-1, 2.5, 5.2, 12.2, 14.6, 17, 21.2, 23.6, 26, 30, 33.5, 37));
+  wall(true, 8, 0, 45, [d(8.5), wi(4, 5), d(11.5), wi(14.5, 3.8), d(17.5), d(20.5), wi(23.5, 3.8), d(26.5), d(29.5), wi(33.5, 5), d(37.5), d(41.3)]);
+  wall(true, 11, 3, 21, [d(8.5), d(12)]); wall(true, 11, 24, 42, [d(26), wi(29.8, 4)]);
+  wall(true, 18, 3, 21, [d(19)]); wall(true, 18, 24, 42, [d(31), d(40)]);
+  wall(true, 21, 0, 31, [d(9.5), d(17), d(20.5), wi(25, 5), d(29.5)]);
+  wall(true, 29, 0, 45, [...xw(1, 2.5, 5.5, 8.5, 13.5, 16.5, 21.5, 25, 28.5, 33, 43), { c: 38, w: 3.2, t: 'd' }]);
+  wall(false, 0, 0, 29, xw(-1, 9.5, 19.5, 25)); wall(false, 45, 0, 29, xw(1, 9.5, 19.5));
+  for (const x of [10, 19, 28, 39]) wall(false, x, 0, 8);
+  for (const x of [3, 10, 21, 24, 33, 42]) wall(false, x, 11, 18);
+  for (const x of [11, 19, 31]) wall(false, x, 21, 29);
+  // 月明かりの床もよう
+  const mt = tex(64, 64, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(120,170,190,.5)'); q.addColorStop(1, 'rgba(120,170,190,0)'); g.fillStyle = q; g.fillRect(4, 0, 25, h); g.fillRect(35, 0, 25, h); });
+  const mm = new T3.MeshBasicMaterial({ map: mt, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, opacity: .3 });
+  for (const [hz, k, c, w, s] of moon) { const m = new T3.Mesh(new T3.PlaneGeometry(w, 2.6), mm); m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; if (hz) { m.position.set(c, .02, k + s * 1.7); if (s > 0) m.rotation.y = 0; else m.rotation.y = Math.PI; } else { m.position.set(k + s * 1.7, .02, c); m.rotation.y = s * Math.PI / 2; } scene.add(m); }
+
+  // ---- ドア ----
+  const doorM = P({ map: tDoor }), edge = P({ color: 0x4a3520 });
+  const door = (x, z, id, room, side) => { // side: 部屋側のz方向
+    const m = new T3.Mesh(new T3.BoxGeometry(1.24, 2.1, .06), [edge, edge, edge, edge, doorM, doorM]); m.position.set(x, 1.05, z + side * .02); m.castShadow = true; scene.add(m);
+    const r = W.rooms[room], dr = { id, x, z, room, side, mesh: m, open: false, k: 0, lock: r.lock, box: { x0: x - .62, x1: x + .62, z0: z - .1, z1: z + .1, low: false } }; W.doors.push(dr);
+    const t = label(r.name, '#e8e4d2', '#1c2320'); for (const s of [0, Math.PI]) { const p = pic(t, x + .95, 2.45, z - side * .4, .62, .17, Math.PI / 2 + s); p.position.x += s ? -.012 : .012; } box('#333', x + .95, 2.54, z - side * .35, .02, .03, .5);
+  };
+  door(8.5, 8, 'd1', 'sci', -1); door(11.5, 8, 'd2', 'a2', -1); door(17.5, 8, 'd3', 'a2', -1); door(20.5, 8, 'd4', 'b2', -1); door(26.5, 8, 'd5', 'b2', -1); door(29.5, 8, 'd6', 'lib', -1); door(37.5, 8, 'd7', 'lib', -1); door(41.3, 8, 'd8', 'wc', -1);
+  door(8.5, 11, 'd9', 'bro', 1); door(12, 11, 'd10', 'nur', 1); door(26, 11, 'd11', 'art', 1); door(19, 18, 'd12', 'nur', -1); door(31, 18, 'd13', 'art', -1); door(40, 18, 'd14', 'sto', -1);
+  door(9.5, 21, 'd15', 'mus', 1); door(17, 21, 'd16', 'pri', 1); door(20.5, 21, 'd17', 'sta', 1); door(29.5, 21, 'd18', 'sta', 1);
+
+  // ---- 家具 ----
+  const spot = o => (W.spots.push(o), o);
+  const DIR = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+  const locker = (x, z, f) => { const [dx, dz] = DIR[f], ry = Math.atan2(dx, dz); box('#6c7d7a', x, 0, z, .62, 1.95, .56, ry); box('#4c5a58', x + dx * .285, .06, z + dz * .285, .56, 1.83, .01, ry); for (let i = 0; i < 5; i++) box('#1a2120', x + dx * .293, 1.42 + i * .07, z + dz * .293, .36, .022, .01, ry); box('#22292a', x + dx * .3 + dz * .2, .95, z + dz * .3 + dx * .2, .03, .14, .02, ry); solid(x, z, .62, .62, 2); spot({ kind: 'hide', x, y: 1.2, z, dx, dz, name: 'ロッカーに隠れる' }); };
+  const legs = (c, x, z, w, dd, h) => { for (const i of [-1, 1]) for (const j of [-1, 1]) box(c, x + i * (w / 2 - .04), 0, z + j * (dd / 2 - .04), .035, h, .035); };
+  const table = (x, z, w, dd, h = .72, c = '#a37b4d') => { box(c, x, h - .04, z, w, .04, dd); legs('#3b3f3f', x, z, w, dd, h - .04); solid(x, z, w, dd, h); };
+  const chair = (x, z, ry) => { const s = Math.sin(ry), c = Math.cos(ry); box('#a37b4d', x, .42, z, .38, .03, .38, ry); box('#a37b4d', x - s * .18, .62, z - c * .18, .38, .2, .025, ry); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('#3b3f3f', x + (i * c + j * s) * .16, 0, z + (-i * s + j * c) * .16, .025, j < 0 ? .7 : .42, .025, ry); };
+  const shelf = (x, z, w, dd, h, fill, along) => { // along 'x'|'z'
+    box('#5f4630', x, 0, z, w, h, .02 + (along === 'x' ? .0 : dd - .02)); if (along === 'x') box('#5f4630', x, 0, z, w, .06, dd);
+    const n = Math.round(h / .42); for (let i = 1; i <= n; i++) box('#74573b', x, i * h / n - .03, z, w, .03, dd); solid(x, z, w, dd, h);
+    if (along === 'x') { box('#5f4630', x - w / 2, 0, z, .04, h, dd); box('#5f4630', x + w / 2, 0, z, .04, h, dd); }
+    if (fill) { const L = along === 'x' ? w : dd, D = along === 'x' ? dd : w, pal = ['#7a3b34', '#33525e', '#5d6a43', '#a08a55', '#4d3a55', '#83786a']; for (let i = 0; i < n; i++) for (const s of along === 'x' ? [1] : [-1, 1]) { let q = -L / 2 + .06; while (q < L / 2 - .08) { const bw = .03 + rnd() * .04, bh = .22 + rnd() * .12; if (rnd() > .12) { const off = s * (D / 2 - .06), y = i * h / n + .03, c = pal[rnd() * 6 | 0]; along === 'x' ? box(c, x + q, y, z + off * .2, bw, bh, D * .7) : box(c, x + off, y, z + q, .16, bh, bw); } q += bw + .008; } } }
+  };
+  const board = (text, x, z, ry, w = 4.2, small) => { const t = tex(1024, 320, (g, a, b) => { g.fillStyle = '#6b4a2c'; g.fillRect(0, 0, a, b); g.fillStyle = '#17382c'; g.fillRect(12, 12, a - 24, b - 24); for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(220,235,225,.022)'; g.fillRect(rnd() * a * .8, 14 + rnd() * b * .7, 200, 40); } g.fillStyle = 'rgba(238,242,230,.88)'; g.textBaseline = 'middle'; const ls = text.split('\n'); ls.forEach((l, i) => { g.font = `600 ${small || 58}px "Klee One",serif`; g.fillText(l, 70, 160 + (i - (ls.length - 1) / 2) * (small || 58) * 1.35); }); }); const m = pic(t, x, 1.62, z, w, 1.3, ry); return m; };
+  const classroom = (x0, text) => {
+    const b = board(text, x0 + .12, 3.6, Math.PI / 2); box('#74573b', x0 + 1.15, 0, 3.6, 1.7, .12, 4.4); box('#8a6a45', x0 + 1.4, .12, 3.6, .55, .95, 1.1); solid(x0 + 1.4, 3.6, .55, 1.1, 1.07);
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const jx = (rnd() - .5) * .12, jz = (rnd() - .5) * .12, x = x0 + 2.9 + i * 1.12 + jx, z = 1.25 + j * 1.4 + jz; box('#b08a58', x, .68, z, .45, .035, .64); legs('#3b3f3f', x, z, .43, .6, .68); box('#7c8583', x, .54, z, .4, .12, .55); solid(x, z, .45, .64, .7); chair(x + .42 + (rnd() < .2 ? .18 : 0), z, -Math.PI / 2 + (rnd() - .5) * .5); }
+    box('#74573b', x0 + 8.72, 0, 3.4, .36, .9, 5); solid(x0 + 8.72, 3.4, .36, 5, .9); for (let i = 0; i < 9; i++) box('#241a12', x0 + 8.53, .1 + (i % 2) * .42, 1.2 + i * .54, .02, .32, .44);
+    return b;
+  };
+  W.board = classroom(19, '11月24日（木）　日直：\n　　もう　下校時刻　です'); W.boardAlt = (() => { const m = board('　　　うしろ', 19.121, 3.6, Math.PI / 2, 4.2, 120); m.visible = false; return m; })();
+  classroom(10, '黒板はきれいに消すこと');
+  locker(27.62, 7.0, 'W'); locker(10.4, .5, 'E');
+  W.seat = { x: 19 + 2.9 + 4 * 1.12 + .45, z: 1.25 };
+
+  // 理科室
+  for (const [x, z] of [[2.9, 2.6], [6.3, 2.6], [2.9, 5.2], [6.3, 5.2]]) { box('#26302f', x, .8, z, 2.4, .06, 1); box('#7b6f58', x, 0, z, 2.2, .8, .8); solid(x, z, 2.4, 1, .86); cyl('#9aa5a5', x + .8, .86, z, .02, .3); for (let i = 0; i < 3; i++) cyl(['#6e8f86', '#92714e', '#56727e'][i], x - .7 + i * .22, .86, z + .2, .05, .16 + i * .05); }
+  board('　人体のしくみ', .12, 4, Math.PI / 2, 3.6); locker(9.55, 1, 'W');
+  shelf(9.75, 4.2, .4, 3, 2, false, 'z'); for (let i = 0; i < 14; i++) cyl(['#b8c2a0', '#9c8c5a', '#7a8f90'][i % 3], 9.52, .45 * (1 + i % 4) - .02, 2.9 + i * .2, .045, .2);
+  // 図書室
+  for (const x of [30.9, 32.8, 34.7, 36.6]) shelf(x, 2.7, .5, 3.9, 2.1, true, 'z'); table(33.6, 6.2, 2.6, 1); for (const s of [-.8, .1, .8]) { chair(33.6 + s, 5.45, 0); chair(33.6 + s, 6.95, Math.PI); } box('#cfc9b4', 33.4, .721, 6.2, .55, .012, .4, .2); locker(38.6, .5, 'W'); box('#8a6a45', 28.5, 0, 5, .6, 1, 2.2); solid(28.5, 5, .6, 2.2, 1);
+  // トイレ
+  for (let i = 0; i < 3; i++) { const x = 41 + i * 1.35; box('#8fa39b', x - .67, .1, .85, .04, 1.95, 1.7); solid(x - .67, .85, .06, 1.7, 2); box('#9db1a8', x, .1, 1.68, 1.28, 1.95, .04); solid(x, 1.68, 1.3, .08, 2); cyl('#e6e6de', x, 0, .7, .22, .4); box('#2a2f2d', x + .45, 1.0, 1.71, .05, .08, .03); spot({ kind: 'hide', x, y: 1.2, z: 1.5, dx: 0, dz: 1, name: '個室に隠れる' }); }
+  for (let i = 0; i < 3; i++) { box('#dcdcd2', 39.4, .7, 3.4 + i * 1.1, .5, .18, .7); cyl('#a5aeae', 39.25, .88, 3.4 + i * 1.1, .02, .2); } solid(39.4, 4.5, .5, 3, .9); pic(tex(256, 128, (g, w, h) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#54686a'); q.addColorStop(.5, '#1d2a2c'); q.addColorStop(1, '#41575a'); g.fillStyle = q; g.fillRect(0, 0, w, h); }), 39.12, 1.6, 4.5, 3.1, .9, Math.PI / 2);
+  // 放送室
+  box('#454b4a', 3.6, 0, 14.5, .8, .8, 3.4); solid(3.6, 14.5, .8, 3.4, .9); box('#2b302f', 3.45, .8, 14.5, .4, .35, 3); for (let i = 0; i < 20; i++) box(i % 7 ? '#8b9290' : '#c3362b', 3.7 + (i % 2) * .12, .8, 13.2 + i * .13, .04, .05, .04); cyl('#1a1a1a', 3.85, .8, 14.5, .012, .35); sph('#333', 3.85, 1.17, 14.5, .04); chair(4.6, 14.4, -Math.PI / 2); shelf(6.8, 17.65, 3, .4, 2, true, 'x'); locker(9.6, 17.5, 'W'); box('#cfc9b4', 3.72, .801, 15.7, .25, .02, .35); table(8.6, 15, .9, 1.6);
+  // 保健室
+  for (const z of [12.1, 14.3]) { box('#dcded6', 19.7, .42, z, 2, .16, .95); legs('#8d9494', 19.7, z, 2, .9, .42); box('#f0f0ea', 20.4, .58, z, .42, .1, .6); solid(19.7, z, 2, .95, .6); box('#8d9494', 18.6, 0, z + .75, .03, 2.1, .03); }
+  box('#aebfb8', 19.7, .5, 13.2, 2.1, 1.55, .03); solid(19.7, 13.2, 2.1, .06, 2); table(10.7, 16.5, 1, 1.8, .72); chair(11.5, 16.5, -Math.PI / 2); box('#b9c0b9', 10.4, 0, 13.4, .55, 1.9, 1.5); box('#2f4348', 10.68, .9, 13.4, .01, .85, 1.35); solid(10.4, 13.4, .55, 1.5, 1.9); for (let i = 0; i < 8; i++) cyl(['#7a5230', '#e0ddd0'][i % 2], 10.62, .95 + (i > 3) * .4, 12.95 + (i % 4) * .28, .04, .14); locker(15.4, 17.6, 'N'); table(15, 13.4, 1.5, .8, .5, '#6d8578'); box('#e6e2d4', 11, .72, 16.1, .3, .02, .4);
+  // 美術室
+  table(28.6, 14.4, 2.8, 1.3); shelf(32.65, 14, .5, 3, 1.1, false, 'z'); for (let i = 0; i < 3; i++) { const z = 13 + i; cyl('#d9d5c8', 32.65, 1.1, z, .11, .1); sph('#d9d5c8', 32.65, 1.42, z, .13, .17, .14); cyl('#d9d5c8', 32.65, 1.18, z, .055, .14); } locker(24.4, 17.5, 'E');
+  for (const [x, z, r] of [[25, 15.5, .9], [26.7, 16.7, 2.4]]) { box('#8a6a45', x, .5, z, .7, .9, .03, r); for (const s of [-.28, .28]) box('#5f4630', x + s * Math.cos(r), 0, z - s * Math.sin(r), .04, 1.7, .04); solid(x, z, .6, .6, 1.7); }
+  pic(tex(256, 320, (g, w, h) => { g.fillStyle = '#ddd6c2'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(40,36,30,.75)'; g.lineWidth = 3; g.beginPath(); g.ellipse(128, 130, 48, 62, 0, 0, 7); g.moveTo(98, 126); g.arc(108, 126, 14, 0, 7); g.moveTo(162, 126); g.arc(148, 126, 14, 0, 7); g.moveTo(122, 126); g.lineTo(134, 126); g.moveTo(108, 162); g.quadraticCurveTo(128, 178, 148, 162); g.moveTo(50, 300); g.quadraticCurveTo(70, 210, 128, 200); g.quadraticCurveTo(190, 210, 208, 300); g.moveTo(128, 204); g.lineTo(118, 290); g.lineTo(130, 306); g.lineTo(140, 290); g.closePath(); g.stroke(); g.beginPath(); g.arc(128, 100, 58, 3.4, 6.1); g.lineWidth = 12; g.stroke(); }), 25.02, .98, 15.53, .62, .8, .9);
+  table(25, 12.6, 1, .7, .8); for (let i = 0; i < 6; i++) box(['#a33', '#346', '#a82', '#474', '#ddd', '#222'][i], 24.7 + i * .12, .8, 12.6, .05, .06, .16);
+  // 倉庫
+  shelf(37.5, 11.4, 6, .5, 2, false, 'x'); for (let i = 0; i < 9; i++) box(['#8c744e', '#75613f', '#4f5a5c'][i % 3], 35 + i * .62, .05 + (i % 4) * .4, 11.4, .42, .3, .36); for (const [x, z, h] of [[33.6, 16.8, .8], [34.6, 17.2, .55], [33.7, 15.6, 1.2]]) { box('#8c744e', x, 0, z, .9, h, .8, .1); solid(x, z, .9, .85, h); } for (let i = 0; i < 5; i++) box('#5a7566', 37.2, i * .11, 15, 2.2, .1, 1.4, i * .02); solid(37.2, 15, 2.2, 1.4, .6); locker(41.6, 12.2, 'W');
+  // 音楽室
+  box('#0f0f10', 3.6, .62, 25.4, 1.5, .34, 1.7); box('#0f0f10', 3.0, .62, 26.3, .8, .34, .9); box('#17171a', 3.2, 1.02, 25.9, 1.7, .03, 2, -.15); for (const [x, z] of [[4.2, 24.7], [4.2, 26.1], [2.8, 26.5]]) cyl('#0f0f10', x, 0, z, .06, .62); box('#0f0f10', 4.45, .66, 25.4, .4, .06, 1.6); box('#ece8da', 4.5, .72, 25.4, .24, .02, 1.45); for (let i = 0; i < 10; i++) if (i % 7 !== 2 && i % 7 !== 6) box('#111', 4.45, .74, 24.8 + i * .14, .15, .02, .05); box('#1a1512', 5.3, 0, 25.4, .4, .48, .8); solid(3.6, 25.7, 2, 2.4, 1.1); solid(5.3, 25.4, .4, .8, .5);
+  for (let i = 0; i < 8; i++) chair(7.3 + (i % 4) * .85, 26.4 + (i / 4 | 0) * 1.1, -Math.PI / 2 + (rnd() - .5) * .4); locker(.45, 22, 'E');
+  for (let i = 0; i < 4; i++) { const hs = ['#e4e0d2', '#2c211a', '#6d5a45', '#bdb7a7'][i]; pic(tex(192, 240, (g, w, h) => { g.fillStyle = '#6a5128'; g.fillRect(0, 0, w, h); g.fillStyle = '#201a16'; g.fillRect(14, 14, w - 28, h - 28); g.fillStyle = hs; g.beginPath(); g.ellipse(96, 102, 52, 62, 0, 0, 7); g.fill(); g.fillStyle = '#b39a7c'; g.beginPath(); g.ellipse(96, 112, 33, 45, 0, 0, 7); g.fill(); g.fillStyle = '#0c0a08'; for (const s of [-13, 13]) { g.beginPath(); g.ellipse(96 + s, 105, 6, 4, 0, 0, 7); g.fill(); } g.fillStyle = '#2b2420'; g.fillRect(40, 168, 112, 58); g.fillStyle = '#ddd6c6'; g.fillRect(84, 156, 24, 26); g.fillStyle = '#5f3b30'; g.fillRect(84, 135, 24, 3); }), 10.88, 2, 23 + i * 1.4, .6, .76, -Math.PI / 2); }
+  // 校長室
+  box('#4b3222', 13.6, 0, 26.6, .9, .76, 2.2); solid(13.6, 26.6, .9, 2.2, .76); box('#2a1c17', 12.5, .1, 26.6, .6, 1.2, .7); solid(12.5, 26.6, .6, .7, 1.2); for (const x of [15.8, 17.8]) { box('#3d2a26', x, .1, 25.4, .75, .35, 1.8); box('#3d2a26', x + (x > 17 ? .32 : -.32), .1, 25.4, .18, .8, 1.8); solid(x, 25.4, .8, 1.8, .8); } box('#5a4030', 16.8, .3, 25.4, .6, .05, 1.2); solid(16.8, 25.4, .6, 1.2, .35); shelf(14, 21.35, 3.4, .4, 2, true, 'x'); box('#e9e2cc', 13.65, .762, 26.5, .24, .008, .13, .3);
+  // 職員室
+  for (const x of [22.7, 27]) for (let j = 0; j < 3; j++) for (const s of [-1, 1]) { const z = 23.9 + j * 1.25, X = x + s * .38; box('#8d9592', X, .68, z, .74, .04, 1.2); box('#707876', X, 0, z + .42, .6, .68, .3); for (let q = 0; q < 3; q++) box(['#ddd8c8', '#4d6470', '#8a5648', '#cfc7ae'][rnd() * 4 | 0], X - s * .1 + rnd() * .1, .72, z - .4 + q * .32, .26, .02 + rnd() * .22, .2, rnd()); if (j < 3) chair(X + s * .72, z, s > 0 ? -Math.PI / 2 : Math.PI / 2); }
+  for (const x of [22.7, 27]) solid(x, 25.15, 1.5, 3.75, .75); locker(19.45, 28.3, 'E'); box('#555d5b', 30.83, 1.2, 25, .14, .7, .9); box('#c9b26a', 30.75, 1.5, 25, .02, .12, .18); shelf(25, 28.6, 5, .4, 1.1, true, 'x');
+  // 昇降口
+  for (const x of [33.6, 35.4, 40.8, 42.6]) { box('#7b6248', x, 0, 25, .5, 1.45, 3.2); solid(x, 25, .5, 3.2, 1.45); for (let i = 0; i < 4; i++) for (let j = 0; j < 9; j++) for (const s of [-1, 1]) box(rnd() < .08 ? '#0e0c0a' : '#957a5b', x + s * .251, .08 + i * .34, 23.6 + j * .35, .01, .3, .31); }
+  box('#4e5d55', 38, .004, 27.6, 4, .012, 2.4);
+  pic(tex(512, 384, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#0d2030'); q.addColorStop(1, '#466a7e'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#0a1412'; g.beginPath(); g.moveTo(0, h); g.lineTo(0, 260); g.quadraticCurveTo(120, 200, 200, 270); g.lineTo(320, 270); g.quadraticCurveTo(420, 190, 512, 250); g.lineTo(512, h); g.fill(); g.fillStyle = '#1a2625'; g.fillRect(200, 230, 16, 90); g.fillRect(300, 230, 16, 90); g.fillStyle = '#e2ece8'; g.beginPath(); g.arc(380, 70, 22, 0, 7); g.fill(); g.strokeStyle = '#6a7170'; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, h - 16); g.beginPath(); g.moveTo(256, 0); g.lineTo(256, h); g.moveTo(0, 210); g.lineTo(w, 210); g.stroke(); }), 38, 1.05, 28.94, 3.2, 2.1, Math.PI, { basic: 1 }); W.cols.push({ x0: 36.4, x1: 39.6, z0: 28.85, z1: 29.2 });
+  for (let i = 0; i < 9; i++) box('#83888a', 37.7 + i * .075, 1.0 + (i % 2) * .03, 28.88, .07, .035, .035, 0); box('#b28d3a', 38, .86, 28.86, .13, .15, .06);
+  // 廊下
+  locker(.45, 14.6, 'E'); locker(44.55, 13, 'W'); locker(21.45, 14.5, 'E'); locker(14, 20.6, 'N'); locker(35.8, 18.45, 'S');
+  for (const [x, z, s] of [[19, 8.2, 1], [33, 20.0, 0], [6, 18.2, 1]]) if (s) { cyl('#a32a20', x, .05, z + .05, .08, .5); sph('#a32a20', x, .56, z + .05, .08, .05); box('#ddd', x, 1.0, z - .08, .2, .3, .02); }
+  for (const [x, z, ry, t, c] of [[5.4, 10.88, Math.PI, 'ろうかは\n走らない', '#c9b04a'], [16.5, 10.88, Math.PI, '保健だより', '#7da394'], [35, 10.88, Math.PI, '下校時刻を\n守ろう', '#b7634f'], [13, 18.12, 0, '図書室へ\n行こう', '#6c8fa3'], [28, 18.12, 0, '戸締り\n確認！', '#c9b04a'], [38, 18.12, 0, '文化祭', '#a36c8c']]) pic(tex(256, 340, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,252,238,.88)'; g.fillRect(16, 60, w - 32, h - 120); g.fillStyle = '#26221c'; g.font = '700 44px "Zen Kaku Gothic New",sans-serif'; g.textAlign = 'center'; t.split('\n').forEach((l, i, a) => g.fillText(l, w / 2, 185 + (i - (a.length - 1) / 2) * 56)); grime(g, w, h, 9, .5); }), x, 1.6, z, .55, .74, ry);
+  // 非常口・火災報知器
+  const exT = tex(256, 96, (g, w, h) => { g.fillStyle = '#0c7a47'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8fff0'; g.font = '700 46px "Zen Kaku Gothic New",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('非常口', 158, 50); g.beginPath(); g.arc(50, 24, 9, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = '#e8fff0'; g.lineCap = 'round'; g.beginPath(); g.moveTo(48, 38); g.lineTo(42, 60); g.lineTo(58, 70); g.lineTo(52, 86); g.moveTo(42, 60); g.lineTo(26, 76); g.moveTo(46, 42); g.lineTo(66, 50); g.moveTo(46, 42); g.lineTo(28, 50); g.stroke(); });
+  const glT = tex(128, 128, (g, w) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,.9)'); q.addColorStop(.25, 'rgba(255,255,255,.28)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); });
+  W.glow = (c, x, y, z, s, o = .5) => { const m = new T3.Sprite(new T3.SpriteMaterial({ map: glT, color: c, transparent: true, opacity: o, blending: T3.AdditiveBlending, depthWrite: false })); m.position.set(x, y, z); m.scale.set(s, s, 1); return m; };
+  for (const [x, z, ax] of [[38, 28.75, 0], [22.5, 9.5, 1], [1.5, 11.2, 0], [43.5, 17.8, 0], [31.2, 19.5, 1], [8, 19.5, 1]]) { for (const s of [0, Math.PI]) { const p = pic(exT, x, 2.55, z, .8, .3, (ax ? Math.PI / 2 : 0) + s, { basic: 1 }); if (ax) p.position.x += s ? -.03 : .03; else p.position.z += s ? -.03 : .03; } scene.add(W.glow(0x2fd886, x, 2.55, z, 2.2, .35)); W.greens.push([x, 2.35, z]); }
+  for (const [x, z] of [[15, 10.86], [30.2, 18.14], [2.86, 13]]) { cyl('#7a1410', x, 1.75, z, .09, .05, Math.PI / 2); scene.add(W.glow(0xff3322, x, 1.8, z + (z > 11 && z < 14 ? 0 : z > 15 ? .1 : -.1), .8, .55)); }
+  // 天井灯（消えている）
+  for (const [x, z, a] of [[4, 9.5, 1], [10, 9.5, 1], [16, 9.5, 1], [28, 9.5, 1], [34, 9.5, 1], [40, 9.5, 1], [4, 19.5, 1], [14, 19.5, 1], [20, 19.5, 1], [26, 19.5, 1], [37, 19.5, 1], [23, 3, 1], [23, 6, 1], [14, 3, 1], [14, 6, 1], [5, 4, 1], [33, 6, 1], [25, 25, 1], [38, 25, 1], [15, 15, 1], [28, 14, 1]]) box('#c8cbc2', x, 2.93, z, 1.3, .07, .22);
+
+  // ---- 束ねて置く ----
+  for (const k in mats) { const b = buf[k]; if (!b.p.length) continue; const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(b.u, 2)); if (mats[k].vertexColors) g.setAttribute('color', new T3.Float32BufferAttribute(b.c, 3)); const m = new T3.Mesh(g, mats[k]); m.receiveShadow = true; m.castShadow = k === 'plain' || k === 'wall'; scene.add(m); }
+
+  // ---- 人体模型（見ていない間に向きが変わる）と心臓 ----
+  const mk = (geo, c, x, y, z, sx, sy, sz, par, o = {}) => { const m = new T3.Mesh(geo, P({ color: new T3.Color(c).convertSRGBToLinear(), ...o })); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; par.add(m); return m; };
+  const man = new T3.Group(); man.position.set(1.1, 0, 6.9); mk(cylG, 0x3a3a3a, 0, .04, 0, .3, .08, .3, man);
+  for (const s of [-1, 1]) { const c = s < 0 ? 0x9e4036 : 0xc7a184; mk(cylG, c, s * .09, .48, 0, .065, .8, .07, man); mk(cylG, c, s * .25, 1.12, 0, .045, .62, .045, man).rotation.z = s * .12; mk(sphG, c, s * .1, 1.18, 0, .12, .34, .12, man); mk(sphG, c, s * .035, 1.68, 0, .07, .13, .1, man); mk(sphG, 0xf2efe2, s * .04, 1.7, .088, .02, .02, .02, man); mk(sphG, 0x111111, s * .04, 1.7, .105, .009, .009, .009, man); }
+  mk(sphG, 0x120505, 0, 1.25, .07, .075, .1, .07, man); W.vis.heart = mk(sphG, 0xb3202a, 0, 1.25, .11, .055, .07, .05, man, { emissive: 0x3a0406 }); scene.add(man); W.man = man; W.cols.push({ x0: .8, x1: 1.4, z0: 6.6, z1: 7.2, low: true });
+  // 机の上の封筒は常に表示、手紙を取ったら消える分だけ別に置く
+  W.P = P; W.mk = mk; W.cylG = cylG; W.sphG = sphG; W.tex = tex;
+}
+
+// ---- 見回りの先生 ----
+function buildSensei(scene) {
+  const { mk, cylG, sphG } = W, T3 = THREE, boxG = new T3.BoxGeometry(1, 1, 1), g = new T3.Group(), S = { g };
+  const dark = 0x25262a, skin = 0x8f8d80, em = { emissive: 0x050504 }, lin = c => new T3.Color(c).convertSRGBToLinear();
+  S.legs = [-1, 1].map(s => { const p = new T3.Group(); p.position.set(s * .09, 1.0, 0); mk(cylG, 0x141518, 0, -.48, 0, .05, .98, .06, p); mk(boxG, 0x0c0c0c, 0, -.97, .06, .1, .06, .27, p); g.add(p); return p; });
+  const b = S.body = new T3.Group(); b.position.y = 1.0; g.add(b);
+  // すその破れた長いコート
+  const cg = new T3.CylinderGeometry(.17, .27, 1.5, 28, 6, true), cp = cg.attributes.position; for (let i = 0; i < cp.count; i++) { const y = cp.getY(i), a = Math.atan2(cp.getZ(i), cp.getX(i)); if (y < -.7) cp.setY(i, y + Math.abs(Math.sin(a * 5.3 + 1)) * .24); const k = 1 + Math.sin(a * 9) * .05 * (1 - (y + .75) / 1.5); cp.setX(i, cp.getX(i) * k); cp.setZ(i, cp.getZ(i) * k); } cg.computeVertexNormals();
+  const coat = new T3.Mesh(cg, W.P({ color: lin(dark), side: T3.DoubleSide })); coat.scale.z = .72; coat.position.y = .02; coat.castShadow = true; b.add(coat);
+  mk(sphG, dark, 0, .74, -.02, .25, .13, .17, b); mk(boxG, 0x77735f, 0, .58, .125, .07, .3, .02, b).rotation.x = -.05; mk(boxG, 0x3a0c0a, .004, .5, .14, .03, .4, .02, b).rotation.z = .05; mk(boxG, 0xa8a38c, -.12, .5, .13, .08, .05, .01, b);
+  const nk = mk(cylG, skin, 0, .93, .05, .036, .36, .036, b, em); nk.rotation.x = .22; for (const s of [-1, 1]) mk(cylG, 0x6d6a5e, s * .025, .93, .078, .008, .32, .008, b).rotation.set(.22, 0, s * .06);
+  const h = S.head = new T3.Group(); h.position.set(0, 1.2, .1); b.add(h);
+  const ft = W.tex(1024, 512, (c, w, H) => {
+    c.fillStyle = '#a9a594'; c.fillRect(0, 0, w, H); const R = Math.random;
+    for (let i = 0; i < 90; i++) { const x = R() * w, y = R() * H, r = 10 + R() * 50, q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${50 + R() * 40},50,46,.22)`); q.addColorStop(1, 'rgba(50,45,40,0)'); c.fillStyle = q; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    const vein = (x, y, a, n) => { c.beginPath(); c.moveTo(x, y); for (let i = 0; i < n; i++) { a += (R() - .5) * .9; x += Math.cos(a) * 9; y += Math.sin(a) * 9; c.lineTo(x, y); } c.stroke(); }; c.lineWidth = 1.6; for (let i = 0; i < 46; i++) { c.strokeStyle = `rgba(45,28,38,${.2 + R() * .3})`; vein(256 + (R() - .5) * 190, 150 + R() * 210, R() * 6.3, 9); }
+    for (const s of [-1, 1]) { c.save(); c.translate(256 + s * 47, 236); c.scale(1, 1.3); let q = c.createRadialGradient(0, 0, 6, 0, 0, 52); q.addColorStop(0, '#000'); q.addColorStop(.52, 'rgba(6,2,2,.98)'); q.addColorStop(.72, 'rgba(38,16,16,.72)'); q.addColorStop(1, 'rgba(40,24,22,0)'); c.fillStyle = q; c.fillRect(-60, -60, 120, 120); c.restore(); c.strokeStyle = 'rgba(12,3,3,.75)'; for (let i = 0; i < 6; i++) { c.lineWidth = 1 + R() * 3; const x = 256 + s * 47 + (R() - .5) * 36; c.beginPath(); c.moveTo(x, 262); c.quadraticCurveTo(x + (R() - .5) * 12, 320, x + (R() - .5) * 10, 320 + R() * 80); c.stroke(); } // 頬のこけ
+      const q2 = c.createRadialGradient(256 + s * 74, 326, 4, 256 + s * 74, 326, 46); q2.addColorStop(0, 'rgba(24,18,16,.75)'); q2.addColorStop(1, 'rgba(24,18,16,0)'); c.fillStyle = q2; c.fillRect(256 + s * 74 - 50, 270, 100, 110); }
+    c.fillStyle = 'rgba(8,4,4,.85)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(256 + s * 9, 302, 4, 9, s * .3, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(16,4,4,.95)'; c.lineWidth = 5; c.beginPath(); c.moveTo(196, 350); c.quadraticCurveTo(256, 368, 316, 350); c.stroke(); c.lineWidth = 2; for (let i = 0; i < 13; i++) { const x = 200 + i * 9.4; c.beginPath(); c.moveTo(x, 344 + R() * 6); c.lineTo(x + 2, 368 + R() * 8); c.stroke(); }
+  });
+  const hg = new T3.SphereGeometry(1, 40, 32), hp = hg.attributes.position; for (let i = 0; i < hp.count; i++) { let x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); const low = Math.max(0, -y); x *= 1 - low * .28; if (z > 0) { z += Math.exp(-(x * x * 40 + (y + .12) ** 2 * 26)) * .16; for (const s of [-1, 1]) z -= Math.exp(-((x - s * .33) ** 2 * 34 + (y - .1) ** 2 * 24)) * .26; } hp.setXYZ(i, x, y, z); } hg.computeVertexNormals();
+  const head = new T3.Mesh(hg, new T3.MeshPhongMaterial({ map: ft, shininess: 22, specular: 0x1c1c18, emissive: 0x050504 })); head.scale.set(.118, .2, .135); head.castShadow = true; h.add(head); S.face = head;
+  // 目の奥の光
+  S.lens = [-1, 1].map(s => { const l = new T3.Mesh(sphG, new T3.MeshBasicMaterial({ color: 0xffe9d0, transparent: true, opacity: .6 })); l.position.set(s * .038, .016, .101); l.scale.setScalar(.0055); h.add(l); return l; });
+  // ゆがんだ針金の眼鏡（片方は割れて傾いている）
+  const wire = new T3.MeshPhongMaterial({ color: 0x0a0a0a, shininess: 90, specular: 0x888888 }); for (const s of [-1, 1]) { const r = new T3.Mesh(new T3.TorusGeometry(.036, .0022, 8, 32), wire); r.position.set(s * .043, .012, .136); r.rotation.y = s * .28; h.add(r); } const br = new T3.Mesh(boxG, wire); br.position.set(0, .016, .146); br.scale.set(.02, .003, .003); h.add(br);
+  // ぬれて張りついた長い髪
+  const hair = W.P({ color: 0x030303, shininess: 20, specular: 0x080808, side: T3.DoubleSide }), cap = new T3.Mesh(new T3.SphereGeometry(1, 28, 12, 0, 6.3, 0, 1.15), hair); cap.scale.set(.126, .208, .146); cap.position.set(0, .006, -.012); cap.rotation.x = -.2; h.add(cap);
+  for (let i = 0; i < 74; i++) { const a = -2.35 + i / 73 * (Math.PI * 2 - 1.55 + 1.55), f = Math.sin(a + Math.PI / 2 - Math.PI / 2), z = Math.cos(a), front = z > .55, l = front ? .07 + Math.random() * .13 : .24 + Math.random() * .16, pts = []; for (let k = 0; k <= 5; k++) { const t = k / 5, y = .15 - t * l * 1.25, rr = Math.sqrt(Math.max(.05, 1 - (y / .21) ** 2)); pts.push(new T3.Vector3(f * (.121 * Math.max(rr, .8) + .008) + (Math.random() - .5) * .007, y, z * (.139 * Math.max(rr, .86) + .012) + (Math.random() - .5) * .006)); } const m = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 8, .0022 + Math.random() * .0042, 4), hair); h.add(m); }
+  // 口：追ってくると、あごが外れたように開く
+  S.mouth = new T3.Group(); S.mouth.position.set(0, -.088, .092); h.add(S.mouth); S.mouth.scale.set(.03, .002, .03); const mo = new T3.Mesh(new T3.SphereGeometry(1, 24, 16), new T3.MeshBasicMaterial({ color: 0x030000 })); S.mouth.add(mo);
+  for (const u of [1, -1]) for (let i = 0; i < 8; i++) { const a = (i - 3.5) / 3.5 * 1.05, t = new T3.Mesh(new T3.ConeGeometry(.09, .3 + (i % 3) * .1, 5), new T3.MeshPhongMaterial({ color: 0x5d553c })); t.position.set(Math.sin(a) * .78, u * Math.cos(a) * .82, .62); t.rotation.z = u > 0 ? Math.PI : 0; S.mouth.add(t); }
+  S.arms = [-1, 1].map(s => { const p = new T3.Group(); p.position.set(s * .235, .75, 0); mk(cylG, dark, 0, -.38, 0, .04, .8, .045, p); const f = new T3.Group(); f.position.y = -.76; p.add(f); mk(cylG, dark, 0, -.22, 0, .034, .46, .038, f); mk(sphG, skin, 0, -.48, 0, .034, .06, .022, f, em); for (let i = 0; i < 4; i++) { const k = mk(new T3.ConeGeometry(1, 1, 6), skin, (i - 1.5) * .02, -.63, .01, .0075, .27, .0075, f, em); k.rotation.x = Math.PI; k.rotation.z = (i - 1.5) * .1; } p.fore = f; b.add(p); return p; });
+  const L = S.lantern = new T3.Group(); L.position.set(0, -.74, .02); mk(cylG, 0x2a2622, 0, .1, 0, .07, .03, .07, L); mk(cylG, 0x2a2622, 0, -.13, 0, .08, .04, .08, L); for (let i = 0; i < 4; i++) mk(cylG, 0x2a2622, Math.cos(i * 1.57) * .062, 0, Math.sin(i * 1.57) * .062, .005, .24, .005, L); const fl = new T3.Mesh(cylG, new T3.MeshBasicMaterial({ color: 0xff9040 })); fl.scale.set(.03, .13, .03); L.add(fl); S.glow = W.glow(0xff6a28, 0, 0, 0, 1.5, .5); L.add(S.glow); S.arms[1].fore.add(L);
+  S.light = new T3.PointLight(0xff7430, 1.5, 8, 1.6); S.light.position.set(.35, .55, .5); g.add(S.light);
+  S.pose = (t, move, chase) => { const w = Math.sin(t * (chase ? 9 : 4.2)) * move; S.legs[0].rotation.x = w * .5; S.legs[1].rotation.x = -w * .5; b.rotation.z = Math.sin(t * 2.1) * .03 * move; b.rotation.x = chase ? .26 : .1; h.rotation.z = .2 + Math.sin(t * .7) * .13 + (chase ? Math.sin(t * 23) * .09 : 0); h.rotation.x = chase ? -.2 : .08; S.arms[0].rotation.x = chase ? -1.4 + w * .12 : -.12 + w * -.2; S.arms[0].fore.rotation.x = chase ? -.15 : -.12; S.arms[1].rotation.x = chase ? -.8 : -.2 + w * .08; S.arms[1].fore.rotation.x = -.3; const m = chase ? 1 : 0; S.mouth.scale.y += (.002 + m * .062 - S.mouth.scale.y) * .14; S.mouth.scale.x = .026 + m * .01; S.mouth.position.y = -.088 - S.mouth.scale.y * .55; for (const l of S.lens) l.scale.setScalar(chase ? .009 : .0055), l.material.opacity = chase ? 1 : .6; };
+  g.visible = false; scene.add(g); return S;
+}
