@@ -14,7 +14,7 @@
 <title>ミニバトルロイヤル</title>
 <meta name="description" content="友達とリンクひとつで対戦できる3Dミニシューティング。">
 <style>
-:root{color-scheme:dark;--ink:#0d1b2e;--sun:#ffd23f;--sky:#36b8ff;--red:#ff4d5e;--f:"Arial Black","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+:root{--vw:1vw;--vh:1vh;color-scheme:dark;--ink:#0d1b2e;--sun:#ffd23f;--sky:#36b8ff;--red:#ff4d5e;--f:"Arial Black","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#8fd0f5;font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:700;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas.gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -29,7 +29,7 @@ body.play{cursor:none}
 #feed{position:absolute;left:18px;top:16px;font-size:14px;line-height:1.7}
 #feed div{animation:fade 4.5s forwards}
 @keyframes fade{0%{opacity:0;transform:translateX(-14px)}6%,80%{opacity:1;transform:none}100%{opacity:0}}
-#vit{position:absolute;left:20px;bottom:22px;width:min(290px,42vw)}
+#vit{position:absolute;left:20px;bottom:22px;width:min(290px,calc(42*var(--vw)))}
 .bar{height:20px;background:rgba(13,27,46,.6);transform:skewX(-10deg);margin-top:6px;overflow:hidden;position:relative;border-radius:3px}
 .bar i{position:absolute;inset:0;transform-origin:left;transition:transform .15s}
 .bar b{position:absolute;left:12px;top:0;line-height:20px;font-size:13px;transform:skewX(10deg);font-variant-numeric:tabular-nums}
@@ -62,9 +62,9 @@ background:linear-gradient(#fff,#fff) 50% 0/3px 9px,linear-gradient(#fff,#fff) 5
 .dn{position:absolute;font-family:var(--f);font-size:22px;animation:dn .8s ease-out forwards;font-variant-numeric:tabular-nums}
 .dn.h{color:var(--sun);font-size:29px}
 @keyframes dn{0%{transform:translate(-50%,0) scale(1.5)}20%{transform:translate(-50%,-14px) scale(1)}100%{transform:translate(-50%,-52px);opacity:0}}
-#menu{position:absolute;inset:0;display:flex;align-items:center;pointer-events:auto;overflow:auto;background:linear-gradient(100deg,rgba(13,40,80,.86) 0,rgba(13,40,80,.62) 42%,transparent 72%);padding:24px clamp(20px,7vw,100px)}
+#menu{position:absolute;inset:0;display:flex;align-items:center;pointer-events:auto;overflow:auto;background:linear-gradient(100deg,rgba(13,40,80,.86) 0,rgba(13,40,80,.62) 42%,transparent 72%);padding:24px clamp(20px,calc(7*var(--vw)),100px)}
 #card{width:min(440px,100%);margin:auto 0}
-#card h1{font-family:var(--f);font-size:clamp(34px,6vw,58px);line-height:1.08;margin:0 0 10px;transform:skewX(-6deg);color:var(--sun);text-shadow:0 4px 0 rgba(13,27,46,.75)}
+#card h1{font-family:var(--f);font-size:clamp(34px,calc(6*var(--vw)),58px);line-height:1.08;margin:0 0 10px;transform:skewX(-6deg);color:var(--sun);text-shadow:0 4px 0 rgba(13,27,46,.75)}
 #sub{font-size:16px;margin:0 0 18px;white-space:pre-line;line-height:1.7}
 #go{font:inherit;font-family:var(--f);font-size:23px;border:0;border-radius:6px;background:var(--sun);color:var(--ink);padding:14px 38px;cursor:pointer;box-shadow:0 5px 0 #b98a00;transform:skewX(-6deg)}
 #go:disabled{opacity:.45;cursor:default}#go:hover{background:#ffe07a}#go:active{translate:0 4px;box-shadow:0 1px 0 #b98a00}
@@ -91,22 +91,23 @@ background:linear-gradient(#fff,#fff) 50% 0/3px 9px,linear-gradient(#fff,#fff) 5
 #chs button.on{border-color:var(--sun);background:rgba(13,27,46,.9);color:var(--sun)}
 .sw{display:flex;flex-wrap:wrap;gap:7px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.45);cursor:pointer;padding:0}
 .sw button.on{outline:3px solid var(--sun);outline-offset:2px}#skin .row{margin-top:18px}
-@media(max-width:760px){body.skin #menu{background:linear-gradient(transparent 30%,rgba(13,40,80,.88) 50%);align-items:flex-end;padding-bottom:14px}body.skin #card{margin:0}body.skin #skin h2{display:none}#chs button{padding:8px 0}}
-@media(max-width:760px) and (orientation:portrait){#menu{background:rgba(13,40,80,.72)}}
-@media(max-height:460px) and (min-width:761px){#card h1{font-size:32px}#card h1 br{display:none}}
+html.tall body.skin #menu{background:linear-gradient(transparent 30%,rgba(13,40,80,.88) 50%);align-items:flex-end;padding-bottom:14px}html.tall body.skin #card{margin:0}html.tall body.skin #skin h2{display:none}html.tall #chs button{padding:8px 0}
+html.tall #menu{background:rgba(13,40,80,.72)}
+html.low #card h1 br{display:none}
 #quit{position:absolute;left:18px;top:14px;display:none;pointer-events:auto;padding:7px 12px;font-size:12px}
 body.touch.play #quit{display:block}body.touch #feed{top:58px}
-#rot{display:none;font-size:13px;margin:12px 0 0}@media(orientation:portrait) and (pointer:coarse){#rot{display:block}}
+/* 縦に持ったスマホでは、画面全体を90度回して横画面にする */
+html{overflow:hidden}html.turn{--vw:1vh;--vh:1vw}html.turn body{position:absolute;left:0;top:0;width:var(--W);height:var(--H);transform-origin:0 0;transform:translateX(var(--H)) rotate(90deg)}
 #a2h{margin:18px 0 0}#a2ht{font-size:13px;line-height:1.8;margin:10px 0 0;white-space:pre-line}
 #mdd{font-size:12px;margin:8px 0 0;line-height:1.5}#modes{grid-template-columns:repeat(3,1fr)!important}
 .pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #kills b{font-size:34px;color:var(--sun)}
 #rank{white-space:normal}.rk{display:grid;grid-template-columns:2.6em 6.5em 1.8em;gap:3px;justify-content:center;text-align:left;font-size:13px;line-height:1.6}.rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk i{font-style:normal;text-align:right}.rk.me{color:var(--sun)}.rk.out{opacity:.5;text-decoration:line-through}
 #stormv{position:absolute;inset:0;background:#6a2bff;opacity:0}
-#champ{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:5vh 16px 6vh;text-align:center;font-family:var(--f)}
-body.touch #kills{font-size:22px;white-space:nowrap}body.touch #kills b{font-size:26px}body.touch #kills small{font-size:12px}body.touch #rank{margin-top:2px}body.touch .rk{font-size:11px;line-height:1.45}body.end #champ{display:flex}#cR{font-size:clamp(64px,17vh,150px);line-height:1;color:var(--sun);text-shadow:0 5px 0 #a86a00,0 10px 24px rgba(13,27,46,.6);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
-#cN{font-size:clamp(24px,6vh,48px);animation:pop .7s .25s cubic-bezier(.2,1.6,.4,1) both}#cK{font-size:20px;margin-top:4px;animation:pop .6s .4s both}#cM{font-size:clamp(18px,min(5vh,5.4vw),38px);margin-top:10px;animation:pop .6s .6s both}
-#champ.win #cM{font-size:clamp(32px,9vh,72px);color:#fff;transform:skewX(-6deg)}
+#champ{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(5*var(--vh)) 16px calc(6*var(--vh));text-align:center;font-family:var(--f)}
+body.touch #kills{font-size:22px;white-space:nowrap}body.touch #kills b{font-size:26px}body.touch #kills small{font-size:12px}body.touch #rank{margin-top:2px}body.touch .rk{font-size:11px;line-height:1.45}body.end #champ{display:flex}#cR{font-size:clamp(64px,calc(17*var(--vh)),150px);line-height:1;color:var(--sun);text-shadow:0 5px 0 #a86a00,0 10px 24px rgba(13,27,46,.6);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+#cN{font-size:clamp(24px,calc(6*var(--vh)),48px);animation:pop .7s .25s cubic-bezier(.2,1.6,.4,1) both}#cK{font-size:20px;margin-top:4px;animation:pop .6s .4s both}#cM{font-size:clamp(18px,min(calc(5*var(--vh)),calc(5.4*var(--vw))),38px);margin-top:10px;animation:pop .6s .6s both}
+#champ.win #cM{font-size:clamp(32px,calc(9*var(--vh)),72px);color:#fff;transform:skewX(-6deg)}
 @keyframes pop{0%{opacity:0;scale:2.6}100%{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){#champ *{animation:none!important}}
 #touch{display:none}
@@ -117,9 +118,12 @@ body.touch #keys{display:none}
 #stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.65)}
 body.touch #arms{bottom:auto;top:14px;right:134px}body.touch #map{width:104px;height:104px}body.touch .slot{width:84px;height:44px;pointer-events:auto}body.touch #top{left:36%}body.touch #vit{bottom:14px;width:210px}
 body.touch #ammo{font-size:26px}
-@media(max-width:640px){#chs button{font-size:11px}.sw{gap:6px}.sw button{width:25px;height:25px}}
-@media(max-width:640px) and (orientation:portrait){body.touch #top{left:46%}body.touch #arms{top:128px;right:12px}body.touch #vit{width:120px}body.touch #msg{top:54%;font-size:16px}body.touch #feed{top:62px}}
-@media(max-width:640px){#map{width:104px;height:104px}#feed{font-size:12px;top:70px}}
+html.tall #chs button{font-size:11px}html.tall .sw{gap:6px}html.tall .sw button{width:25px;height:25px}
+html.tall body.touch #top{left:46%}html.tall body.touch #arms{top:128px;right:12px}html.tall body.touch #vit{width:120px}html.tall body.touch #msg{top:54%;font-size:16px}html.tall body.touch #feed{top:62px}
+html.tall #map{width:104px;height:104px}html.tall #feed{font-size:12px;top:70px}
+html.slim body.touch .slot{width:64px;font-size:9px;padding:5px 4px}html.slim body.touch #arms{right:126px}html.slim body.touch #top{left:29%}
+/* 高さの低い横画面では、スタートボタンまで1画面に収める */
+html.low #menu{padding-top:12px;padding-bottom:12px}html.low #card h1{font-size:26px;margin-bottom:4px}html.low #sub{font-size:13px;margin-bottom:8px;line-height:1.5}html.low .opt{grid-template-columns:auto 1fr auto 1fr;gap:10px;margin-bottom:8px;font-size:12px}html.low .opt input[type=text]{padding:5px 8px}html.low #mapb{margin-bottom:10px}html.low #mapb h2{font-size:12px;margin:6px 0 4px!important}html.low .pick button{padding:8px 0}html.low #mdd{margin-top:4px}html.low #go{font-size:20px;padding:10px 32px}html.low #skin h2{display:none}html.low #skin h3{margin:8px 0 5px}html.low #chs button{padding:8px 0}html.low #skin .row{margin-top:12px}
 </style>
 </head>
 <body>
@@ -151,7 +155,6 @@ body.touch #ammo{font-size:26px}
     <label for="sens">視点の速さ</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></div>
     <div id="mapb"><h2>モード</h2><div id="modes" class="pick"></div><p id="mdd"></p><h2 style="margin-top:14px">マップ</h2><div id="maps" class="pick"></div><p id="mapn" hidden></p></div>
     <div class="row"><button id="go">スタート</button><button id="skb" class="b2">スキンを変える</button></div>
-    <p id="rot">スマホは横向きにすると遊びやすいです。</p>
     <div id="party">
       <h2>友達と対戦</h2>
       <div id="pout"><div class="row"><button id="mk" class="b2">部屋をつくる</button><input id="rc" type="text" maxlength="5" placeholder="部屋コード" aria-label="部屋コード" autocomplete="off" autocapitalize="characters"><button id="jn" class="b2">入る</button></div></div>
@@ -174,6 +177,17 @@ const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),R=(a,b)=>a+Math.random()*(b-a);
 const angDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const GOAL=10,HALF=58;
+
+// ================= 横画面 =================
+// スマホを縦に持っていても横画面で遊べるように、縦のときは body を90度回す。VW/VH は回したあとの幅と高さ
+let VW=innerWidth,VH=innerHeight,turned=false;
+function layout(){
+  const w=innerWidth,h=innerHeight,c=document.documentElement;turned=h>w&&(document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches);
+  VW=turned?h:w;VH=turned?w:h;c.style.setProperty('--W',VW+'px');c.style.setProperty('--H',VH+'px');
+  c.classList.toggle('turn',turned);c.classList.toggle('tall',VW<=760&&VH>VW);c.classList.toggle('low',VH<=460&&VW>VH);c.classList.toggle('slim',VW<760&&VW>VH);
+}
+const px=e=>turned?e.clientY:e.clientX,py=e=>turned?VH-e.clientX:e.clientY; // 指の位置を回したあとの座標にする
+layout();
 
 // ================= 描画の土台 =================
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -1022,6 +1036,7 @@ $('go').onclick=press;$('nm').onkeydown=e=>{e.stopPropagation();if(e.key==='Ente
 // ================= 部屋とスキンの画面 =================
 const saveName=()=>{pName=$('nm').value.trim().slice(0,10);try{localStorage.setItem('mbr_name',pName);}catch(e){}publish();};
 $('nm').addEventListener('change',saveName);
+for(const id of['nm','rc'])$(id).addEventListener('blur',()=>scrollTo(0,0)); // キーボードを閉じたあとのずれを戻す
 const joinCode=()=>{const c=Net.clean($('rc').value);if(c.length<5){$('net').textContent='5文字の部屋コードを入れてください。';netShown='';return;}saveName();Net.join(c);};
 $('mk').onclick=()=>{saveName();Net.create();};$('jn').onclick=joinCode;$('lv').onclick=()=>Net.leave();
 $('rc').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)joinCode();};
@@ -1064,13 +1079,13 @@ let wheelT=0;
 // タッチ：左半分で移動、右半分で視点
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch'); // 最初のタップで画面がずれないように先に切り替える
 const tp=new Map();
-addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;touch=true;document.body.classList.add('touch');if(state!=='play')return;
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;if(!touch){touch=true;document.body.classList.add('touch');if(!turned&&innerHeight>innerWidth)resize();}if(state!=='play')return;
   const b=e.target.dataset&&e.target.dataset.b;if(b){({fire:()=>{if(outT)nextSpec();else btn.fire=true;},jump,ads:()=>btn.ads=!btn.ads&&!rlT&&!you.air,wall:build,use:openChest,reload})[b]();}
   const sl=e.target.closest&&e.target.closest('.slot');if(sl){pick(+sl.dataset.i);return;}
-  tp.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,b,l:!b&&e.clientX<innerWidth*.42});});
+  tp.set(e.pointerId,{x:px(e),y:py(e),ox:px(e),oy:py(e),b,l:!b&&px(e)<VW*.42});});
 addEventListener('pointermove',e=>{const t=tp.get(e.pointerId);if(!t)return;
-  if(t.l){let x=(e.clientX-t.ox)/50,y=(e.clientY-t.oy)/50;const l=Math.max(1,Math.hypot(x,y));stick.x=x/l;stick.y=y/l;$('stick').firstChild.style.transform=`translate(${stick.x*35}px,${stick.y*35}px)`;}
-  else look((e.clientX-t.x)*2.4,(e.clientY-t.y)*2.4);t.x=e.clientX;t.y=e.clientY;});
+  if(t.l){let x=(px(e)-t.ox)/50,y=(py(e)-t.oy)/50;const l=Math.max(1,Math.hypot(x,y));stick.x=x/l;stick.y=y/l;$('stick').firstChild.style.transform=`translate(${stick.x*35}px,${stick.y*35}px)`;}
+  else look((px(e)-t.x)*2.4,(py(e)-t.y)*2.4);t.x=px(e);t.y=py(e);});
 const tend=e=>{const t=tp.get(e.pointerId);if(!t)return;tp.delete(e.pointerId);if(t.b==='fire')btn.fire=fired=false;if(t.l){stick.x=stick.y=0;$('stick').firstChild.style.transform='';}};
 addEventListener('pointerup',tend);addEventListener('pointercancel',tend);
 
@@ -1155,8 +1170,8 @@ function always(dt,t){
     const v=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,.001);p.sp=(p.sp||0)+(Math.min(9,v)-(p.sp||0))*.2;p.h.g.position.set(p.x,p.y,p.z);p.h.g.rotation.y=p.yaw;pose(p.h,dt,p.sp<.3?0:p.sp,!p.run,p.pitch);}
   for(let i=dead.length;i--;){const d=dead[i];if(champ&&champ.h===d.h)continue;d.t+=dt;d.h.g.rotation.x=-Math.min(1,d.t*3.2)*1.5;if(d.t>2.5&&!d.keep){scene.remove(d.h.g);dead.splice(i,1);}}
 }
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);}
-addEventListener('resize',resize);resize();
+function resize(){layout();camera.aspect=VW/VH;camera.updateProjectionMatrix();renderer.setSize(VW,VH,false);}
+addEventListener('resize',()=>{resize();setTimeout(resize,350);});resize(); // iPhoneは向きを変えた直後のサイズが古いことがある
 // メニュー背景に立たせるキャラ
 me=dress(mySkin);
 let last=performance.now(),slow=0;
@@ -1164,9 +1179,9 @@ function loop(now){
   requestAnimationFrame(loop);const raw=(now-last)/1000,dt=clamp(raw,0,.05);last=now;
   if(state==='play')update(dt);else if(state==='end')stepEnd(dt);
   else if(!$('skin').hidden){menuA+=dt*.8;me.g.visible=true;me.g.position.set(0,0,0);me.g.rotation.set(0,.7+Math.sin(menuA)*1.3,0);pose(me,dt,0,true,0);
-    const wide=innerWidth>760;camera.fov=40;camera.updateProjectionMatrix();camera.position.set(0,1.5,wide?3.9:5.4);camera.lookAt(wide?-.95:0,wide?1.1:.35,0);you.x=0;you.z=0;}
+    const wide=VW>760||VW>VH;camera.fov=40;camera.updateProjectionMatrix();camera.position.set(0,1.5,wide?3.9:5.4);camera.lookAt(wide?-.95:0,wide?1.1:.35,0);you.x=0;you.z=0;}
   else{menuA+=dt*.12;me.g.visible=true;const cx=0,cz=0;me.g.position.set(cx,0,cz);me.g.rotation.set(0,.5,0);pose(me,dt,0,true,0);
-    const a=.9+Math.sin(menuA)*.35,wide=innerWidth>760;camera.fov=50;camera.updateProjectionMatrix();camera.position.set(cx+Math.sin(a)*4.2,1.7,cz+Math.cos(a)*4.2);const r=wide?1.35:0;camera.lookAt(cx-Math.cos(a)*r,1.15,cz+Math.sin(a)*r);you.x=cx;you.z=cz;}
+    const a=.9+Math.sin(menuA)*.35,wide=VW>760||VW>VH;camera.fov=50;camera.updateProjectionMatrix();camera.position.set(cx+Math.sin(a)*4.2,1.7,cz+Math.cos(a)*4.2);const r=wide?1.35:0;camera.lookAt(cx-Math.cos(a)*r,1.15,cz+Math.sin(a)*r);you.x=cx;you.z=cz;}
   always(dt,now/1000);
   const tx=Math.round(you.x/2)*2,tz=Math.round(you.z/2)*2;sun.target.position.set(tx,0,tz);sun.position.set(tx+38,58,tz+28);
   // 重い環境では解像度を自動で下げる
