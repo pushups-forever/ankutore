@@ -116,9 +116,11 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = K[e.code]; if (k) key[k] = 0; if (e.code === 'KeyV') view.look = false; }); addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 const cam = () => { view.mode = (view.mode + 1) % 3; view.camPos = null; toast(['うしろから', '運転席', '車載カメラ'][view.mode]); };
 function askBox() { if (!race?.box || me.pit || me.finished) return; if (me.lap >= race.laps - 1) return toast('最終ラップはBOXに入れません'); me.pitReq = !me.pitReq; snd.click(); toast(me.pitReq ? 'この周の終わりにBOXへ入ります' : 'BOXを取り消しました'); }
+// 縦持ちのスマホでは画面を90度回している(style.css)ので、指の縦の動きが画面の横になる
+const turned = matchMedia('(max-width:600px) and (orientation:portrait) and (pointer:coarse)'), along = e => turned.matches ? e.clientY : e.clientX;
 let touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('tc', touch);
 { const hold = (id, k) => { const b = $(id), set = v => e => { e.preventDefault(); tch[k] = v; b.classList.toggle('dn', !!v); if (v) b.setPointerCapture?.(e.pointerId); }; b.addEventListener('pointerdown', set(1)); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, set(0)); }; hold('tGas', 'gas'); hold('tBrk', 'brk'); hold('tBoost', 'boost');
-  const s = $('tS'), mv = e => { const r = s.getBoundingClientRect(); tch.s = clamp((e.clientX - r.left - r.width / 2) / (r.width * .38), -1, 1); s.firstChild.style.transform = `translateX(${tch.s * r.width * .33}px)`; }; let on = false; s.addEventListener('pointerdown', e => { on = true; s.setPointerCapture(e.pointerId); mv(e); }); s.addEventListener('pointermove', e => on && mv(e)); for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { on = false; tch.s = 0; s.firstChild.style.transform = ''; }); $('gauge').style.pointerEvents = 'auto'; $('gauge').addEventListener('pointerdown', () => race?.tap(me)); }
+  const s = $('tS'), mv = e => { const r = s.getBoundingClientRect(), w = s.offsetWidth; tch.s = clamp((along(e) - (turned.matches ? r.top : r.left) - w / 2) / (w * .38), -1, 1); s.firstChild.style.transform = `translateX(${tch.s * w * .33}px)`; }; let on = false; s.addEventListener('pointerdown', e => { on = true; s.setPointerCapture(e.pointerId); mv(e); }); s.addEventListener('pointermove', e => on && mv(e)); for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { on = false; tch.s = 0; s.firstChild.style.transform = ''; }); $('gauge').style.pointerEvents = 'auto'; $('gauge').addEventListener('pointerdown', () => race?.tap(me)); }
 let padBtn = {};
 function input() {
   const i = me.inp; let st = (key.r ? 1 : 0) - (key.l ? 1 : 0) || tch.s, th = key.u || tch.gas ? 1 : 0, br = key.d || tch.brk ? 1 : 0, bo = key.b || tch.boost;
@@ -170,7 +172,7 @@ function frame(t) {
   if (race && raceT0 !== null && !$('load').classList.contains('on')) {
     simulate(); sendNet(); view.frame(paused ? 0 : dt); if (screen === 'race') hud(dt); else if (resultShown && (hudT -= dt) < 0) { hudT = .5; drawResult(); }
     const near = race.cars.filter(c => c !== me && !c.gone).map(c => { const dx = c.x - me.x, dz = c.z - me.z, d = Math.hypot(dx, dz) || 1, rv = ((c.vx - me.vx) * dx + (c.vz - me.vz) * dz) / d; return { c, d, pan: clamp((-Math.sin(me.h) * dx + Math.cos(me.h) * dz) / 14, -.8, .8), dop: 1 / (1 + clamp(rv, -120, 120) / 340) }; }).sort((a, b) => a.d - b.d).slice(0, 2); me.stand = race.T.signed(me.s); if (snd.ac) snd.frame(me, near, race.wet, view.mode);
-  } else if (!race && screen !== 'gps') view.garageFrame(dt, screen === 'title' ? (innerWidth > innerHeight ? .23 : 0) : 0);
+  } else if (!race && screen !== 'gps') view.garageFrame(dt, screen === 'title' ? (view.w > view.h ? .23 : 0) : 0);
 }
 // 部屋主が別のタブを見ていてもレースが止まらないようにする
 try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'], { type: 'text/javascript' }))); w.onmessage = () => { if (document.hidden && net) { simulate(); sendNet(); } }; } catch {}
@@ -197,7 +199,7 @@ $('bSolo').onclick = () => { snd.ok(); go('gps'); }; $('bHost').onclick = hostRo
 $('bStart').onclick = () => { snd.ok(); net ? startNet() : startSolo(); }; $('bBox').onclick = askBox; $('bPause').onclick = pause;
 $('bAgain').onclick = () => { snd.ok(); if (net) { net.all({ t: 'back' }); endRace(); openSetup(); } else { endRace(); startSolo(); } }; $('bHome').onclick = () => { snd.click(); if (net) leave(); else { endRace(); go('gps'); } };
 addEventListener('pointerdown', () => { const f = !snd.ac; snd.start(); if (f && !race) snd.playMusic(true); }, { capture: true }); addEventListener('keydown', () => { const f = !snd.ac; snd.start(); if (f && !race) snd.playMusic(true); }, { capture: true });
-{ let px = null; $('gl').addEventListener('pointerdown', e => px = e.clientX); addEventListener('pointermove', e => { if (px !== null && !race) { view.drag = (e.clientX - px) * .006; px = e.clientX; } }); addEventListener('pointerup', () => px = null); }
+{ let px = null; $('gl').addEventListener('pointerdown', e => px = along(e)); addEventListener('pointermove', e => { if (px !== null && !race) { view.drag = (along(e) - px) * .006; px = along(e); } }); addEventListener('pointerup', () => px = null); }
 loading('準備中'); await tick();
 try { view = new View($('gl')); if (Q.has('q')) { view.pin = true; view.setLevel(+Q.get('q')); } icons = view.helmetIcons(DRIVERS); gpCards(); view.showCar(carOf(S.car), drvOf(S.driver)); go('title'); loading(); } catch (e) { console.error(e); $('loadT').textContent = 'このブラウザでは3D表示が使えません。ChromeかEdge、Safariの新しい版で開いてください。'; }
 requestAnimationFrame(frame);
