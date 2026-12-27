@@ -1,5 +1,5 @@
 // ネット優先（no-cache: 毎回、新しい版がないか確かめる）。つながらないときだけ保存した分を使う（1人用はオフラインでも遊べる）
-const C='minibr-7',F=['./','index.html','net.js','three.min.js','peerjs.min.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='minibr-8',F=['./','index.html','net.js','three.min.js','peerjs.min.js','manifest.webmanifest','map0.jpg','map1.jpg','map2.jpg','map3.jpg','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('minibr-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
