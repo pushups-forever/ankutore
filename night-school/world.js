@@ -269,9 +269,18 @@ function buildWorld(scene, maxAniso) {
       pic(tMoon, X(ST.len - .115), y + ST.rise + 1.5, zc, 1.9, 1.3, -e * Math.PI / 2, { basic: 1 });
     }
     box('#fff', X(ST.len / 2), 2 * FH + H, zc, ST.len, .1, 3, 0, 'ceil');
-    // 屋上へ続く側はシャッターで閉じている
-    for (let i = 0; i < 15; i++) box(i % 2 ? '#6f7673' : '#7d8581', X(ST.pad + .06), 2 * FH + i * .2, zA, .06, .2, 1.45); pic(label('屋上 立入禁止', '#b7402f', '#f2ead6', 320, 90), X(ST.pad + .02), 2 * FH + 1.6, zA, .95, .27, -e * Math.PI / 2);
-    for (let f = 0; f < 3; f++) for (const s of [0, Math.PI]) { const p = pic(label('階　段', '#e8e4d2', '#1c2320'), X(-.6), f * FH + 2.6, zc, .8, .2, Math.PI / 2 + s); p.position.x += s ? -.01 : .01; }
+    // 3階から上へ続く側はふつうの壁でふさぐ。行き止まりに見えないよう、下り階段の看板をつける
+    uvY = 2 * FH; box('#fff', X(ST.pad + .06), 2 * FH, zA, .1, H, 1.5, 0, 'wall'); uvY = null;
+    // 遠くからでも見える、光る看板
+    const lit = (t, x, y, z, w, h, ry) => { const m = pic(t, x, y, z, w, h, ry, { basic: 1 }); m.material.fog = false; return m; };
+    const sign = (t, w = 640, h = 160) => label(t, '#0c7a47', '#eafff2', w, h);
+    for (let f = 0; f < 3; f++) {
+      const t = sign(['階段 ↑ 2階へ', '階段 ↑3階 ↓1階', '階段 ↓ 2階へ'][f]);
+      for (const s of [0, Math.PI]) { const p = lit(t, X(-.6), f * FH + 2.62, zc, 2.2, .55, Math.PI / 2 + s); p.position.x += s ? -.015 : .015; }
+      const g = W.glow(0x3fe59a, X(-.75), f * FH + 2.6, zc, 3.4, .5); g.material.fog = false; G.add(g); W.greens.push([X(-.5), f * FH + 2.3, zc, f]);
+      if (f) lit(sign(`↓ ${f}階`, 256, 128), X(ST.len - .115), f * FH + .75, zB, .9, .45, -e * Math.PI / 2);
+      if (f < 2) lit(sign(`↑ ${f + 2}階`, 256, 128), X(ST.len - .115), f * FH + ST.rise + .55, zA, .9, .45, -e * Math.PI / 2);
+    }
   }
 
   // ---- 束ねて置く ----

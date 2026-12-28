@@ -34,6 +34,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--exit);outline-o
 .shut #lidT,.shut #lidB{transform:none}
 #fade{background:#000;opacity:0;transition:opacity .8s}
 /* HUD */
+#way{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:3px 12px 3px 6px;background:#0c7a47;color:#eafff2;border-radius:4px;font-size:15px;font-weight:700}#waya{display:grid;place-items:center;width:26px;height:26px;font:700 22px/1 sans-serif}
+#title #ver{display:inline-block;margin:0 0 10px;padding:0 10px;background:#0c7a47;border-radius:3px;font-size:13px}
 #fl{display:inline-block;padding:0 10px;margin-bottom:4px;background:rgba(18,53,43,.88);border-radius:3px;font-size:14px}
 #mapf{display:flex;gap:6px;margin-bottom:8px}#mapf button{flex:1;min-height:44px;background:var(--board2);border-radius:4px;font-size:15px}#mapf button.on{background:var(--exit);color:#04140c;font-weight:700}
 #hud{padding:14px 16px}
@@ -126,7 +128,7 @@ const WIDE = self === top && matchMedia('(pointer:coarse)').matches && Math.min(
 <div id="vig" class="lay"></div><div id="red" class="lay"></div><div id="slit" class="lay"></div>
 <div id="lidT"></div><div id="lidB"></div>
 <div id="hud" class="lay" hidden>
-  <div id="fl"></div><div id="goal"></div><div id="items"></div>
+  <div id="fl"></div><div id="goal"></div><div id="way" hidden><i id="waya">↑</i><span id="wayt"></span></div><div id="items"></div>
   <div id="dot"></div>
   <div id="eye"><svg viewBox="0 0 52 30"><path d="M2 15Q26-9 50 15Q26 39 2 15Z" fill="none" stroke="#ff8a75" stroke-width="2.5"/><circle id="pupil" cx="26" cy="15" r="3" fill="#ff8a75"/></svg><span id="eyet"></span></div>
   <div id="act" hidden></div><div id="hold" hidden><i></i></div>
@@ -141,6 +143,7 @@ const WIDE = self === top && matchMedia('(pointer:coarse)').matches && Math.min(
 <div id="title" class="scr" hidden>
   <div class="l">
     <p>起きたら、誰もいなかった。</p>
+    <p id="ver">3階建て版</p>
     <fieldset id="diff"><legend>むずかしさ</legend>
       <label><input type="radio" name="d" id="d0" value="0"><span>やさしい</span></label>
       <label><input type="radio" name="d" id="d1" value="1" checked><span>ふつう</span></label>
