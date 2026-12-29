@@ -337,3 +337,23 @@ function buildSensei(scene) {
   S.pose = (t, move, chase) => { const w = Math.sin(t * (chase ? 9 : 4.2)) * move; S.legs[0].rotation.x = w * .5; S.legs[1].rotation.x = -w * .5; b.rotation.z = Math.sin(t * 2.1) * .03 * move; b.rotation.x = chase ? .26 : .1; h.rotation.z = .2 + Math.sin(t * .7) * .13 + (chase ? Math.sin(t * 23) * .09 : 0); h.rotation.x = chase ? -.2 : .08; S.arms[0].rotation.x = chase ? -1.4 + w * .12 : -.12 + w * -.2; S.arms[0].fore.rotation.x = chase ? -.15 : -.12; S.arms[1].rotation.x = chase ? -.8 : -.2 + w * .08; S.arms[1].fore.rotation.x = -.3; const m = chase ? 1 : 0; S.mouth.scale.y += (.002 + m * .062 - S.mouth.scale.y) * .14; S.mouth.scale.x = .026 + m * .01; S.mouth.position.y = -.088 - S.mouth.scale.y * .55; for (const l of S.lens) l.scale.setScalar(chase ? .009 : .0055), l.material.opacity = chase ? 1 : .6; };
   g.visible = false; scene.add(g); return S;
 }
+
+// いっしょに遊ぶ友達（制服の生徒）。足もとが原点で、+z を向く
+function buildFriend(scene) {
+  const { mk, cylG, sphG } = W, T3 = THREE, boxG = new T3.BoxGeometry(1, 1, 1), g = new T3.Group(), S = { g }, navy = 0x26365c, skin = 0xe3b797, em = { emissive: 0x0a0a0c };
+  const b = S.body = new T3.Group(); b.position.y = .8; g.add(b);
+  S.legs = [-1, 1].map(s => { const p = new T3.Group(); p.position.set(s * .085, .8, 0); mk(cylG, 0x1c2234, 0, -.36, 0, .062, .74, .066, p, em); mk(boxG, 0xe8e6df, 0, -.76, .04, .1, .07, .25, p, em); g.add(p); return p; });
+  mk(cylG, navy, 0, .27, 0, .165, .58, .115, b, em); mk(sphG, navy, 0, .53, 0, .19, .09, .118, b, em); mk(boxG, 0xf2f0ea, 0, .44, .108, .1, .22, .02, b, em); mk(boxG, 0xb3262e, 0, .42, .121, .035, .2, .012, b, em); mk(cylG, skin, 0, .62, 0, .045, .12, .045, b, em);
+  mk(boxG, 0x7a2f2a, 0, .3, -.17, .27, .36, .13, b, em); // かばん
+  const h = S.head = new T3.Group(); h.position.set(0, .76, .01); b.add(h); mk(sphG, skin, 0, 0, 0, .1, .122, .105, h, em);
+  const hair = mk(new T3.SphereGeometry(1, 24, 12, 0, 6.3, 0, 1.45), 0x2a1c16, 0, .012, -.012, .113, .132, .12, h, em); hair.rotation.x = -.28; mk(sphG, 0x2a1c16, 0, -.03, -.045, .104, .11, .085, h, em);
+  for (const s of [-1, 1]) mk(sphG, 0x120d0c, s * .037, .004, .097, .011, .017, .008, h);
+  S.arms = [-1, 1].map(s => { const p = new T3.Group(); p.position.set(s * .2, .5, 0); mk(cylG, navy, 0, -.22, 0, .042, .46, .046, p, em); mk(sphG, skin, 0, -.48, 0, .036, .05, .036, p, em); b.add(p); return p; });
+  const t = S.torch = new T3.Group(); t.position.set(0, -.52, 0); S.arms[0].add(t); mk(cylG, 0x3b3f44, 0, -.05, 0, .022, .2, .022, t); S.glow = W.glow(0xfff0d2, 0, -.17, 0, .5, .8); t.add(S.glow);
+  S.light = new T3.SpotLight(0xffeccb, 0, 13, .46, .7, 1.2); S.light.position.set(-.2, 1.25, .35); S.light.target.position.set(-.1, 1.1, 5); g.add(S.light, S.light.target);
+  S.pose = (t, move, crouch, down, pitch, on) => {
+    const w = Math.sin(t) * move; S.legs[0].rotation.x = down ? -1.5 : crouch ? -.9 + w * .3 : w * .6; S.legs[1].rotation.x = down ? -1.35 : crouch ? -.5 - w * .3 : -w * .6;
+    const y = down ? .14 : crouch ? .55 : .8; b.position.y += (y - b.position.y) * .2; for (const l of S.legs) l.position.y = b.position.y; b.rotation.x = down ? .45 : crouch ? .35 : .04; h.rotation.x = down ? .5 : -pitch * .7 - (crouch ? .3 : 0);
+    S.arms[0].rotation.x = down ? -.6 : -1.35 - pitch * .8; S.arms[1].rotation.x = down ? -.9 : -w * .5; S.glow.material.opacity = on && !down ? .8 : 0; S.light.position.y = b.position.y + .45; S.light.target.position.y = S.light.position.y - .1 + Math.tan(Math.max(-1, Math.min(1, pitch))) * 5; };
+  g.visible = true; scene.add(g); return S;
+}

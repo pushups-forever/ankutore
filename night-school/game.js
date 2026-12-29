@@ -25,13 +25,15 @@ const fresh = diff => ({ diff, items: {}, f: {}, notes: [], seen: {}, t: 0, deat
 const KEY = 'yoru-gakkou-1', SET = 'yoru-gakkou-set';
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const opt = { b: 1, s: 1, v: .8, ...(load(SET) || {}) };
-const save = () => store(KEY, S);
+const KEY2 = 'yoru-gakkou-2p', save = () => store(co ? KEY2 : KEY, S);
+let co = null; // ふたりで遊んでいる間だけ入る。1人のときは null のまま
 
 // ==== 描画の準備 ====
 let baseFov = 66, ren, scene, cam, spot, hemi, gl, sen, dust, frameT = 0, slow = 0;
-const P = { f: 2, x: 0, z: 0, yaw: 0, pitch: 0, eye: 1.55, crouch: false, light: true, sta: 1, tired: false, hide: null, bob: 0, noise: 0, jolt: 0, walk: 0, dark: 0 };
-const en = { f: 0, x: 0, z: 0, yaw: 0, st: 'off', path: [], detect: 0, wait: 0, lost: 0, t: 0, lx: 0, lz: 0, step: 0, stun: 0, calm: 0, re: 0, talk: 0, scr: 0, chk: false, moan: 6 };
-const gap = () => hyp(P.x - en.x, P.z - en.z) + Math.max(0, Math.abs(levelOf(P) - levelOf(en)) - .9) * 3; // 階のちがいも入れた先生との距離
+const P = { f: 2, x: 0, z: 0, yaw: 0, pitch: 0, eye: 1.55, crouch: false, light: true, sta: 1, tired: false, hide: null, bob: 0, noise: 0, jolt: 0, walk: 0, dark: 0, det: 0, down: 0 };
+const Q = { on: false, f: 2, x: 0, z: 0, yaw: 0, pitch: 0, crouch: false, light: true, hide: null, noise: 0, modal: false, down: false, away: false, det: 0, mv: 0, run: false, vx: 0, vy: 0, vz: 0, vyaw: 0, ph: 0 }; // 友達
+const en = { f: 0, x: 0, z: 0, yaw: 0, st: 'off', path: [], tg: P, hold: null, wait: 0, lost: 0, t: 0, lx: 0, lz: 0, step: 0, stun: 0, calm: 0, re: 0, talk: 0, scr: 0, moan: 6, vx: 0, vy: 0, vz: 0, vyaw: 0 };
+const gap = (T = P) => hyp(T.x - en.x, T.z - en.z) + Math.max(0, Math.abs(levelOf(T) - levelOf(en)) - .9) * 3; // 階のちがいも入れた先生との距離
 
 function init3d() {
   ren = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
@@ -119,6 +121,10 @@ const fx = {
   step: v => { noise(0, .09, v, 240, 1, 'lowpass'); noise(.01, .04, v * .35, 1500, 2); },
   // 先生の足音。歩きは「コツ……ズルッ」、追ってくる時は床が鳴るほど重い。スマホのスピーカーでも聞こえるよう中音を足す
   estep: (x, z, f, run, drag) => { const o = at3(x, z, f, run ? 32 : 26, run ? .5 : .75), v = run ? 3 : 1.9; noise(0, .2, 1.9 * v, 210, 1, 'lowpass', o); const t = tone(105, 0, .2, 1 * v, 'sine', o); t.frequency.exponentialRampToValueAtTime(46, AC.currentTime + .16); tone(196 + Math.random() * 20, 0, .09, .4 * v, 'triangle', o); noise(0, .035, .9 * v, 1750, 2.5, 'bandpass', o); noise(.012, .06, .5 * v, 620, 4, 'bandpass', o); if (drag) noise(.24, .42, 1, 1100, 1.4, 'bandpass', o, 380); if (run) noise(.03, .12, .35, 3400, 5, 'bandpass', o); },
+  pstep: (x, z, f, run) => { const o = at3(x, z, f, run ? 24 : 13, .4); noise(0, .09, run ? 1.5 : .8, 260, 1, 'lowpass', o); noise(.01, .04, run ? .6 : .3, 1600, 2, 'bandpass', o); },
+  call: (x, z, f) => { const o = at3(x, z, f, 60, .6); for (const [t, a, b] of [[0, 980, 1240], [.24, 1240, 930]]) { const q = tone(a, t, .24, .5, 'sine', o); q.frequency.exponentialRampToValueAtTime(b, AC.currentTime + t + .2); } },
+  scream: (x, z, f) => howl(0, 1.5, .7, 300, 760, 320, at3(x, z, f, 60, 1)),
+  far: (n, x, z, f) => fx.note(n, .5, at3(x, z, f, 34, .6)),
   // 上の階を走る、軽い足音
   patter: (x, z, f) => { const o = at3(x, z, f, 30, .7); for (let i = 0; i < 9; i++) { const t = i * .17 + Math.random() * .03; noise(t, .09, 2.4, 300, 1.2, 'lowpass', o); tone(150 + (i % 2) * 24, t, .09, .9, 'sine', o); } },
   behind: () => { const o = at3(P.x + Math.sin(P.yaw) * 1.6, P.z + Math.cos(P.yaw) * 1.6, P.f, 24, .7); noise(0, .12, 1.3, 260, 1, 'lowpass', o); noise(.01, .05, .5, 1500, 2, 'bandpass', o); },
@@ -206,51 +212,61 @@ function makeSpots() {
   sp(30.75, 1.5, 25, '鍵箱を調べる', () => { if (S.f.box) return say('中はもう空っぽだ。'); $('boxmsg').textContent = '4けたの番号を合わせる'; open('mBox'); }, { key: 1, gone: () => S.f.box });
   sp(13.65, .8, 26.5, '机の上の手紙を調べる', () => { S.items.letter = 1; note('letter', () => { save(); hud(); say('先生は、これを読めないまま……。今も、探しているんだ。'); say('この手紙を持っていれば、つかまっても話を聞いてくれるかもしれない。'); }); }, { key: 1, gone: () => S.items.letter });
   // 出口
-  sp(38, 1.1, 28.85, '出口を調べる', () => { if (S.items.exit) { busy = { t: 0, d: 3, x: P.x, z: P.z, done: () => ending('a') }; say('鍵を回している……はやく……！'); sfx('unlock'); return; } sfx('lock'); if (!S.f.exitSeen) { S.f.exitSeen = 1; say('鎖と南京錠。鍵がないと開かない。'); setTimeout(() => { if (mode !== 'play') return; sfx('chime'); say('「……下校時刻です。残っている生徒は……」', 1); say('だれもいないはずの放送室から、チャイムが流れた。'); wake(true); }, 1600); save(); hud(); } else say('やっぱり開かない。職員室の鍵箱に、昇降口の鍵があるはずだ。'); }, { key: 1, r: 2.1 });
+  sp(38, 1.1, 28.85, '出口を調べる', () => { if (S.items.exit) { if (!palHere()) { sfx('lock'); say(Q.down ? '友達が動けないままだ。先に助けに行こう。' : '友達がまだ校舎の中にいる。いっしょに出よう。'); return tx({ t: 'come' }); } busy = { t: 0, d: 3, x: P.x, z: P.z, done: () => { tx({ t: 'end', k: 'a' }); ending('a'); } }; say('鍵を回している……はやく……！'); sfx('unlock'); return; } sfx('lock'); if (!S.f.exitSeen) { S.f.exitSeen = 1; say('鎖と南京錠。鍵がないと開かない。'); setTimeout(() => { if (mode !== 'play') return; sfx('chime'); cast('chime'); say('「……下校時刻です。残っている生徒は……」', 1); say('だれもいないはずの放送室から、チャイムが流れた。'); wake(true); }, 1600); save(); hud(); } else say('やっぱり開かない。職員室の鍵箱に、昇降口の鍵があるはずだ。'); }, { key: 1, r: 2.1 });
 }
 function useDoor(d) {
   if (d.lock === 'seal') { sfx('lock'); say('板で打ちつけられている。'); if (!S.seen['s_' + d.id]) { S.seen['s_' + d.id] = 1; setTimeout(() => { if (mode !== 'play') return; sfx('bang', d.x, d.z + d.side, d.f, 3); P.jolt = .8; buzz([60, 80, 60]); say('……内側から、だれかがたたいた。'); }, 1100 + Math.random() * 900); } return; }
   if (locked(d)) { if (S.items[d.lock]) { S.items[d.lock] = 0; S.f['u_' + d.lock] = 1; sfx('unlock'); say(`${KEYN[d.lock]}を使った。`); save(); hud(); toggle(d, true); } else { sfx('lock'); say(`鍵がかかっている。${LOCKN[d.lock]}の鍵が必要だ。`); if (d.lock === 'mus' && !S.f.pn) { S.f.pn = 1; setTimeout(() => { sfx('note', 'ラ', .16); say('……中で、ピアノがひとつ鳴った。'); }, 1300); } } return; }
   toggle(d, !d.open);
 }
-function toggle(d, v) { if (d.open === v) return; d.open = v; sfx('door', d.x, d.z, d.f); if (P.noise < 4) P.noise = 4; }
-function hide(s) { if (P.hide) { const h = P.hide; P.hide = null; en.chk = false; P.x = h.x + h.dx * .75; P.z = h.z + h.dz * .75; sfx('door', P.x, P.z); return; } const saw = en.st === 'chase' && en.lost < .6 && gap() < 6; P.hide = s; P.x = s.x + s.dx * .34; P.z = s.z + s.dz * .34; P.yaw = Math.atan2(-s.dx, -s.dz); P.pitch = 0; P.crouch = false; sfx('door', P.x, P.z); if (saw) { en.found = true; say('……入るところを、見られた！'); } else if (en.st === 'chase') { en.st = 'search'; en.t = 6; goto(en, s.x + s.dx * 1.2, s.z + s.dz * 1.2); say('息をひそめる……。'); } }
+function toggle(d, v) { if (d.open === v) return; d.open = v; sfx('door', d.x, d.z, d.f); tx({ t: 'door', id: d.id, v }); if (P.noise < 4) P.noise = 4; }
+function hide(s) { if (P.hide) { const h = P.hide; P.hide = null; P.chk = false; P.x = h.x + h.dx * .75; P.z = h.z + h.dz * .75; sfx('door', P.x, P.z); return; } if (boss()) hid(P, s); P.hide = s; P.x = s.x + s.dx * .34; P.z = s.z + s.dz * .34; P.yaw = Math.atan2(-s.dx, -s.dz); P.pitch = 0; P.crouch = false; sfx('door', P.x, P.z); }
+// 隠れるところを先生に見られたか
+function hid(T, s) { if (en.st !== 'chase' || en.tg !== T) return; if (en.lost < .6 && gap(T) < 6) { en.found = true; tell(T, '……入るところを、見られた！'); } else { en.st = 'search'; en.t = 6; goto(en, s.x + s.dx * 1.2, s.z + s.dz * 1.2, T.f); tell(T, '息をひそめる……。'); } }
 
 // ==== 鍵箱とピアノ ====
 const dial = [0, 0, 0, 0], played = [];
 $('dials').innerHTML = dial.map((_, i) => `<div><button data-i="${i}" data-v="1" aria-label="${i + 1}けた目を増やす">▲</button><output>0</output><button data-i="${i}" data-v="9" aria-label="${i + 1}けた目を減らす">▼</button></div>`).join('');
 $('dials').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; dial[i] = (dial[i] + +b.dataset.v) % 10; $('dials').querySelectorAll('output')[i].textContent = dial[i]; sfx('lock'); };
-$('bBoxOk').onclick = () => { if (dial.join('') !== '1124') { sfx('lock'); $('boxmsg').textContent = S.notes.includes('news') ? 'ちがうようだ。新聞の「いなくなった夜」の日付は？' : 'ちがうようだ。いつの日付だろう？'; return; } S.f.box = 1; close(); sfx('unlock'); S.items.pri = 1; gain('exit', '昇降口の鍵と、校長室の鍵を手に入れた！'); say('……非常ベルが、ひとりでに鳴りだした。'); sfx('bell'); P.dark = 2.2; };
+$('bBoxOk').onclick = () => { if (dial.join('') !== '1124') { sfx('lock'); $('boxmsg').textContent = S.notes.includes('news') ? 'ちがうようだ。新聞の「いなくなった夜」の日付は？' : 'ちがうようだ。いつの日付だろう？'; return; } S.f.box = 1; close(); sfx('unlock'); S.items.pri = 1; gain('exit', '昇降口の鍵と、校長室の鍵を手に入れた！'); say('……非常ベルが、ひとりでに鳴りだした。'); sfx('bell'); cast('bell'); P.dark = 2.2; };
 $('keys').innerHTML = Object.keys(PF).map(k => `<button data-n="${k}">${k.replace('↑', '')}</button>`).join('');
-const press = n => { sfx('note', n); played.push(n); if (played.length > 4) played.shift(); $('played').textContent = played.map(x => x.replace('↑', '')).join('　'); if (played.map(x => x[0]).join('') === 'ラドシミ') { S.f.piano = 1; setTimeout(() => { close(); sfx('unlock'); say('最後の音が消えると、ピアノのふたの裏からなにかが落ちた。'); gain('sta', '職員室の鍵を手に入れた！'); }, 900); } else if (played.length === 4) setTimeout(() => { if (modal === 'mPiano' && played.length === 4 && !S.f.piano) { played.length = 0; $('played').textContent = S.notes.includes('log') ? 'ちがうようだ。日誌にあった四つの音は……' : 'ちがうようだ。どこかに手がかりがあるはず'; } }, 700); };
+const press = n => { sfx('note', n); cast('far', n, 4.5, 25.4, 2); played.push(n); if (played.length > 4) played.shift(); $('played').textContent = played.map(x => x.replace('↑', '')).join('　'); if (played.map(x => x[0]).join('') === 'ラドシミ') { S.f.piano = 1; setTimeout(() => { close(); sfx('unlock'); say('最後の音が消えると、ピアノのふたの裏からなにかが落ちた。'); gain('sta', '職員室の鍵を手に入れた！'); }, 900); } else if (played.length === 4) setTimeout(() => { if (modal === 'mPiano' && played.length === 4 && !S.f.piano) { played.length = 0; $('played').textContent = S.notes.includes('log') ? 'ちがうようだ。日誌にあった四つの音は……' : 'ちがうようだ。どこかに手がかりがあるはず'; } }, 700); };
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b && !S.f.piano) press(b.dataset.n); };
 
 // ==== 見回りの先生 ====
 const HALL = [[1.5, 9.5], [10, 9.5], [16, 9.5], [22.5, 9.5], [30, 9.5], [37, 9.5], [43.5, 9.5], [1.5, 19.5], [8, 19.5], [15, 19.5], [22.5, 19.5], [30, 19.5], [38, 19.5], [43.5, 19.5]];
 const ROOMS = [[[1.5, 15], [22.8, 15], [43.3, 15], [15, 15.4], [39, 15], [38, 23], [38, 27], [16, 23.2], [25, 22.3], [16, 7.3], [33, 7.3], [8.3, 6.8], [6, 17], [42, 5]], [[1.5, 15], [22.8, 15], [43.3, 15], [14, 6.8], [23, 6.8], [33, 7.2], [42, 5], [6, 13], [7, 7], [30, 17], [27, 12]], [[1.5, 15], [22.8, 15], [43.3, 15], [14, 6.8], [23, 6.8], [42, 5], [28, 16.6], [6, 23], [15.4, 16.9], [18.8, 16.5]]];
-const WAY = ROOMS.flatMap((r, f) => [...HALL, ...r].map(([x, z]) => [x, z, f])), far3 = (x, z, f) => hyp(x - P.x, z - P.z) + Math.abs(f - P.f) * 12;
+const WAY = ROOMS.flatMap((r, f) => [...HALL, ...r].map(([x, z]) => [x, z, f])), far3 = (x, z, f, T = P) => hyp(x - T.x, z - T.z) + Math.abs(f - T.f) * 12;
 const goto = (e, x, z, f = e.f) => { e.path = findPath(e.x, e.z, e.f, x, z, f); return e.path.length > 0; };
-function wake(now) { if (S.f.awake || (!now && !S.f.exitSeen && !S.items.sci)) return; S.f.awake = 1; spawn(); if (!now) say('……どこかで、鍵束の鳴る音がする。'); hud(); save(); }
+function wake(now) { if (S.f.awake || (!now && !S.f.exitSeen && !S.items.sci)) return; S.f.awake = 1; if (boss()) spawn(); if (!now) say('……どこかで、鍵束の鳴る音がする。'); hud(); save(); }
 // 次に現れるのは、同じ階の遠くか、となりの階
-function spawn() { const c = WAY.filter(([x, z, f]) => Math.abs(f - P.f) < 2 && far3(x, z, f) > 20 && roomAt(x, z, f) === 'cor'), b = c[Math.random() * c.length | 0]; Object.assign(en, { x: b[0], z: b[1], f: b[2], st: 'patrol', path: [], detect: 0, wait: 1, stun: 0, calm: 10, found: false, lost: 0, scr: 0, chk: false, opening: null }); }
-function nextWay() { const far = en.calm > 0, same = !far && Math.random() < .72, near = same && Math.random() < .5; let c = WAY.filter(([x, z, f]) => { const r = W.rooms[roomAt(x, z, f)]; if (r?.lock && !S.f['u_' + r.lock]) return false; if (Math.abs(f - en.f) > 1) return false; const d = far3(x, z, f); return (f !== en.f || hyp(x - en.x, z - en.z) > 4) && (far ? d > 14 : same ? f === P.f && (!near || d < 14) : f !== P.f); }); if (!c.length) c = WAY.filter(w => w[2] === (Math.abs(P.f - en.f) > 1 ? 1 : P.f)).slice(0, 14); const w = c[Math.random() * c.length | 0]; goto(en, ...w); }
+const pair = () => co?.up && Q.on ? [P, Q] : [P], anyT = () => { const a = foes(); return a.length ? a[Math.random() * a.length | 0] : P; };
+function spawn() { const T = anyT(), L = pair(), near = (w, m) => Math.abs(w[2] - T.f) < 2 && roomAt(w[0], w[1], w[2]) === 'cor' && L.every(t => far3(...w, t) > m); let c = WAY.filter(w => near(w, 20)); if (!c.length) c = WAY.filter(w => near(w, 12)); if (!c.length) c = WAY.filter(w => near(w, 6)); const b = c[Math.random() * c.length | 0]; P.det = Q.det = 0; P.chk = Q.chk = false; Object.assign(en, { x: b[0], z: b[1], f: b[2], st: 'patrol', path: [], tg: T, wait: 1, stun: 0, calm: 10, found: false, lost: 0, scr: 0, opening: null }); }
+function nextWay() { const T = anyT(), far = en.calm > 0, same = !far && Math.random() < .72, near = same && Math.random() < .5; let c = WAY.filter(([x, z, f]) => { const r = W.rooms[roomAt(x, z, f)]; if (r?.lock && !S.f['u_' + r.lock]) return false; if (Math.abs(f - en.f) > 1) return false; const d = far3(x, z, f, T); return (f !== en.f || hyp(x - en.x, z - en.z) > 4) && (far ? d > 14 : same ? f === T.f && (!near || d < 14) : f !== T.f); }); if (!c.length) c = WAY.filter(w => w[2] === (Math.abs(T.f - en.f) > 1 ? 1 : T.f)).slice(0, 14); const w = c[Math.random() * c.length | 0]; goto(en, ...w); }
+// 先生がねらえる相手。1人のときは自分だけ
+const foes = () => { const a = []; if (mode === 'play' && !P.down) a.push(P); if (co?.up && Q.on && !Q.down && !Q.away) a.push(Q); return a; };
+const readingT = T => T === P ? !!(co && modal) : Q.modal, closest = L => L.reduce((a, b) => gap(b) < gap(a) ? b : a);
 function enemy(dt) {
-  const D = DIFF[S.diff], dx = P.x - en.x, dz = P.z - en.z, dist = gap(); if (en.st === 'off') return;
+  const D = DIFF[S.diff]; if (en.st === 'off' || en.hold) return; const L = foes(); if (!L.length) { en.mv = 0; return; }
+  if (!L.includes(en.tg)) { if (en.st === 'chase' || en.st === 'check') { en.st = 'search'; en.t = 4; en.path = []; } en.found = false; en.tg = closest(L); } else if (en.st !== 'chase' && en.st !== 'check') en.tg = closest(L);
   en.t -= dt; en.calm -= dt; en.talk -= dt; if (en.stun > 0) { en.stun -= dt; if (en.stun <= 0) { en.st = 'patrol'; en.calm = 12; en.path = []; } return; }
-  if (en.scr > 0) { en.scr -= dt; en.mv = 0; en.yaw += angd(en.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 14); return; } // 見つけた瞬間、立ちどまって叫ぶ
-  const los = !P.hide && seesE(en, P, P.crouch), fc = Math.cos(angd(en.yaw, Math.atan2(dx, dz)));
-  const rng = (P.light ? 11 : 7.5) * (P.crouch ? .62 : 1) * D.range * (en.st === 'chase' ? 1.6 : 1), vis = los && (dist < rng && fc > .3 || dist < 1.6);
-  if (en.st !== 'chase') { en.detect = clamp(en.detect + (vis ? dt * D.det * (dist < 4 ? 2 : 1) * (en.calm > 0 ? .5 : 1) : -dt * .45), 0, 1); if (en.detect >= 1) { en.st = 'chase'; en.lost = 0; en.re = 0; en.scr = [1.3, .95, .7][S.diff]; en.path = []; en.opening = null; en.wait = 0; P.jolt = 1.6; P.dark = Math.max(P.dark, .5); buzz([250, 60, 400]); sfx('found'); sayNow('「……まだ、残っているのか」', 1); } }
-  if (P.noise > 0 && en.st !== 'chase' && dist < P.noise && en.calm <= 0) { if (en.st !== 'hear') { say('……足音が、こっちに向いた。'); } en.st = 'hear'; goto(en, P.x, P.z, P.f); en.t = 9; }
-  P.noise = Math.max(0, P.noise - dt * 12);
+  if (en.scr > 0) { en.scr -= dt; en.mv = 0; en.yaw += angd(en.yaw, Math.atan2(en.tg.x - en.x, en.tg.z - en.z)) * Math.min(1, dt * 14); return; } // 見つけた瞬間、立ちどまって叫ぶ
+  for (const T of L) {
+    const d = gap(T), los = !T.hide && seesE(en, T, T.crouch), fc = Math.cos(angd(en.yaw, Math.atan2(T.x - en.x, T.z - en.z))), hot = en.st === 'chase' && en.tg === T, rng = (T.light ? 11 : 7.5) * (T.crouch ? .62 : 1) * D.range * (hot ? 1.6 : 1);
+    T.vis = los && (d < rng && fc > .3 || d < 1.6) && (hot || !readingT(T)); // ふたりのときは時間が止まらないので、読んでいる間は新しく見つからない
+    if (en.st !== 'chase') { T.det = clamp(T.det + (T.vis ? dt * D.det * (d < 4 ? 2 : 1) * (en.calm > 0 ? .5 : 1) : -dt * .45), 0, 1); if (T.det >= 1) { en.tg = T; en.st = 'chase'; en.lost = 0; en.re = 0; en.scr = [1.3, .95, .7][S.diff]; en.path = []; en.opening = null; en.wait = 0; jolt(T, 1.6, .5, [250, 60, 400]); if (T === P) { sfx('found'); sayNow('「……まだ、残っているのか」', 1); cast('scream', en.x, en.z, en.f); tx({ t: 'say', x: '友達が見つかった！', now: 1 }); } else { cast('found'); tx({ t: 'say', x: '「……まだ、残っているのか」', w: 1, now: 1 }); sfx('scream', en.x, en.z, en.f); sayNow('友達が見つかった！'); } } }
+    else if (!hot) { T.det = Math.max(0, T.det - dt * .45); if (T.vis && !en.found && d + 2 < gap(en.tg)) { tell(en.tg, '先生が、友達のほうを向いた。'); en.tg = T; en.lost = 0; en.re = 0; tell(T, '先生が、こっちに向きを変えた！'); } } // 近くに出れば、おとりになれる
+    if (T.noise > 0 && en.st !== 'chase' && d < T.noise && en.calm <= 0) { if (en.st !== 'hear') tell(T, '……足音が、こっちに向いた。'); en.st = 'hear'; goto(en, T.x, T.z, T.f); en.t = 9; }
+  }
+  const T = en.tg, dx = T.x - en.x, dz = T.z - en.z, dist = gap(T);
   let sp = D.patrol * (S.items.exit ? 1.12 : 1);
-  if (en.st === 'chase') { sp = D.chase; if (vis) { en.lost = 0; en.lx = P.x; en.lz = P.z; en.lf = P.f; } else en.lost += dt * (shaftOf(P.x) || shaftOf(en.x) ? .4 : 1); if (en.found) { en.lx = P.hide ? P.hide.x + P.hide.dx * .8 : P.x; en.lz = P.hide ? P.hide.z + P.hide.dz * .8 : P.z; en.lf = P.f; en.lost = 0; } else if (en.lost < 1.2 && !P.hide) { en.lx = P.x; en.lz = P.z; en.lf = P.f; } en.re -= dt; if (en.re <= 0) { en.re = .3; goto(en, en.lx, en.lz, en.lf); } if (en.lost > 3.2 || (en.lost > .8 && en.f === en.lf && hyp(en.x - en.lx, en.z - en.lz) < .8)) { en.st = 'search'; en.t = 7; en.path = []; } }
+  if (en.st === 'chase') { sp = D.chase; if (T.vis) { en.lost = 0; en.lx = T.x; en.lz = T.z; en.lf = T.f; } else en.lost += dt * (shaftOf(T.x) || shaftOf(en.x) ? .4 : 1); if (en.found) { en.lx = T.hide ? T.hide.x + T.hide.dx * .8 : T.x; en.lz = T.hide ? T.hide.z + T.hide.dz * .8 : T.z; en.lf = T.f; en.lost = 0; } else if (en.lost < 1.2 && !T.hide) { en.lx = T.x; en.lz = T.z; en.lf = T.f; } en.re -= dt; if (en.re <= 0) { en.re = .3; goto(en, en.lx, en.lz, en.lf); } if (en.lost > 3.2 || (en.lost > .8 && en.f === en.lf && hyp(en.x - en.lx, en.z - en.lz) < .8)) { en.st = 'search'; en.t = 7; en.path = []; } }
   else if (en.st === 'check') { // 隠れ場所の前まで来て、のぞきこむ。中にいれば見つからない
-    if (!P.hide) { en.st = 'search'; en.t = 4; } else if (!en.path.length) { en.yaw += angd(en.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 5); const o = en.look; en.look += dt; if (o === 0 || o < 2.7 && en.look >= 2.7) sfx('breath', en.x, en.z, en.f); if (o < 1.9 && en.look >= 1.9) { sfx('rattle', P.x, P.z, P.f); P.jolt = 1; buzz([80, 40, 80, 40, 80]); } if (en.look > 5.4) { en.st = 'patrol'; en.calm = 9; en.detect = 0; say('「……ここには、いないか」', 1); } } }
-  else if (en.st === 'search' || en.st === 'hear') { sp *= 1.35; if (!en.path.length && en.wait <= 0) { if (en.st === 'hear') { en.st = 'search'; en.t = 5; } en.wait = .9; const a = Math.random() * 6.3; goto(en, en.x + Math.cos(a) * 2.6, en.z + Math.sin(a) * 2.6); } if (en.t <= 0) { en.st = 'patrol'; en.calm = 9; en.path = []; en.detect = 0; if (dist < 14) say('「……気のせいか」', 1); } }
-  else if (!en.path.length && en.wait <= 0) { nextWay(); en.wait = Math.random() < .4 ? 1.4 : 0; if (en.talk <= 0 && dist < 13) { en.talk = 22; say(['「……戸締まりを、しなければ」', '「どこにいる……家に、帰りなさい」', '「もう、おそい時間だ……」'][Math.random() * 3 | 0], 1); } }
-  if (P.hide && !en.found && !en.chk && en.f === P.f && (en.st === 'search' && dist < 9 || en.st === 'patrol' && dist < 6 && Math.random() < dt * .15)) { en.chk = true; if (S.diff === 2 || Math.random() < .7) { const h = P.hide; if (goto(en, h.x + h.dx * 1.15, h.z + h.dz * 1.15)) { en.st = 'check'; en.look = 0; en.wait = 0; say('……足音が、目の前で止まった。'); } } }
-  en.moan -= dt; if (en.moan <= 0) { en.moan = 9 + Math.random() * 12; if (en.st !== 'chase' && en.st !== 'check' && dist < 18) sfx(dist < 6 ? 'breath' : 'moan', en.x, en.z, en.f); }
+    if (!T.hide) { en.st = 'search'; en.t = 4; } else if (!en.path.length) { en.yaw += angd(en.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 5); const o = en.look; en.look += dt; if (o === 0 || o < 2.7 && en.look >= 2.7) esfx('breath', en.x, en.z, en.f); if (o < 1.9 && en.look >= 1.9) { esfx('rattle', T.x, T.z, T.f); jolt(T, 1, 0, [80, 40, 80, 40, 80]); } if (en.look > 5.4) { en.st = 'patrol'; en.calm = 9; T.det = 0; tell(T, '「……ここには、いないか」', 1); } } }
+  else if (en.st === 'search' || en.st === 'hear') { sp *= 1.35; if (!en.path.length && en.wait <= 0) { if (en.st === 'hear') { en.st = 'search'; en.t = 5; } en.wait = .9; const a = Math.random() * 6.3; goto(en, en.x + Math.cos(a) * 2.6, en.z + Math.sin(a) * 2.6); } if (en.t <= 0) { en.st = 'patrol'; en.calm = 9; en.path = []; for (const t of L) t.det = 0; if (dist < 14) tell(T, '「……気のせいか」', 1); } }
+  else if (!en.path.length && en.wait <= 0) { nextWay(); en.wait = Math.random() < .4 ? 1.4 : 0; if (en.talk <= 0 && dist < 13) { en.talk = 22; tell(T, ['「……戸締まりを、しなければ」', '「どこにいる……家に、帰りなさい」', '「もう、おそい時間だ……」'][Math.random() * 3 | 0], 1); } }
+  for (const H of L) if (H.hide && !en.found && !H.chk && en.f === H.f && (en.st === 'search' && gap(H) < 9 || en.st === 'patrol' && gap(H) < 6 && Math.random() < dt * .15)) { H.chk = true; if (S.diff === 2 || Math.random() < .7) { const h = H.hide; if (goto(en, h.x + h.dx * 1.15, h.z + h.dz * 1.15)) { en.tg = H; en.st = 'check'; en.look = 0; en.wait = 0; tell(H, '……足音が、目の前で止まった。'); } } }
+  en.moan -= dt; if (en.moan <= 0) { en.moan = 9 + Math.random() * 12; if (en.st !== 'chase' && en.st !== 'check' && dist < 18) esfx(dist < 6 ? 'breath' : 'moan', en.x, en.z, en.f); }
   en.mv = 0;
   if (en.wait > 0) { en.wait -= dt; if (en.st !== 'chase') en.yaw += Math.sin(en.t * 1.7) * dt * .8; }
   if (en.opening && en.wait <= 0) { const n = P.noise; toggle(en.opening, true); P.noise = n; en.opening = null; } // 歩きだす前に開ける。後にすると同じドアの前で止まり続ける
@@ -259,19 +275,26 @@ function enemy(dt) {
     const q = en.path[0], ex = q.x - en.x, ez = q.z - en.z, l = hyp(ex, ez), ux = ex / (l || 1), uz = ez / (l || 1);
     const d = W.doors.find(d => d.f === en.f && !d.open && segHit(en.x, en.z, en.x + ux * .8, en.z + uz * .8, d.box));
     if (d) { en.wait = en.st === 'chase' ? .55 : .8; en.opening = d; }
-    else { const m = Math.min(l, sp * dt); const oz = en.z; en.x += ux * m; en.z += uz * m; crossed(en, oz); en.mv = 1; en.yaw += angd(en.yaw, Math.atan2(ex, ez)) * Math.min(1, dt * 7); if (l < .12 || m >= l) en.path.shift(); en.step -= m; if (en.step <= 0) { const c = en.st === 'chase'; en.step = c ? 1.05 : .75; en.k = !en.k; sfx('estep', en.x, en.z, en.f, c, en.k); if (en.k) sfx('keys', en.x, en.z, en.f); if (c && dist < 6) P.jolt = Math.max(P.jolt, .3 * (1 - dist / 7)); } }
+    else { const m = Math.min(l, sp * dt); const oz = en.z; en.x += ux * m; en.z += uz * m; crossed(en, oz); en.mv = 1; en.yaw += angd(en.yaw, Math.atan2(ex, ez)) * Math.min(1, dt * 7); if (l < .12 || m >= l) en.path.shift(); en.step -= m; if (en.step <= 0) { const c = en.st === 'chase'; en.step = c ? 1.05 : .75; en.k = !en.k; esfx('estep', en.x, en.z, en.f, c, en.k); if (en.k) esfx('keys', en.x, en.z, en.f); if (c && dist < 6) jolt(T, .3 * (1 - dist / 7)); } }
   }
-  if ((en.st === 'chase' || dist < .6 && !P.hide) && dist < (en.found ? 1.45 : .95) && (en.found || seesE(en, P))) caught();
+  for (const T of L) { const g = gap(T), hot = en.st === 'chase' && en.tg === T; if ((hot || g < .6 && !T.hide && !readingT(T)) && g < (hot && en.found ? 1.45 : .95) && (hot && en.found || seesE(en, T))) { caught(T); break; } }
 }
-function caught() {
-  en.found = false; if (P.hide) hide();
-  if (S.items.letter) { mode = 'letter'; en.yaw = Math.atan2(P.x - en.x, P.z - en.z); keys.clear(); open('mLetter'); return; }
-  if (S.items.omamori) { S.items.omamori = 0; stun(); sayNow('お守りが燃えるように光った！　……今のうちに逃げろ！'); $('fade').style.cssText = 'background:#fff;transition:none;opacity:.9'; setTimeout(() => $('fade').style.cssText = '', 90); save(); hud(); sfx('sting'); return; }
-  mode = 'caught'; S.deaths++; save(); S.cp = P.f; save(); en.ct = 0; buzz([700]); sfx('scare'); if (document.pointerLockElement) document.exitPointerLock();
+// つかまった時に何が起きるかは、先生を動かしている側が決める
+function caught(T = P) {
+  en.found = false; T.det = 0; const how = S.items.letter ? 'letter' : S.items.omamori ? 'omamori' : 'down';
+  if (how === 'letter') { if (co?.up) en.hold = T; } else if (how === 'omamori') { S.items.omamori = 0; stun(); } else if (co?.up) { T.down = T === Q || T.down; spawn(); en.calm = 14; }
+  if (T === P) gotMe(how); else { tx({ t: 'got', how }); if (how === 'down') { sfx('scream', Q.x, Q.z, Q.f); sayNow('友達がつかまった！　助けに行こう。'); } else hud(); }
 }
-const stun = () => { en.scr = 0; en.st = 'search'; en.stun = 5; en.detect = 0; en.path = []; };
-$('bGive').onclick = () => { $('mLetter').hidden = true; modal = null; mode = 'cut'; en.cut = 0; $('hud').hidden = true; if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .4); story(['先生は、ふるえる指で封を切った。', '長い、長い沈黙。', '「……そうか。\n　帰れたのか。あの子は」', '先生は、こちらの顔をじっと見た。\n「……よく似ている」', '「もうおそい。\n　気をつけて、帰りなさい」', 'ランタンの火が、ふっと消えた。\n昇降口の鍵が、ひとりでに外れる音がした。'], () => ending('b'), true); };
-$('bFlee').onclick = () => { $('mLetter').hidden = true; modal = null; mode = 'play'; stun(); say('ふりほどいた！　今のうちに……！'); lockPtr(); };
+function gotMe(how) {
+  if (P.hide) hide(); if (modal && modal !== 'mLetter') { after = null; close(); } busy = null;
+  if (how === 'letter') { mode = 'letter'; en.yaw = Math.atan2(P.x - en.x, P.z - en.z); keys.clear(); open('mLetter'); return; }
+  if (how === 'omamori') { S.items.omamori = 0; sayNow('お守りが燃えるように光った！　……今のうちに逃げろ！'); $('fade').style.cssText = 'background:#fff;transition:none;opacity:.9'; setTimeout(() => $('fade').style.cssText = '', 90); save(); hud(); sfx('sting'); return; }
+  mode = 'caught'; S.deaths++; S.cp = P.f; save(); en.ct = 0; buzz([700]); sfx('scare'); keys.clear(); if (document.pointerLockElement) document.exitPointerLock();
+}
+const stun = () => { en.scr = 0; en.st = 'search'; en.stun = 5; en.path = []; en.hold = null; P.det = Q.det = 0; };
+$('bGive').onclick = () => { tx({ t: 'give' }); give(); };
+function give() { if (modal) $(modal).hidden = true; modal = null; after = null; busy = null; P.down = 0; if (co) co.run = false; if (document.pointerLockElement) document.exitPointerLock(); mode = 'cut'; en.cut = 0; $('hud').hidden = true; if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .4); story(['先生は、ふるえる指で封を切った。', '長い、長い沈黙。', '「……そうか。\n　帰れたのか。あの子は」', '先生は、こちらの顔をじっと見た。\n「……よく似ている」', '「もうおそい。\n　気をつけて、帰りなさい」', 'ランタンの火が、ふっと消えた。\n昇降口の鍵が、ひとりでに外れる音がした。'], () => ending('b'), true); }
+$('bFlee').onclick = () => { $('mLetter').hidden = true; modal = null; mode = 'play'; if (boss()) stun(); else tx({ t: 'flee' }); say('ふりほどいた！　今のうちに……！'); lockPtr(); };
 
 // ==== 進行 ====
 const show = id => { for (const s of ['title', 'story', 'over', 'end', 'load']) $(s).hidden = s !== id; };
@@ -281,24 +304,29 @@ function stNext() { if (!stL) return; const p = $('story').querySelector('p'); i
 $('story').onclick = () => { if (performance.now() - stT > 350) stNext(); };
 // つかまったら、その階のどこかで目が覚める
 const WAKE = [[18.1, 14.35, 0, Math.PI / 2, '……保健室のベッドのそばで、目が覚めた。'], [27.3, 6.1, 1, Math.PI / 2, '……1年B組の教室で、目が覚めた。'], [0, 0, 2, Math.PI / 2, '……また、この席で目が覚めた。']];
-function place() { const w = WAKE[S.cp ?? 2]; P.x = w[2] === 2 ? W.seat.x + .1 : w[0]; P.z = w[2] === 2 ? W.seat.z + .75 : w[1]; P.f = w[2]; P.yaw = w[3]; P.pitch = -.1; P.hide = null; P.crouch = false; P.sta = 1; P.light = true; P.noise = P.jolt = P.dark = P.walk = 0; ev.t = 14; ev.shade = 0; W.shade.visible = false; for (const d of W.doors) { d.open = false; d.k = 0; } en.st = 'off'; en.stun = 0; en.detect = 0; busy = null; sayQ.length = 0; sayT = 0; sen.g.visible = false; if (S.f.awake) { spawn(); en.calm = 14; } }
-function start(cont) {
-  audio(); if (!cont) { S = fresh(+document.querySelector('[name=d]:checked').value); save(); } document.body.classList.add('shut'); $('fade').style.cssText = '';
-  const go = () => { place(); show(null); hud(); $('hud').hidden = false; mode = 'play'; document.body.classList.remove('shut'); lockPtr(); if (!cont) { P.pitch = -.55; en.intro = 2.6; say('……あれ？'); say('みんな、いない。外が、もう真っ暗だ。'); say(touch ? '左の丸で移動、右側をなぞって見まわす。' : 'WASDで移動、マウスで見まわす、Eで調べる。'); say('ここは3階だ。左上の矢印をたどれば、階段で下りられる。'); } else say(WAKE[S.cp ?? 2][4]); };
-  cont ? go() : story(['5時間目、古典。', '先生の声が、だんだん遠くなって——', '…………'], go);
+function placeMe(cp) { const w = WAKE[cp ?? 2]; P.x = w[2] === 2 ? W.seat.x + .1 : w[0]; P.z = w[2] === 2 ? W.seat.z + .75 : w[1]; P.f = w[2]; if (co && !co.host) P.x += w[2] === 2 ? -1.12 : .7; P.yaw = w[3]; P.pitch = -.1; P.hide = null; P.crouch = false; P.sta = 1; P.light = true; P.noise = P.jolt = P.dark = P.walk = P.det = P.down = 0; P.chk = false; collide(P, .26); ev.t = 14; ev.shade = 0; W.shade.visible = false; busy = null; sayQ.length = 0; sayT = 0; }
+function resetWorld() { for (const d of W.doors) { d.open = false; d.k = 0; } en.st = 'off'; en.stun = 0; en.hold = null; en.tg = P; Q.det = 0; sen.g.visible = false; if (S.f.awake && boss()) { spawn(); en.calm = 14; } }
+function place() { placeMe(S.cp); resetWorld(); }
+function start(cont, made) {
+  audio(); if (made) save(); else if (!cont) { S = fresh(+document.querySelector('[name=d]:checked').value); save(); } document.body.classList.add('shut'); $('fade').style.cssText = '';
+  if (co) { placeMe(S.cp); resetWorld(); }
+  const go = () => { if (co) placeMe(S.cp); else place(); if (modal) { $(modal).hidden = true; modal = null; } show(null); hud(); $('hud').hidden = false; mode = 'play'; document.body.classList.remove('shut'); lockPtr(); if (!cont) { P.pitch = -.55; en.intro = 2.6; say('……あれ？'); say(co ? 'みんな、いない。残っているのは、二人だけだ。' : 'みんな、いない。外が、もう真っ暗だ。'); say(touch ? '左の丸で移動、右側をなぞって見まわす。' : 'WASDで移動、マウスで見まわす、Eで調べる。'); say('ここは3階だ。左上の矢印をたどれば、階段で下りられる。'); if (co) say(touch ? 'はなれた友達には「呼ぶ」で合図できる。先生にも聞こえる。' : 'はなれた友達にはQキーで合図できる。先生にも聞こえる。'); } else say(WAKE[S.cp ?? 2][4]); };
+  cont ? go() : story(['5時間目、古典。', '先生の声が、だんだん遠くなって——', '…………', ...(co ? ['「……ねえ、起きて」'] : [])], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-5';
-const freshen = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = /yoru-\d+/.exec(t)?.[0]; if (v && v !== BUILD && mode === 'title' && sessionStorage.getItem('yoru-re') !== v) { sessionStorage.setItem('yoru-re', v); location.reload(); } }).catch(() => {});
-function title() { freshen(); mode = 'title'; S = S || fresh(1); modal && ($(modal).hidden = true); modal = null; $('hud').hidden = true; show('title'); $('red').style.opacity = 0; $('slit').style.opacity = 0; $('fade').style.cssText = ''; document.body.classList.remove('shut'); const s = load(KEY); $('bCont').hidden = !(s && s.f && (s.notes.length || Object.keys(s.f).length) && !s.done); for (const d of W.doors) { d.open = ['f7', 'd7'].includes(d.id); d.k = d.open ? 1 : 0; } if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); if (document.pointerLockElement) document.exitPointerLock(); }
+const BUILD = 'yoru-6';
+const freshen = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = /yoru-\d+/.exec(t)?.[0]; if (v && v !== BUILD && mode === 'title' && !co && modal !== 'mRoom' && sessionStorage.getItem('yoru-re') !== v) { sessionStorage.setItem('yoru-re', v); location.reload(); } }).catch(() => {});
+function title() { leaveCo(); freshen(); mode = 'title'; S = S || fresh(1); modal && ($(modal).hidden = true); modal = null; $('hud').hidden = true; show('title'); $('red').style.opacity = 0; $('slit').style.opacity = 0; $('fade').style.cssText = ''; document.body.classList.remove('shut'); const s = load(KEY); $('bCont').hidden = !(s && s.f && (s.notes.length || Object.keys(s.f).length) && !s.done); for (const d of W.doors) { d.open = ['f7', 'd7'].includes(d.id); d.k = d.open ? 1 : 0; } if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); if (document.pointerLockElement) document.exitPointerLock(); }
 function ending(k) {
+  if (co) co.run = false; if (modal) { $(modal).hidden = true; modal = null; } after = null; busy = null; P.down = 0;
   mode = 'end'; $('hud').hidden = true; if (document.pointerLockElement) document.exitPointerLock(); if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); S.done = k; save(); sfx('warm'); const m = S.t / 60 | 0, s = String(S.t % 60 | 0).padStart(2, '0');
   $('end').className = 'scr ' + k; $('end').querySelector('h2').textContent = k === 'b' ? 'さようなら、先生' : '脱出成功';
   $('endt').textContent = k === 'b' ? '夜が明けていた。校門の前に、母が立っている。「おそかったね」。母は校舎を見上げて、小さく頭を下げた。母の旧姓は、水無瀬という。' : '冷たい夜の空気を、思いきり吸いこむ。ふり返ると、窓の奥でランタンの明かりがまだ動いていた。先生は今夜も、だれかを探している。';
+  if (co?.up) $('endt').textContent = k === 'b' ? (co.host ? '夜が明けていた。校門の前に、母が立っている。「二人とも、おそかったね」。母は校舎を見上げて、小さく頭を下げた。母の旧姓は、水無瀬という。' : '夜が明けていた。校門の前に、友達の母が立っている。「二人とも、おそかったね」。その人は校舎を見上げて、小さく頭を下げた。旧姓は、水無瀬というらしい。') : '友達と二人、冷たい夜の空気を思いきり吸いこむ。ふり返ると、窓の奥でランタンの明かりがまだ動いていた。先生は今夜も、だれかを探している。';
   const n = Object.keys(NOTES).length, rows = [['結末', k === 'b' ? '真の結末（2/2）' : 'もうひとつの結末がある（1/2）'], ['時間', `${m}分${s}秒`], ['見つけた記録', `${S.notes.length} / ${n}`], ['つかまった回数', `${S.deaths}回`]]; $('end').querySelector('dl').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); show('end');
 }
 $('bNew').onclick = () => start(false); $('bCont').onclick = () => { const s = load(KEY); if (!s) return; S = s; start(true); };
-$('bRetry').onclick = () => start(true); $('bOverQ').onclick = $('bEnd').onclick = title; $('bQuit').onclick = () => { save(); title(); };
+$('bRetry').onclick = () => { tx({ t: 'retry', cp: S.cp }); start(true); }; $('bOverQ').onclick = $('bEnd').onclick = title; $('bQuit').onclick = () => { save(); title(); };
 $('bNoteX').onclick = close; document.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
 $('bPause').onclick = () => mode === 'play' && !modal && open('mPause'); $('bMap').onclick = () => mode === 'play' && !modal && map(); $('bNotes').onclick = () => mode === 'play' && !modal && list();
 $('ctl').textContent = touch ? '左の丸：移動／右側をなぞる：見まわす／緑のボタン：調べる。走ると足音でばれます。しゃがむと見つかりにくくなります。' : 'WASD：移動／マウス・左右キー：見まわす／E・クリック：調べる／Shift：走る／C：しゃがむ／F：ライト／M：地図／N：記録。走ると足音でばれます。しゃがむと窓の下に隠れられます。';
@@ -313,6 +341,7 @@ function drawMap(F) {
   for (const [x, z] of [[-6, 18], [45, 8]]) { g.fillStyle = '#2b6450'; g.fillRect(x * k, z * k, 6 * k, 3 * k); g.strokeStyle = '#eef2e6'; g.lineWidth = 3; g.strokeRect(x * k, z * k, 6 * k, 3 * k); g.fillStyle = '#eef2e6'; g.font = `700 34px ${font}`; g.fillText('階段', (x + 3) * k, (z + 1.5) * k); }
   for (const r of Object.values(W.rooms)) { if (r.f !== F) continue; const seal = r.lock === 'seal', lk = r.lock && !S.f['u_' + r.lock], w = (r.x1 - r.x0) * k, h = (r.z1 - r.z0) * k, x = (r.x0 + r.x1) / 2 * k, z = (r.z0 + r.z1) / 2 * k; g.fillStyle = r.id === 'hall' ? '#2f7a5c' : seal ? '#0a1512' : lk ? '#4a2f2a' : '#12352b'; g.fillRect(r.x0 * k, r.z0 * k, w, h); g.strokeStyle = '#eef2e6'; g.lineWidth = 3; g.strokeRect(r.x0 * k, r.z0 * k, w, h); g.fillStyle = seal ? '#7d8f86' : '#eef2e6'; g.font = `700 36px ${font}`; g.fillText(r.name, x, z - (lk ? 16 : 0), w - 12); if (lk) { g.font = `26px ${font}`; g.fillStyle = seal ? '#7d8f86' : '#ffb3a3'; g.fillText(seal ? '入れない' : '鍵', x, z + 24); } }
   for (const d of W.doors) if (d.f === F) { g.fillStyle = d.lock === 'seal' ? '#55625c' : locked(d) ? '#ff8a75' : '#49d18d'; g.fillRect((d.x - .6) * k, d.z * k - 5, 1.2 * k, 10); } if (!F) { g.fillStyle = '#49d18d'; g.fillRect(36.4 * k, 29 * k - 7, 3.2 * k, 14); }
+  if (co?.up && Q.on && Q.f === F) { g.fillStyle = Q.down ? '#ff8a75' : '#ffd76a'; g.beginPath(); g.arc(Q.x * k, Q.z * k, 14, 0, 7); g.fill(); g.font = `700 28px ${font}`; g.fillText('友達', Q.x * k, Q.z * k - 30); }
   if (F === P.f) { g.translate(P.x * k, P.z * k); g.rotate(-P.yaw); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -24); g.lineTo(16, 17); g.lineTo(0, 8); g.lineTo(-16, 17); g.fill(); } g.restore();
 }
 
@@ -320,12 +349,13 @@ function drawMap(F) {
 const keys = new Set(), stick = { x: 0, y: 0, id: null }, look = { id: null, x: 0, y: 0 }; let run = false, lastUnlock = 0, focus = null;
 const lockPtr = () => { if (touch) return; try { $('c').requestPointerLock?.()?.catch?.(() => {}); } catch {} };
 const turn = (dx, dy, k) => { if (mode !== 'play' || modal) return; P.yaw -= dx * k * opt.s; P.pitch = clamp(P.pitch - dy * k * opt.s, -1.3, 1.3); };
-const interact = () => { if (mode !== 'play' || modal || busy) return; if (P.hide) return hide(); if (!focus) return; if (focus.kind === 'hide') hide(focus); else if (focus.kind === 'door') useDoor(focus.d); else focus.act(); };
+const interact = () => { if (mode !== 'play' || modal || busy) return; if (P.down) return callPal(); if (P.hide) return hide(); if (!focus) return; if (focus.kind === 'hide') hide(focus); else if (focus.kind === 'pal') busy = { t: 0, d: 2.5, x: P.x, z: P.z, done: () => { tx({ t: 'up' }); Q.down = false; say('友達を助け起こした。'); sfx('pick'); } }; else if (focus.kind === 'door') useDoor(focus.d); else focus.act(); };
 addEventListener('keydown', e => { if (e.target.type === 'range') return; const k = e.code; if (/Arrow|Space/.test(k)) e.preventDefault();
   if (stL && (k === 'Enter' || k === 'Space' || k === 'KeyE')) { if (!e.repeat) $('story').onclick(); return; }
+  if (modal === 'mRoom') { if (!e.repeat) roomKey(e); return; }
   if (modal) { if (!e.repeat && (k === 'Escape' || (modal === 'mNote' && (k === 'KeyE' || k === 'Space')) || (modal === 'mMap' && k === 'KeyM') || (modal === 'mList' && k === 'KeyN'))) close(); return; }
   if (mode !== 'play' || e.repeat) return; keys.add(k);
-  if (k === 'KeyE' || k === 'Space' || k === 'Enter' && e.target === document.body) interact(); else if (k === 'KeyC' || k === 'ControlLeft') P.crouch = !P.crouch && !P.hide; else if (k === 'KeyF') { P.light = !P.light; sfx('lock'); } else if (k === 'KeyM') map(); else if (k === 'KeyN') list(); else if (k === 'Escape' || k === 'KeyP') open('mPause'); });
+  if (k === 'KeyE' || k === 'Space' || k === 'Enter' && e.target === document.body) interact(); else if (k === 'KeyC' || k === 'ControlLeft') P.crouch = !P.crouch && !P.hide; else if (k === 'KeyF') { P.light = !P.light; sfx('lock'); } else if (k === 'KeyQ') callPal(); else if (k === 'KeyM') map(); else if (k === 'KeyN') list(); else if (k === 'Escape' || k === 'KeyP') open('mPause'); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && mode === 'play' && !modal && document.hasFocus()) open('mPause'); });
 document.addEventListener('mousemove', e => { if (document.pointerLockElement) turn(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0022); });
@@ -334,24 +364,159 @@ $('c').addEventListener('pointerdown', e => { if (mode !== 'play' || modal) retu
 const mvStick = e => { const b = $('stick').getBoundingClientRect(); let x = (e.clientX - b.left - 60) / 50, y = (e.clientY - b.top - 60) / 50; const l = hyp(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; $('stick').firstElementChild.style.transform = `translate(${x * 36}px,${y * 36}px)`; };
 $('c').addEventListener('pointermove', e => { if (e.pointerId === stick.id) mvStick(e); else if (e.pointerId === look.id && !document.pointerLockElement) { turn(e.clientX - look.x, e.clientY - look.y, .0052); look.x = e.clientX; look.y = e.clientY; } });
 const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; $('stick').firstElementChild.style.transform = ''; } if (e.pointerId === look.id) look.id = null; }; $('c').addEventListener('pointerup', up); $('c').addEventListener('pointercancel', up);
-$('act').onclick = interact; $('bLight').onclick = () => { P.light = !P.light; sfx('lock'); }; $('bCrouch').onclick = () => { P.crouch = !P.crouch && !P.hide; }; $('bRun').onclick = () => { run = !run; };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play' && !modal) open('mPause'); AC?.suspend(); } else AC?.resume(); });
+$('act').onclick = interact; $('bLight').onclick = () => { P.light = !P.light; sfx('lock'); }; $('bCrouch').onclick = () => { P.crouch = !P.crouch && !P.hide; }; $('bRun').onclick = () => { run = !run; }; $('bCall').onclick = () => callPal();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play' && !modal) open('mPause'); AC?.suspend(); } else AC?.resume(); coAway(document.hidden); });
+
+// ==== ふたりで遊ぶ ====
+// 部屋を作った側が先生を動かし、持ち物・記録・進み具合・ドアはおたがいに送り合って合わせる。
+// 通信が切れたら、どちらも自分の画面で先生を動かして続けられる。
+let pal = null, palStep = 0, callT = 0;
+const boss = () => !co || !co.up || (co.host ? !(co.wait > 0) : Q.away), tx = m => { if (co?.up) Net.send(m); };
+const SND = new Set(['estep', 'keys', 'breath', 'moan', 'rattle', 'bell', 'chime', 'far', 'scream', 'found']), cast = (n, ...a) => tx({ t: 'snd', n, a }), esfx = (n, ...a) => { sfx(n, ...a); cast(n, ...a); };
+const tell = (T, x, w) => T === P ? say(x, w) : tx({ t: 'say', x, w: w ? 1 : 0 });
+const jolt = (T, j, d = 0, b = 0) => { if (T !== P) return tx({ t: 'jolt', j, d, b }); P.jolt = Math.max(P.jolt, j); P.dark = Math.max(P.dark, d); if (b) buzz(b); };
+const palHere = () => !co?.up || !Q.on || Q.away || (!Q.down && Q.f === 0 && roomAt(Q.x, Q.z, 0) === 'hall');
+const EST = ['off', 'patrol', 'hear', 'search', 'chase', 'check'], r2 = v => Math.round(v * 100) / 100, num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d, floorOf = v => clamp(num(v) | 0, 0, 2);
+const packEn = () => [en.f, r2(en.x), r2(en.z), r2(en.yaw), EST.indexOf(en.st), en.mv || 0, r2(en.scr), r2(en.stun), en.tg === Q ? 1 : 0, r2(Q.det), r2(en.look || 0), en.path.length ? 0 : 1, r2(en.lost), r2(en.calm)];
+function readEn(e) { if (!Array.isArray(e) || e.length < 14 || e.some(v => typeof v !== 'number' || !isFinite(v))) return; Object.assign(en, { f: floorOf(e[0]), x: e[1], z: e[2], yaw: e[3], st: EST[e[4]] || 'off', mv: e[5], scr: e[6], stun: e[7], tg: e[8] ? P : Q, look: e[10], path: e[11] ? [] : [0], lost: e[12], calm: e[13] }); P.det = clamp(e[9], 0, 1); }
+const takeOver = () => { en.path = []; en.opening = null; en.found = false; en.wait = .4; en.re = 0; en.lx = en.x; en.lz = en.z; en.lf = en.f; en.hold = mode === 'letter' ? P : null; }; // 先生を動かす役を引きつぐ
+// ---- 進み具合を合わせる。持ち物は「無い→持っている→使った」の順にしか進まないので、進んでいるほうに合わせればよい ----
+const MINE = new Set(['left', 'behind', 'doll', 'pat', 'pn']), okKey = k => /^(?!__)\w{1,12}$/.test(k), only = (o, no) => Object.fromEntries(Object.keys(o).filter(k => !no?.has(k)).map(k => [k, o[k] ? 1 : 0]));
+const shared = () => ({ g: S.gid, items: only(S.items), f: only(S.f, MINE), seen: only(S.seen), notes: S.notes });
+const wire = () => ({ ...shared(), t: S.t, deaths: S.deaths, diff: S.diff, r: S.r, cp: S.cp ?? 2 });
+function merge(o, quiet) {
+  if (!o || typeof o !== 'object' || o.g !== S.gid) return; let ch = false; const it = o.items || {}, f = o.f || {}, tellq = t => quiet || say(t);
+  for (const k in KEYN) { const a = S.items[k], b = it[k]; if (b === 0 && a !== 0) { S.items[k] = 0; ch = true; } else if (b === 1 && a === undefined) { S.items[k] = 1; ch = true; if (!quiet) sfx('pick'); tellq(`友達が${KEYN[k]}を見つけた！`); } }
+  for (const n of Array.isArray(o.notes) ? o.notes : []) if (Object.hasOwn(NOTES, n) && !S.notes.includes(n)) { S.notes.push(n); ch = true; tellq(`友達が「${NOTES[n][0]}」を見つけた。「記録」で読める。`); }
+  for (const k of Object.keys(f).slice(0, 80)) if (okKey(k) && f[k] && !MINE.has(k) && !S.f[k]) {
+    S.f[k] = 1; ch = true; if (k.startsWith('u_') && LOCKN[k.slice(2)]) { if (!quiet) sfx('unlock'); tellq(`友達が${LOCKN[k.slice(2)]}の鍵を開けた。`); }
+    if (k === 'awake' && !quiet) { if (boss()) spawn(); if (!S.f.exitSeen && !f.exitSeen) say('……どこかで、鍵束の鳴る音がする。'); }
+    if (k === 'piano' && modal === 'mPiano' || k === 'box' && modal === 'mBox') close();
+  }
+  for (const k of Object.keys(o.seen || {}).slice(0, 80)) if (okKey(k) && !S.seen[k]) { S.seen[k] = 1; ch = true; }
+  S.t = Math.max(S.t, num(o.t)); S.deaths = Math.max(S.deaths, num(o.deaths) | 0); if (ch) { save(); hud(); }
+}
+function setDoors(a) { if (Array.isArray(a)) for (const d of W.doors) d.open = a.includes(d.id); }
+// ---- 受け取る ----
+function got(m) {
+  if (!co) return;
+  if (m.t === 'p') {
+    const p = m.p; if (!Array.isArray(p) || p.length < 9 || p.some(v => typeof v !== 'number' || !isFinite(v))) return; const b = p[6], h = p[7] >= 0 && W.spots[p[7]]?.kind === 'hide' ? W.spots[p[7]] : null, was = Q.hide, on = !!(b & 1);
+    if (h && !was && boss() && co.run) hid(Q, h); if (!h) Q.chk = h !== was ? false : Q.chk;
+    const jump = !Q.on && on; Object.assign(Q, { on, f: floorOf(p[0]), x: p[1], z: p[2], yaw: p[3], pitch: p[4], mv: p[5], crouch: !!(b & 2), light: !!(b & 4), modal: !!(b & 8), down: !!(b & 16), run: !!(b & 32), hide: h, noise: p[8] }); if (jump) snap(Q);
+    if (m.e && !boss()) readEn(m.e);
+  } else if (m.t === 's') { if (co.run) merge(m.s); }
+  else if (m.t === 'start' && !co.host) {
+    if (co.run && S.gid === m.s?.g) { merge(m.s); setDoors(m.doors); return; } // つなぎ直しただけ
+    S = fresh(clamp(num(m.s?.diff, 1) | 0, 0, 2)); S.gid = String(m.s?.g).slice(0, 20); merge({ ...m.s, g: S.gid }, true); S.cp = floorOf(m.s?.cp); if (Array.isArray(m.s?.r)) S.r = [floorOf(m.s.r[0]), floorOf(m.s.r[1])]; begin(!!m.cont); setDoors(m.doors);
+  } else if (m.t === 'say' && typeof m.x === 'string') (m.now ? sayNow : say)(m.x.slice(0, 80), m.w);
+  else if (m.t === 'snd') { if (SND.has(m.n) && Array.isArray(m.a)) sfx(m.n, ...m.a.slice(0, 5)); }
+  else if (m.t === 'jolt') jolt(P, clamp(num(m.j), 0, 2), clamp(num(m.d), 0, 2), Array.isArray(m.b) ? m.b.slice(0, 6).map(v => clamp(num(v), 0, 800)) : 0);
+  else if (m.t === 'door') { const d = W.doors.find(d => d.id === m.id); if (d && d.lock !== 'seal' && d.open !== !!m.v) { d.open = !!m.v; sfx(m.b ? 'bang' : 'door', d.x, d.z, d.f); } }
+  else if (m.t === 'got') { if (mode === 'play' && ['letter', 'omamori', 'down'].includes(m.how)) gotMe(m.how); }
+  else if (m.t === 'flee') { if (boss() && en.hold) stun(); }
+  else if (m.t === 'give') { if (co.run) give(); }
+  else if (m.t === 'end') { if (co.run && m.k === 'a') ending('a'); }
+  else if (m.t === 'over') { if (mode === 'play' || mode === 'caught') { if (modal) { after = null; close(); } over(); } }
+  else if (m.t === 'retry') { if (co.run) { S.cp = floorOf(m.cp); if (modal) { $(modal).hidden = true; modal = null; } start(true); } }
+  else if (m.t === 'up') { if (P.down) { P.down = 0; sayNow('友達が助け起こしてくれた！'); sfx('pick'); } }
+  else if (m.t === 'come') say('友達が昇降口で待っている。いっしょに出よう！');
+  else if (m.t === 'call') { sfx('call', Q.x, Q.z, Q.f); callT = 4; say(Q.down ? '友達「助けて……！」' : '友達「おーい、こっち！」'); }
+  else if (m.t === 'away') { Q.away = !!m.v; if (!co.host) { if (Q.away) takeOver(); else tx({ t: 'take', e: packEn() }); } }
+  else if (m.t === 'take' && co.host && co.wait > 0) { readEn(m.e); takeOver(); co.wait = 0; }
+}
+const coAway = v => { if (!co) return; tx({ t: 'away', v }); if (!v && co.host && co.up) co.wait = 1.5; };
+// ---- 送る・毎コマの処理 ----
+function coTick(dt) {
+  if (co.wait > 0 && (co.wait -= dt) <= 0) takeOver(); if (callT > 0) callT -= dt;
+  const inn = mode === 'play' || mode === 'caught' || mode === 'letter';
+  if (mode === 'play' && P.down > 0) { if (!co.up) P.down = Math.min(P.down, 4); P.down -= dt; if (P.down <= 0) { placeMe(P.f); say(WAKE[P.f][4]); } }
+  $('dn').hidden = !(mode === 'play' && P.down > 0); if (P.down > 0) $('dnt').textContent = Math.ceil(P.down);
+  if (co.up) {
+    co.t1 += dt; co.t2 += dt;
+    if (co.t1 > .066 && !Net.busy()) { co.t1 = 0; const b = (inn ? 1 : 0) | (P.crouch ? 2 : 0) | (P.light && !(P.dark > .5) ? 4 : 0) | (modal ? 8 : 0) | (P.down || mode === 'caught' ? 16 : 0) | (P.noise > 6 ? 32 : 0), m = { t: 'p', p: [P.f, r2(P.x), r2(P.z), r2(P.yaw), r2(P.pitch), P.still === 0 && !P.hide ? 1 : 0, b, P.hide ? W.spots.indexOf(P.hide) : -1, r2(P.noise)] }; if (co.run && boss()) m.e = packEn(); tx(m); }
+    if (co.t2 > .25 && co.run) { co.t2 = 0; const s = shared(), j = JSON.stringify(s); if (j !== co.sent) { co.sent = j; tx({ t: 's', s: wire() }); } }
+  }
+  const o = Q.ph; ease(Q, dt); if (co.up && Q.on && Q.mv && !Q.down) { Q.ph += dt * (Q.run ? 11.5 : Q.crouch ? 5 : 7.6); if (Math.floor(o / Math.PI) !== Math.floor(Q.ph / Math.PI) && !Q.crouch) sfx('pstep', Q.x, Q.z, Q.f, Q.run); }
+  if (mode === 'play') palHud();
+}
+function palHud() {
+  const el = $('pal'), on = co.up && Q.on; el.hidden = !on && !co.note; if (el.hidden) return; el.className = on && (Q.down || en.st === 'chase' && en.tg === Q) ? 'bad' : callT > 0 && Math.sin(tm * 12) > 0 ? 'hey' : ''; $('pala').hidden = !on || Q.f !== P.f;
+  if (!on) { $('palt').textContent = co.note; return; } const d = hyp(Q.x - P.x, Q.z - P.z), rm = W.rooms[roomAt(Q.x, Q.z, Q.f)]?.name || (shaftOf(Q.x) ? '階段' : '廊下');
+  $('pala').style.transform = `rotate(${-angd(P.yaw + Math.PI, Math.atan2(Q.x - P.x, Q.z - P.z))}rad)`;
+  $('palt').textContent = `友達　${FL(Q.f)} ${rm}${Q.f === P.f ? ` ${Math.round(d)}m` : ''}${Q.away ? '（画面をはなれている）' : Q.down ? '　動けない！' : en.st === 'chase' && en.tg === Q ? '　追われている！' : Q.hide ? '（隠れている）' : ''}`;
+}
+const snap = e => { e.vx = e.x; e.vz = e.z; e.vy = levelOf(e); e.vyaw = e.yaw; };
+function ease(e, dt) { if (hyp(e.x - e.vx, e.z - e.vz) > 3) return snap(e); const k = 1 - Math.exp(-dt * 13); e.vx += (e.x - e.vx) * k; e.vz += (e.z - e.vz) * k; e.vy += (levelOf(e) - e.vy) * k; e.vyaw += angd(e.vyaw, e.yaw) * k; }
+function drawPal(near) {
+  const on = !!co?.up && Q.on && !Q.hide && mode !== 'title' && (Q.f === P.f || Math.abs(Q.f - P.f) === 1 && near && shaftOf(Q.vx) > 0); for (const c of pal.g.children) if (c !== pal.light) c.visible = on; // 明かりごと消すと、材質の作り直しで画面が止まる
+  const lit = on && Q.light && !Q.down && (roomAt(Q.x, Q.z, Q.f) === roomAt(P.x, P.z, P.f) || seesE(P, Q)); pal.light.intensity += ((lit ? 1.25 : 0) - pal.light.intensity) * .2; if (!on) return;
+  pal.g.position.set(Q.vx, Q.vy, Q.vz); pal.g.rotation.y = Q.vyaw + Math.PI; pal.pose(Q.ph, Q.mv, Q.crouch, Q.down, Q.pitch, Q.light);
+}
+function callPal() { if (!co?.up || mode !== 'play' || modal || co.calls > performance.now()) return; co.calls = performance.now() + 1500; tx({ t: 'call' }); sfx('call', P.x, P.z, P.f); P.noise = Math.max(P.noise, 6); }
+// つかまったあと。友達が無事なら、その場で助けを待つ
+function coDown() {
+  $('fade').style.cssText = ''; if (!co.up || !Q.on || Q.down || Q.away) { tx({ t: 'over' }); return over(); }
+  mode = 'play'; P.down = 40; P.det = 0; P.pitch = -.1; $('hud').hidden = false; $('red').style.opacity = 0; lockPtr(); sayNow('体が動かない……。友達が助けに来るのを待とう。');
+}
+// ---- 部屋 ----
+let pin = '', roomSt = '';
+const WHY = { none: 'その合言葉の部屋が見つからない。数字と、友達が部屋を開いたままかを確かめて。', full: 'その部屋には、もう二人いる。', net: '通信できなかった。電波を確かめて、もう一度ためして。', timeout: '友達の端末とつながらなかった。二人とも同じWi-Fiにするか、別の回線でためして。' };
+const inviteUrl = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#r=' + Net.code;
+function room(st, arg) {
+  if (modal !== 'mRoom') { if (mode !== 'title') return; open('mRoom'); } roomSt = st; const q = $('roomb'), H = { menu: 'ふたりで遊ぶ', making: '部屋を作っています…', room: '友達に伝える合言葉', join: '合言葉を入れる', link: '友達の部屋に入る', joining: 'つないでいます…', ready: '友達とつながった！', wait: '友達とつながった！', fail: 'つながらなかった' }; $('roomh').textContent = H[st]; q.replaceChildren();
+  const p = (t, c) => { const e = document.createElement('p'); e.textContent = t; if (c) e.className = c; q.append(e); return e; }, b = (t, f, sub) => { const e = document.createElement('button'); e.className = 'go' + (sub ? ' sub' : ''); e.textContent = t; e.onclick = f; q.append(e); return e; };
+  if (st === 'menu') { p('同じ校舎に、友達と二人で閉じ込められる。鍵や記録は二人で共有。つかまっても、友達が助け起こせる。'); b('部屋を作る', () => { audio(); room('making'); Net.create(); }); b('合言葉で入る', () => { audio(); pin = ''; room('join'); }, 1); }
+  if (st === 'room') { p(Net.code, 'code'); p('友達が「ふたりで遊ぶ」からこの数字を入れるか、リンクを開くとつながる。この画面のまま待っていて。'); b('招待リンクを送る', invite); }
+  if (st === 'join') { p(pin.padEnd(5, '・'), 'code'); const k = document.createElement('div'); k.id = 'pin'; for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) { const e = document.createElement('button'); e.textContent = n; e.onclick = () => typePin(String(n)); k.append(e); } q.append(k); b('1文字消す', () => typePin(''), 1); }
+  if (st === 'link') { p(arg, 'code'); pin = arg; p('友達に招待されています。イヤホン推奨。大きな音とびっくりする場面があります。'); b('この部屋に入る', () => { audio(); room('joining'); Net.join(pin); }); }
+  if (st === 'ready') { const o = load(KEY2), can = o && o.f && o.items && Array.isArray(o.notes) && (o.notes.length || Object.keys(o.f).length) && !o.done; p(`むずかしさは「${['やさしい', 'ふつう', 'こわい'][+document.querySelector('[name=d]:checked').value]}」。遊んでいる間は、設定や記録を開いても時間は止まらない。`); b('いっしょに始める', () => hostStart(false)); if (can) b('ふたりの続きから', () => hostStart(true), 1); }
+  if (st === 'wait') p('部屋を作った友達が始めるのを待っています。遊んでいる間は、設定や記録を開いても時間は止まらない。');
+  if (st === 'fail') { p(WHY[arg] || WHY.net); b('もう一度', () => pin ? room('join') : room('menu')); }
+  b(st === 'menu' ? 'とじる' : 'やめる', roomX, 1);
+}
+const typePin = n => { if (roomSt !== 'join') return; pin = n ? (pin + n).slice(0, 5) : pin.slice(0, -1); sfx('lock'); if (pin.length === 5) { room('joining'); Net.join(pin); } else room('join'); };
+const roomX = () => { Net.leave(); co = null; pin = ''; if (modal === 'mRoom') { $('mRoom').hidden = true; modal = null; } if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+const roomKey = e => { if (e.code === 'Escape') roomX(); else if (roomSt === 'join' && /^\d$/.test(e.key)) typePin(e.key); else if (roomSt === 'join' && e.key === 'Backspace') typePin(''); };
+async function invite(e) {
+  const url = inviteUrl(), el = e.currentTarget; if (touch && navigator.share) { try { await navigator.share({ title: '夜の学校', text: `夜の学校で、いっしょに脱出しよう。合言葉は ${Net.code}`, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); el.textContent = 'リンクをコピーした。友達に送って'; } catch { const i = document.createElement('input'); i.readOnly = true; i.value = url; i.id = 'url'; el.replaceWith(i); i.select(); }
+}
+function hostStart(cont) {
+  if (!co?.up) return; const o = cont && load(KEY2); S = Object.assign(fresh(+document.querySelector('[name=d]:checked').value), o || {}); delete S.done; S.gid = Math.random().toString(36).slice(2, 10); tx({ t: 'start', s: wire(), cont: !!o, doors: [] }); begin(!!o);
+}
+function begin(cont) { if (modal) { $(modal).hidden = true; modal = null; } co.run = true; co.sent = ''; document.body.classList.add('two'); if (!pal) pal = buildFriend(scene); start(cont, true); }
+function leaveCo() { if (!co) return; Net.leave(); co = null; Q.on = Q.away = Q.down = false; P.down = 0; en.tg = P; en.hold = null; document.body.classList.remove('two'); $('pal').hidden = $('dn').hidden = true; }
+Net.listen(m => { try { got(m); } catch (e) { console.error(e); } }, (st, why) => {
+  if (st === 'room') return modal === 'mRoom' ? room('room') : Net.leave();
+  if (st === 'fail') { if (co) return; if (modal === 'mRoom') room('fail', why); return; }
+  if (st === 'up') {
+    const host = Net.role === 'host'; if (!co) { if (modal !== 'mRoom') return Net.leave(); co = { host, up: true, run: false, t1: 0, t2: 0, sent: '', wait: 0, calls: 0, note: '' }; sfx('pick'); return room(host ? 'ready' : 'wait'); }
+    co.up = true; co.note = ''; Q.away = Q.on = false; if (!co.run) { if (modal === 'mRoom') room(host ? 'ready' : 'wait'); return; } co.sent = ''; say('友達とつながった。'); if (host) tx({ t: 'start', s: wire(), cont: S.t > 20, doors: W.doors.filter(d => d.open).map(d => d.id) }); return;
+  }
+  if (!co) return; co.up = false; Q.on = Q.down = Q.away = false; Q.hide = null; if (!co.host || co.wait > 0 || en.hold === Q) { co.wait = 0; takeOver(); }
+  if (!co.run) { if (modal === 'mRoom') { if (st === 'lost' || st === 'bye' && co.host) { co = null; room('room'); } else if (st !== 're') { Net.leave(); co = null; pin = ''; room('fail', 'none'); } } return; }
+  if (S.f.piano && S.items.sta === undefined) gain('sta'); co.note = st === 're' || st === 'lost' ? '友達とつなぎ直している…' : co.host ? `友達を待っている（合言葉 ${Net.code}）` : ''; say(st === 're' || st === 'lost' ? '友達との通信が切れた。もどるまで、一人で進もう。' : st === 'bye' ? '友達がいなくなった。……ここからは、一人だ。' : '友達とはつなぎ直せなかった。ここからは、一人だ。');
+});
+$('bTwo').onclick = () => room('menu');
 
 // ==== 1コマ ====
 function findFocus() {
-  if (P.hide) return { name: '外に出る' }; let best = null, bs = touch ? .5 : .62; const here = roomAt(P.x, P.z, P.f), cy = Math.cos(P.pitch), fx0 = -Math.sin(P.yaw) * cy, fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * cy;
+  if (P.down) return null; if (P.hide) return { name: '外に出る' }; let best = null, bs = touch ? .5 : .62; const here = roomAt(P.x, P.z, P.f), cy = Math.cos(P.pitch), fx0 = -Math.sin(P.yaw) * cy, fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * cy;
   if (Math.abs(climb(P)) > .1) return null; const tryIt = (o, x, y, z, r, loose) => { const dx = x - P.x, dy = y - P.eye, dz = z - P.z, h = hyp(dx, dz); if (h > r) return; const l = hyp(h, dy) || 1, dot = (dx * fx0 + dy * fy + dz * fz) / l - h * .06 - (loose || 0); if (dot > bs) { bs = dot; best = o; } };
-  for (const s of W.spots) if (s.f === P.f && (s.kind === 'hide' || !s.gone?.() || s.keep || s.key) && (roomAt(s.x, s.z, s.f) === here || s.r)) tryIt(s, s.x, s.y, s.z, s.r || 1.75, s.gone?.() ? .2 : 0);
-  for (const d of W.doors) if (d.f === P.f) tryIt(d.o || (d.o = { kind: 'door', d }), d.x, clamp(P.eye + P.pitch * .6, .6, 1.6), d.z, 1.7, .05); return best;
+  for (const s of W.spots) if (s.f === P.f && (s.kind === 'hide' && !(co?.up && Q.hide === s) || s.kind !== 'hide' && !s.gone?.() || s.keep || s.key) && (roomAt(s.x, s.z, s.f) === here || s.r)) tryIt(s, s.x, s.y, s.z, s.r || 1.75, s.gone?.() ? .2 : 0);
+  for (const d of W.doors) if (d.f === P.f) tryIt(d.o || (d.o = { kind: 'door', d }), d.x, clamp(P.eye + P.pitch * .6, .6, 1.6), d.z, 1.7, .05); if (co?.up && Q.on && Q.down && Q.f === P.f) tryIt(palO, Q.x, .5, Q.z, 2.1, -.3); return best;
 }
+const palO = { kind: 'pal', name: '友達を助け起こす' };
 const nameOf = f => f.kind !== 'door' ? f.name : f.d.lock === 'seal' ? `ふさがれたドア（${W.rooms[f.d.room].name}）` : locked(f.d) ? (S.items[f.d.lock] ? `${KEYN[f.d.lock]}で開ける` : `鍵のかかったドア（${W.rooms[f.d.room].name}）`) : f.d.open ? 'ドアを閉める' : `ドアを開ける（${roomAt(P.x, P.z, P.f) === 'cor' ? W.rooms[f.d.room].name : '廊下'}）`;
 let tm = 0, manYaw = .8;
+function over() { mode = 'over'; $('hud').hidden = true; $('fade').style.cssText = ''; $('red').style.opacity = 0; $('slit').style.opacity = 0; if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .1); $('overt').textContent = ['見つかったら、ドアを閉めて時間をかせごう。', '見られていないときにロッカーへ。中なら見つからない。', '走る音は遠くまでひびく。近くにいるときは歩こう。', 'しゃがめば、廊下の窓の下をこっそり通れる。', '階段は東と西の2つ。反対側から逃げれば、引きはなせる。'][S.deaths % 5] + '　持ち物はそのまま残っています。'; show('over'); if (co?.up) $('overt').textContent = '二人ともつかまってしまった。片方が無事なら、助け起こせる。　持ち物はそのまま残っています。'; }
 // ---- 先生がいなくても起きる、こわいできごと ----
 const ev = { t: 14, shade: 0, seen: 0, echo: 0, seal: 0 };
 const inView = (x, z, w = .55) => Math.cos(angd(P.yaw + Math.PI, Math.atan2(x - P.x, z - P.z))) > w;
 const EV = {
   above: () => { if (P.f > 1) return false; const a = Math.random() * 6.3; sfx('patter', P.x + Math.cos(a) * 3, P.z + Math.sin(a) * 3, P.f + 1); if (!S.f.pat) { S.f.pat = 1; say('……上の階を、だれかが走っていった。'); } },
-  slam: () => { const c = W.doors.filter(d => d.f === P.f && !d.lock && hyp(d.x - P.x, d.z - P.z) > 6 && hyp(d.x - P.x, d.z - P.z) < 22); if (!c.length) return false; const d = c[Math.random() * c.length | 0]; d.open = !d.open; sfx('bang', d.x, d.z, d.f); },
+  slam: () => { const c = W.doors.filter(d => d.f === P.f && !d.lock && hyp(d.x - P.x, d.z - P.z) > 6 && hyp(d.x - P.x, d.z - P.z) < 22); if (!c.length) return false; const d = c[Math.random() * c.length | 0]; d.open = !d.open; sfx('bang', d.x, d.z, d.f); tx({ t: 'door', id: d.id, v: d.open, b: 1 }); },
   dark: () => { if (!P.light) return false; P.dark = 1.7; sfx('lock'); setTimeout(() => mode === 'play' && !modal && P.dark > 0 && sfx('whisper'), 700); },
   whisper: () => sfx('whisper'),
   knock: () => { const c = W.spots.filter(s => s.kind === 'hide' && s.f === P.f && hyp(s.x - P.x, s.z - P.z) < 12); if (!c.length) return false; const s = c[Math.random() * c.length | 0]; sfx('rattle', s.x, s.z, s.f); },
@@ -361,30 +526,31 @@ function events(dt, dist) {
   // 立ち止まると、足音がひとつ多い
   if (ev.echo > 0) { ev.echo -= dt; if (ev.echo <= 0) sfx('behind'); }
   if (P.dark > 0) P.dark -= dt;
-  if (en.st === 'chase' || en.st === 'check' || P.hide || en.detect > .05) return;
+  if (en.st === 'chase' || en.st === 'check' || P.hide || P.det > .05) return;
   ev.seal -= dt; if (ev.seal <= 0 && S.f.exitSeen) { const d = W.doors.find(d => d.lock === 'seal' && d.f === P.f && hyp(d.x - P.x, d.z - P.z) < 1.9); if (d) { ev.seal = 70; if (Math.random() < .6) { sfx('bang', d.x, d.z, d.f, 2); P.jolt = .7; buzz(120); } } }
   ev.t -= dt; if (ev.t <= 0) { ev.t = 14 + Math.random() * 16; const k = Object.keys(EV).filter(k => k !== ev.last && (k !== 'dark' || dist > 12)); for (let i = 0; i < 4; i++) { const n = k[Math.random() * k.length | 0]; if (EV[n]() !== false) { ev.last = n; break; } } }
 }
 function update(dt) {
   tm += dt; const D = DIFF[S.diff]; for (const d of W.doors) { d.k = clamp(d.k + (d.open ? 1 : -1) * dt * 2.8, 0, 1); }
   // せりふ
-  if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').style.opacity = 0; } else if (sayQ.length && !modal) { const [t, w] = sayQ.shift(); $('say').textContent = t; $('say').className = w ? 'sensei' : ''; $('say').style.opacity = 1; sayT = 1.7 + t.length * .085; }
-  if (mode === 'play' && !modal) {
-    S.t += dt; if (en.intro > 0) { en.intro -= dt; P.pitch += (-.02 - P.pitch) * dt * 1.2; }
-    let mx = stick.x, mz = stick.y; const K = (...a) => a.some(k => keys.has(k)); if (K('KeyW', 'ArrowUp')) mz--; if (K('KeyS', 'ArrowDown')) mz++; if (K('KeyA')) mx--; if (K('KeyD')) mx++; if (K('ArrowLeft')) P.yaw += dt * 2.1 * opt.s; if (K('ArrowRight')) P.yaw -= dt * 2.1 * opt.s;
+  if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').style.opacity = 0; } else if (sayQ.length && (!modal || co?.run && modal !== 'mNote')) { const [t, w] = sayQ.shift(); $('say').textContent = t; $('say').className = w ? 'sensei' : ''; $('say').style.opacity = 1; sayT = 1.7 + t.length * .085; }
+  if (co) coTick(dt); if (co ? co.run && boss() : mode === 'play' && !modal) enemy(dt);
+  if (mode === 'play' && (!modal || co)) {
+    S.t += dt; P.noise = Math.max(0, P.noise - dt * 12); if (en.intro > 0) { en.intro -= dt; P.pitch += (-.02 - P.pitch) * dt * 1.2; }
+    let mx = stick.x, mz = stick.y; const K = (...a) => a.some(k => keys.has(k)); if (K('KeyW', 'ArrowUp')) mz--; if (K('KeyS', 'ArrowDown')) mz++; if (K('KeyA')) mx--; if (K('KeyD')) mx++; if (K('ArrowLeft')) P.yaw += dt * 2.1 * opt.s; if (K('ArrowRight')) P.yaw -= dt * 2.1 * opt.s; if (modal || P.down) mx = mz = 0;
     P.jolt = Math.max(0, P.jolt - dt * 1.5); const l = hyp(mx, mz); if (l > 1) { mx /= l; mz /= l; } const mv = Math.min(1, l); let rn = (K('ShiftLeft', 'ShiftRight') || run) && mv > .3 && !P.tired && !P.hide; if (rn) P.crouch = false;
     P.sta = clamp(P.sta + (rn ? -dt / D.sta : dt / (mv ? 7 : 4)), 0, 1); if (P.sta <= 0) { if (!P.tired) sfx('gasp'); P.tired = true; run = false; } if (P.sta > .35) P.tired = false;
     if (!P.hide && mv > .02) { const sp = (P.crouch ? 1.35 : rn ? 4.3 : 2.45) * (climb(P) ? .85 : 1), oz = P.z, of = P.f, s = Math.sin(P.yaw), c = Math.cos(P.yaw); P.x += (mx * c + mz * s) * sp * dt; P.z += (-mx * s + mz * c) * sp * dt; collide(P, .26); crossed(P, oz); if (of !== P.f) $('fl').textContent = FL(P.f); P.walk += dt; P.still = 0; const o = P.bob; P.bob += dt * mv * (rn ? 11.5 : P.crouch ? 5 : 7.6); if (Math.floor(o / Math.PI) !== Math.floor(P.bob / Math.PI)) { sfx('step', P.crouch ? .06 : rn ? .7 : .28); if (rn) P.noise = Math.max(P.noise, 9); } } else { P.still = (P.still || 0) + dt; if (P.still > .12 && P.walk) { if (P.walk > 2.5 && !P.hide && en.st !== 'chase' && Math.random() < .14) ev.echo = .3; P.walk = 0; } }
-    P.eye += ((P.hide ? 1.5 : P.crouch ? .92 : 1.55) - P.eye) * Math.min(1, dt * 9);
+    P.eye += ((P.down ? .5 : P.hide ? 1.5 : P.crouch ? .92 : 1.55) - P.eye) * Math.min(1, dt * 9);
     if (busy) { busy.t += dt; $('hold').hidden = false; $('hold').firstElementChild.style.width = busy.t / busy.d * 100 + '%'; if (hyp(P.x - busy.x, P.z - busy.z) > .5) { busy = null; say('手をはなしてしまった。'); } else if (busy.t >= busy.d) { const b = busy; busy = null; b.done(); } } else $('hold').hidden = true;
-    guide(dt); if (mode === 'play') { enemy(dt); }
+    guide(dt);
     if (mode === 'play' && !modal) { focus = busy ? null : findFocus(); $('act').hidden = !focus; if (focus) { const n = nameOf(focus); if ($('act').dataset.n !== n) { $('act').dataset.n = n; $('act').innerHTML = '<b>E</b>'; $('act').append(n); } } }
     // こわさの表示
-    const dist = en.st === 'off' ? 99 : gap(), ch = en.st === 'chase', fear = ch || en.st === 'check' ? 1 : clamp(1 - dist / 12, 0, 1); events(dt, dist);
+    const dist = en.st === 'off' ? 99 : gap(), ch = en.st === 'chase' && (!co || en.tg === P), fear = ch || en.st === 'check' && (!co || en.tg === P) ? 1 : clamp(1 - dist / 12, 0, 1); events(dt, dist);
     if (ch && !en.scr) { drumT -= dt; if (drumT <= 0) { drumT = clamp(.24 + dist * .03, .27, .5); en.dk = !en.dk; sfx('drum', en.dk); } }
     heartT -= dt; if (fear > .12 && heartT <= 0) { heartT = 1.15 - fear * .65; sfx('heart', .2 + fear * .7); }
     if (chaseG) { chaseG.gain.setTargetAtTime(ch ? .5 : 0, AC.currentTime, .35); }
-    $('red').style.opacity = ch ? .55 + Math.sin(tm * 7) * .12 : en.detect * .4; const ey = ch ? 1 : en.detect; $('eye').style.opacity = ey > .03 ? 1 : 0; $('pupil').setAttribute('r', 2 + ey * 9); $('eyet').textContent = ch ? '逃げろ！' : 'みられている';
+    $('red').style.opacity = ch ? .55 + Math.sin(tm * 7) * .12 : P.down ? .45 : P.det * .4; const ey = ch ? 1 : P.det; $('eye').style.opacity = ey > .03 ? 1 : 0; $('pupil').setAttribute('r', 2 + ey * 9); $('eyet').textContent = ch ? '逃げろ！' : 'みられている';
     $('slit').style.opacity = P.hide ? 1 : 0; document.body.classList.toggle('hid', !!P.hide); $('sta').style.opacity = P.sta < .99 ? 1 : 0; $('sta').firstElementChild.style.cssText = `width:${P.sta * 100}%;${P.tired ? 'background:#ff8a75' : ''}`; $('bRun').className = run ? 'on' : ''; $('bCrouch').className = P.crouch ? 'on' : ''; $('bLight').className = P.light ? 'on' : '';
     // しかけ
     const here = roomAt(P.x, P.z, P.f); if (here !== 'b2') S.f.left = S.f.left || (S.f.awake ? 1 : 0); if (S.f.left && !S.f.behind && here === 'b2' && S.items.sci !== undefined) { W.board.visible = false; W.boardAlt.visible = true; if (Math.cos(angd(P.yaw, Math.PI / 2)) > .8 && P.x > 21) { S.f.behind = 1; sfx('sting'); say('黒板の字が、変わっている。'); } }
@@ -394,7 +560,7 @@ function update(dt) {
     // テレビの砂あらし
     if (here === 'duty' && (tm * 15 | 0) !== W.tvT) { W.tvT = tm * 15 | 0; const g = W.tvG; for (let i = 0; i < 260; i++) { const v = Math.random() * 200 | 0; g.fillStyle = `rgb(${v},${v + 10},${v + 18})`; g.fillRect(Math.random() * 64, Math.random() * 48, 5, 1.5); } if (Math.random() < .03) { g.fillStyle = '#0a0c0e'; g.beginPath(); g.ellipse(32, 24, 9, 13, 0, 0, 7); g.fill(); g.fillRect(17, 36, 30, 12); } W.tv.needsUpdate = true; }
   }
-  if (mode === 'caught') { en.ct += dt; const f = Math.min(1, en.ct / .16); $('red').style.opacity = f * .6; if (en.ct > 1.15) $('fade').style.cssText = 'transition:opacity .25s;opacity:1'; if (en.ct > 1.6) { mode = 'over'; $('hud').hidden = true; $('fade').style.cssText = ''; $('red').style.opacity = 0; $('slit').style.opacity = 0; if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .1); $('overt').textContent = ['見つかったら、ドアを閉めて時間をかせごう。', '見られていないときにロッカーへ。中なら見つからない。', '走る音は遠くまでひびく。近くにいるときは歩こう。', 'しゃがめば、廊下の窓の下をこっそり通れる。', '階段は東と西の2つ。反対側から逃げれば、引きはなせる。'][S.deaths % 5] + '　持ち物はそのまま残っています。'; show('over'); } }
+  if (mode === 'caught' && co && en.ct + dt > 1.6) coDown(); else if (mode === 'caught') { en.ct += dt; const f = Math.min(1, en.ct / .16); $('red').style.opacity = f * .6; if (en.ct > 1.15) $('fade').style.cssText = 'transition:opacity .25s;opacity:1'; if (en.ct > 1.6) over(); }
 }
 function draw() {
   const menu = mode === 'title' || mode === 'load', F = menu ? 1 : P.f, near = !menu && (P.x > 43 || P.x < 2), py = menu ? 0 : levelOf(P); W.groups.forEach((g, f) => { g.visible = f === 3 || f === F || near && Math.abs(f - F) === 1; });
@@ -406,10 +572,11 @@ function draw() {
     const fv = baseFov - Math.min(1, P.jolt) * 9; if (Math.abs(cam.fov - fv) > .05) { cam.fov = fv; cam.updateProjectionMatrix(); }
     const gd = en.st === 'off' ? 99 : gap(), fl = P.dark > 0 ? (P.dark < .5 && Math.random() < .5 ? .7 : .03) : en.st === 'chase' ? (Math.random() < .12 ? .25 : 1) : gd < 9 && Math.random() < .16 * (1 - gd / 9) ? .2 : 1; // 先生が近いと明かりがちらつく
     spot.intensity = P.light && !P.hide ? 1.9 * fl : 0;
-    const on = en.st !== 'off' && (en.f === P.f || Math.abs(en.f - P.f) === 1 && near && shaftOf(en.x) > 0); sen.g.visible = on; if (on) { sen.g.position.set(en.x, levelOf(en), en.z); sen.g.rotation.y = en.yaw; sen.pose(tm, en.mv || 0, en.st === 'chase' && !en.stun && mode !== 'cut' && mode !== 'letter'); if (en.st === 'check' && !en.path.length) { const k = Math.min(1, en.look * .8); sen.g.position.y -= .62 * k; sen.head.rotation.z = .2 + Math.sin(tm * .9) * .3; } }
+    if (co && !boss()) ease(en, .07); else { en.vx = en.x; en.vz = en.z; en.vy = levelOf(en); en.vyaw = en.yaw; } const on = en.st !== 'off' && (en.f === P.f || Math.abs(en.f - P.f) === 1 && near && shaftOf(en.x) > 0); sen.g.visible = on; if (on) { sen.g.position.set(en.vx, en.vy, en.vz); sen.g.rotation.y = en.vyaw; sen.pose(tm, en.mv || 0, en.st === 'chase' && !en.stun && mode !== 'cut' && mode !== 'letter'); if (en.st === 'check' && !en.path.length) { const k = Math.min(1, en.look * .8); sen.g.position.y -= .62 * k; sen.head.rotation.z = .2 + Math.sin(tm * .9) * .3; } }
     if (mode === 'caught' || mode === 'over') { const fxx = -Math.sin(P.yaw), fzz = -Math.cos(P.yaw), k = Math.min(1, en.ct / .13), r = 1.25 - .72 * k, sh = .018 * (en.ct < 1.2 ? 1 : 0); sen.pose(tm, 0, true); sen.body.rotation.x = 0; sen.head.rotation.x = 0; sen.mouth.scale.set(.036, .012 + .062 * k, .034); sen.mouth.position.y = -.088 - sen.mouth.scale.y * .55; sen.head.rotation.z = .12 + (Math.random() - .5) * .1; $('hud').hidden = true; sen.g.position.set(P.x + fxx * r, py + P.eye - 2.17, P.z + fzz * r); sen.g.rotation.y = P.yaw; cam.rotation.set((Math.random() - .5) * sh * 3, P.yaw + (Math.random() - .5) * sh * 3, (Math.random() - .5) * sh * 6); spot.intensity = .3; }
     if (mode === 'letter' || mode === 'cut') { const a = Math.atan2(en.x - P.x, en.z - P.z) + Math.PI; P.yaw += angd(P.yaw, a) * .1; P.pitch += (.16 - P.pitch) * .1; }
   }
+  if (pal) drawPal(near);
   sen.light.intensity = (1.35 + Math.sin(tm * 11) * .12 + Math.sin(tm * 17.3) * .1); sen.light.visible = true; if (!sen.g.visible) sen.light.intensity = 0;
   let g = W.greens[0], gd = 1e9; for (const q of W.greens) { if (q[3] !== F) continue; const d = hyp(q[0] - glx, q[2] - glz); if (d < gd) { gd = d; g = q; } } gl.position.set(g[0], g[1], g[2]); const fin = !menu && S.items.exit; gl.color.setHex(fin ? 0xff2a1c : 0x35e08c); gl.intensity = fin ? .75 + Math.sin(tm * 5) * .5 : .75; // 鍵を取ったあとは赤い明かりが脈打つ
   hemi.intensity = (mode === 'caught' ? .07 : .2) * opt.b; ren.toneMappingExposure = 1; dust.position.set(cam.position.x + Math.sin(tm * .1) * .4, cam.position.y + Math.sin(tm * .13) * .3, cam.position.z); dust.visible = P.light && mode === 'play';
@@ -424,7 +591,7 @@ function loop(t) { requestAnimationFrame(loop); const raw = (t - frameT) / 1000;
   if (!window.THREE) { L.textContent = 'ゲームの読みこみに失敗しました。通信を確かめて、もう一度開いてください。'; return; }
   try { await Promise.race([Promise.all(['700 40px "Zen Kaku Gothic New"', '600 40px "Klee One"', '400 40px "Zen Antique"'].map(f => document.fonts.load(f, '夜の学校年月日理科室音楽保健美術図書放送倉庫校長職員昇降口非常口黒板下時刻'))), new Promise(r => setTimeout(r, 3500))]); } catch {}
   try { S = fresh(1); init3d(); } catch (e) { console.error(e); L.textContent = 'この端末では3D表示（WebGL）が使えないため、遊べません。別のブラウザで開いてみてください。'; return; }
-  title();
-  if (window.__TEST) window.__TEST = { S: () => S, P, en, W, update, draw, start, interact, findPath, stNext, press, dial, close, caught, ending, note, map, list, keys, sees, mode: () => mode, modal: () => modal, focus: () => focus, cellOf, free, at, crossed, WAY, EV, ev, events, sfx, audio, fx, seesE, gap, hide, spawn, useDoor, audioOut: () => [AC, out], setMode: m => mode = m, setS: s => (S = s, hud()) }; else requestAnimationFrame(loop);
+  title(); const inv = /^#r=(\d{5})$/.exec(location.hash)?.[1]; if (inv) room('link', inv);
+  if (window.__TEST) window.__TEST = { Q, co: () => co, boss, hud, placeMe, say: () => $('say').textContent, S: () => S, P, en, W, update, draw, start, interact, findPath, stNext, press, dial, close, caught, ending, note, map, list, keys, sees, mode: () => mode, modal: () => modal, focus: () => focus, cellOf, free, at, crossed, WAY, EV, ev, events, sfx, audio, fx, seesE, gap, hide, spawn, useDoor, audioOut: () => [AC, out], setMode: m => mode = m, setS: s => (S = s, hud()) }; else requestAnimationFrame(loop);
 })();
 }
