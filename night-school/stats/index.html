@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>夜の学校 遊んだ人の数</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050a0c">
+<link rel="icon" href="../icon2-192.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:28px 20px 48px;background:#050a0c;color:#eef2e6;font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif}
+h1{margin:0 0 20px;font-size:20px}
+#now{margin:0;font-size:64px;font-weight:700;line-height:1.1;color:#49d18d}
+.dim{margin:0;color:#a9b9ae;font-size:14px}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0;padding:16px 0;border:solid #12352b;border-width:1px 0}
+dt{color:#a9b9ae;font-size:13px}dd{margin:0;font-size:26px;font-weight:700;line-height:1.3}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:400;color:#a9b9ae}
+th,td{padding:7px 0;text-align:right;border-bottom:1px solid #0c241d}th:first-child,td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<h1>夜の学校</h1>
+<p class="dim">いま遊んでいる人</p>
+<p id="now">–</p>
+<p class="dim" id="msg" aria-live="polite">読みこみ中…</p>
+<dl><div><dt>今日遊んだ人</dt><dd id="today">–</dd></div><div><dt>これまでの人数</dt><dd id="people">–</dd></div><div><dt>遊ばれた回数</dt><dd id="plays">–</dd></div></dl>
+<table><thead><tr><th>日付</th><th>遊んだ人</th><th>はじめての人</th><th>回数</th></tr></thead><tbody id="days"></tbody></table>
+<p class="dim" style="margin-top:20px">人数は端末ごとに数えています。同じ人でも、別の端末やブラウザで遊ぶと別の人になります。「いま」は2分半ほど遅れて減ります。</p>
+<script src="../people.js"></script>
+<script>
+const $ = id => document.getElementById(id), n = v => Number(v).toLocaleString('ja-JP');
+async function load() {
+  if (!Count.ready) { $('msg').textContent = 'まだ準備中です。'; return; }
+  try {
+    const s = await Count.stats();
+    $('now').textContent = n(s.now) + '人'; $('today').textContent = n(s.days.find(d => d.day === s.today)?.players || 0); $('people').textContent = n(s.people); $('plays').textContent = n(s.plays);
+    $('days').replaceChildren(...s.days.map(d => { const r = document.createElement('tr'); for (const t of [d.day.slice(5).replace('-', '/'), n(d.players), n(d.newcomers), n(d.plays)]) r.insertCell().textContent = t; return r; }));
+    $('msg').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + ' 時点（30秒ごとに更新）';
+  } catch { $('msg').textContent = '数字を読みこめませんでした。30秒後にもう一度ためします。'; }
+}
+load(); setInterval(() => { if (!document.hidden) load(); }, 30000);
+</script>
+</body>
+</html>

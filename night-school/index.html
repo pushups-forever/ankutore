@@ -186,7 +186,7 @@ if (WIDE) {
   f.id = 'wide'; f.title = '夜の学校'; f.allow = 'autoplay; fullscreen; web-share; clipboard-write'; f.src = './?wide' + location.hash;
   f.onload = () => f.contentWindow.focus();
   document.body.replaceChildren(f);
-} else for (const src of ['three.min.js', 'net.js', 'world.js', 'game.js']) {
+} else for (const src of ['three.min.js', 'net.js', 'people.js', 'world.js', 'game.js']) {
   const s = document.createElement('script');
   s.src = src; s.async = false; document.body.append(s);
 }
