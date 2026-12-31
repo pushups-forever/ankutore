@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { createApp, validSub } from "../lib/app.mjs";
 
@@ -22,8 +23,10 @@ function setup() {
   };
   const seen = new Set();
   const marks = { setJSON: async k => { const modified = !seen.has(k); seen.add(k); return { modified }; } };
+  const clock = { t: NOW }, seenBy = new Map();
+  const visits = { setJSON: async k => void seenBy.set(k, 1), list: async ({ prefix }) => ({ blobs: [...seenBy.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })) }) };
   const app = createApp({
-    store, marks, now: () => NOW, publicKey: async () => "PUB",
+    store, marks, visits, ownerHash: createHash("sha256").update("secret").digest("hex"), now: () => clock.t, publicKey: async () => "PUB",
     verify: async t => { if (!t.startsWith("ok-")) throw new Error("bad"); return t.slice(3); },
     docs: async (t, paths) => {
       const uid = t.slice(3), out = {};
@@ -33,7 +36,7 @@ function setup() {
     push: async (s, payload) => { if (gone.has(s.endpoint)) return { status: 410 }; sent.push({ to: s.endpoint.split("/").pop(), ...JSON.parse(payload) }); return { status: 201 }; },
   });
   const call = (path, uid, body) => app(new Request("https://x.test" + path, { method: "POST", headers: uid ? { authorization: "Bearer ok-" + uid } : {}, body: JSON.stringify(body) }));
-  return { db, blobs, sent, gone, app, call };
+  return { clock, seenBy, db, blobs, sent, gone, app, call };
 }
 const reg = (s, uid, o = {}) => s.call("/subscribe", uid, { sub: sub(uid), groups: [G], ...o });
 
@@ -93,4 +96,18 @@ test("unsubscribe, key, CORS, endpoint allowlist", async () => {
   const k = sub("x").keys;
   for (const e of ["https://evil.example/x", "http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.example/", "https://fcm.googleapis.com:8443/", "https://evilpush.apple.com/x"]) assert.equal(validSub({ endpoint: e, keys: k }), null, e);
   for (const e of ["https://web.push.apple.com/abc", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://wns2-par02p.notify.windows.com/w/?token=x"]) assert.ok(validSub({ endpoint: e, keys: k }), e);
+});
+
+test("visits: unique per device, anonymous, owner only", async () => {
+  const s = setup(), DAY = 86400000;
+  const stats = key => s.app(new Request("https://x.test/stats", { headers: key ? { authorization: "Bearer " + key } : {} }));
+  assert.equal((await s.call("/visit", null, {})).status, 401);
+  for (const u of ["taro", "taro", "hana"]) assert.equal((await s.call("/visit", u, {})).status, 200);
+  s.clock.t += 8 * DAY; await s.call("/visit", "taro", {});
+  s.clock.t += DAY; await s.call("/visit", "ken", {});
+  assert.ok(![...s.seenBy.keys()].some(k => /taro|hana|ken/.test(k)));
+  for (const k of [null, "wrong", "ok-taro"]) assert.equal((await stats(k)).status, 403);
+  const r = await (await stats("secret")).json();
+  assert.deepEqual([r.total, r.today, r.week, r.month, r.days.length], [3, 1, 2, 3, 30]);
+  assert.deepEqual([r.days.at(-1).n, r.days.at(-2).n, r.days.at(-10).n], [1, 1, 2]);
 });
