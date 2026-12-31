@@ -314,7 +314,8 @@ function start(cont, made) {
   cont ? go() : story(['5時間目、古典。', '先生の声が、だんだん遠くなって——', '…………', ...(co ? ['「……ねえ、起きて」'] : [])], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-6';
+const BUILD = 'yoru-7';
+const tally = k => { try { Count[k](); } catch {} }; // 人数をかぞえる。読みこめなくてもゲームは止めない
 const freshen = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = /yoru-\d+/.exec(t)?.[0]; if (v && v !== BUILD && mode === 'title' && !co && modal !== 'mRoom' && sessionStorage.getItem('yoru-re') !== v) { sessionStorage.setItem('yoru-re', v); location.reload(); } }).catch(() => {});
 function title() { leaveCo(); freshen(); mode = 'title'; S = S || fresh(1); modal && ($(modal).hidden = true); modal = null; $('hud').hidden = true; show('title'); $('red').style.opacity = 0; $('slit').style.opacity = 0; $('fade').style.cssText = ''; document.body.classList.remove('shut'); const s = load(KEY); $('bCont').hidden = !(s && s.f && (s.notes.length || Object.keys(s.f).length) && !s.done); for (const d of W.doors) { d.open = ['f7', 'd7'].includes(d.id); d.k = d.open ? 1 : 0; } if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); if (document.pointerLockElement) document.exitPointerLock(); }
 function ending(k) {
@@ -325,7 +326,7 @@ function ending(k) {
   if (co?.up) $('endt').textContent = k === 'b' ? (co.host ? '夜が明けていた。校門の前に、母が立っている。「二人とも、おそかったね」。母は校舎を見上げて、小さく頭を下げた。母の旧姓は、水無瀬という。' : '夜が明けていた。校門の前に、友達の母が立っている。「二人とも、おそかったね」。その人は校舎を見上げて、小さく頭を下げた。旧姓は、水無瀬というらしい。') : '友達と二人、冷たい夜の空気を思いきり吸いこむ。ふり返ると、窓の奥でランタンの明かりがまだ動いていた。先生は今夜も、だれかを探している。';
   const n = Object.keys(NOTES).length, rows = [['結末', k === 'b' ? '真の結末（2/2）' : 'もうひとつの結末がある（1/2）'], ['時間', `${m}分${s}秒`], ['見つけた記録', `${S.notes.length} / ${n}`], ['つかまった回数', `${S.deaths}回`]]; $('end').querySelector('dl').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); show('end');
 }
-$('bNew').onclick = () => start(false); $('bCont').onclick = () => { const s = load(KEY); if (!s) return; S = s; start(true); };
+$('bNew').onclick = () => { tally('start'); start(false); }; $('bCont').onclick = () => { const s = load(KEY); if (!s) return; S = s; tally('start'); start(true); };
 $('bRetry').onclick = () => { tx({ t: 'retry', cp: S.cp }); start(true); }; $('bOverQ').onclick = $('bEnd').onclick = title; $('bQuit').onclick = () => { save(); title(); };
 $('bNoteX').onclick = close; document.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
 $('bPause').onclick = () => mode === 'play' && !modal && open('mPause'); $('bMap').onclick = () => mode === 'play' && !modal && map(); $('bNotes').onclick = () => mode === 'play' && !modal && list();
@@ -485,7 +486,7 @@ async function invite(e) {
 function hostStart(cont) {
   if (!co?.up) return; const o = cont && load(KEY2); S = Object.assign(fresh(+document.querySelector('[name=d]:checked').value), o || {}); delete S.done; S.gid = Math.random().toString(36).slice(2, 10); tx({ t: 'start', s: wire(), cont: !!o, doors: [] }); begin(!!o);
 }
-function begin(cont) { if (modal) { $(modal).hidden = true; modal = null; } co.run = true; co.sent = ''; document.body.classList.add('two'); if (!pal) pal = buildFriend(scene); start(cont, true); }
+function begin(cont) { if (modal) { $(modal).hidden = true; modal = null; } co.run = true; co.sent = ''; document.body.classList.add('two'); if (!pal) pal = buildFriend(scene); tally('start'); start(cont, true); }
 function leaveCo() { if (!co) return; Net.leave(); co = null; Q.on = Q.away = Q.down = false; P.down = 0; en.tg = P; en.hold = null; document.body.classList.remove('two'); $('pal').hidden = $('dn').hidden = true; }
 Net.listen(m => { try { got(m); } catch (e) { console.error(e); } }, (st, why) => {
   if (st === 'room') return modal === 'mRoom' ? room('room') : Net.leave();
@@ -583,7 +584,7 @@ function draw() {
   for (const m of marks) { const d = m.o.f === P.f ? hyp(m.o.x - P.x, m.o.z - P.z) : 99; m.g.material.opacity = m.o.done || mode !== 'play' ? 0 : clamp(1 - d / (m.o.key ? 6 : 4), 0, .75) * (.65 + Math.sin(tm * 3 + m.o.x) * .35); m.g.visible = m.g.material.opacity > .01; }
   ren.render(scene, cam);
 }
-function loop(t) { requestAnimationFrame(loop); const raw = (t - frameT) / 1000; frameT = t; const dt = Math.min(.05, raw || .016); if (raw < .5) { slow = slow * .97 + (raw > .034 ? .03 : 0); if (slow > .75 && ren.shadowMap.enabled && tm > 4) { slow = 0; if (spot.castShadow) spot.castShadow = false; else ren.setPixelRatio(.8); size(); } } update(dt); draw(); }
+function loop(t) { requestAnimationFrame(loop); const raw = (t - frameT) / 1000; frameT = t; const dt = Math.min(.05, raw || .016); if (raw < .5) { slow = slow * .97 + (raw > .034 ? .03 : 0); if (slow > .75 && ren.shadowMap.enabled && tm > 4) { slow = 0; if (spot.castShadow) spot.castShadow = false; else ren.setPixelRatio(.8); size(); } } update(dt); draw(); if (mode !== 'title') tally('beat'); }
 
 // ==== はじまり ====
 (async () => {
