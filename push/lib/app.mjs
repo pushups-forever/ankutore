@@ -1,9 +1,7 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 
 export const PROJECT = "memorization-training";
 export const ORIGIN = "https://pushups-forever.github.io";
-// 利用人数ページの合言葉（ランダムな192ビット）のSHA-256。合言葉そのものはリポジトリに置かない
-export const OWNER_HASH = "128560ddabb1366e491214da7f65022a40a687db0f2a1626c736374889006431";
 const MAX_AGE = 10 * 60 * 1000;
 const MAX_GROUPS = 30;
 const GROUP = /^[A-Za-z0-9_-]{4,64}$/;
@@ -16,11 +14,6 @@ class HttpError extends Error {
 }
 const cors = { "access-control-allow-origin": ORIGIN, vary: "origin" };
 const json = (body, status = 200) => Response.json(body, { status, headers: { ...cors, "cache-control": "no-store" } });
-
-const sha256 = s => createHash("sha256").update(s).digest();
-const DAY = 86400000;
-// 日本時間の日付
-export const jstDay = t => new Date(t + 9 * 3600000).toISOString().slice(0, 10);
 
 export const endpointId = endpoint => createHash("sha256").update(endpoint).digest("hex").slice(0, 32);
 
@@ -46,7 +39,7 @@ export function message(kind, id, group, groupName, name, doc, showBody) {
  * verify(token) は uid を返す。docs(token, paths) は Firestore の文書を本人の権限で読み、
  * path → データ（なければ null）を返す。push(sub, payload, options) は { status } を返す。
  */
-export function createApp({ verify, docs, store, marks, push, publicKey, visits, ownerHash = OWNER_HASH, now = Date.now }) {
+export function createApp({ verify, docs, store, marks, push, publicKey, now = Date.now }) {
   async function auth(req) {
     const token = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
     if (!token) throw new HttpError(401, "login required");
@@ -119,25 +112,7 @@ export function createApp({ verify, docs, store, marks, push, publicKey, visits,
     return json({ ok: true, sent });
   }
 
-  // 利用人数。名前もグループも残さず、ログインIDは元に戻せない形（ハッシュ）にして数える
-  async function visit(req) {
-    const { uid } = await auth(req), who = sha256("visit:" + uid).toString("hex").slice(0, 32);
-    await Promise.all([visits.setJSON("all/" + who, 1, { onlyIfNew: true }), visits.setJSON(`day/${jstDay(now())}/${who}`, 1, { onlyIfNew: true })]);
-    return json({ ok: true });
-  }
-
-  async function stats(req) {
-    const key = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
-    if (!timingSafeEqual(sha256(key), Buffer.from(ownerHash, "hex"))) throw new HttpError(403, "owner only");
-    const [all, daily] = await Promise.all([visits.list({ prefix: "all/" }), visits.list({ prefix: "day/" })]);
-    const byDay = new Map();
-    for (const { key: k } of daily.blobs) { const [, d, who] = k.split("/"); if (!byDay.has(d)) byDay.set(d, new Set()); byDay.get(d).add(who); }
-    const days = Array.from({ length: 30 }, (_, i) => jstDay(now() - (29 - i) * DAY));
-    const unique = n => new Set(days.slice(-n).flatMap(d => [...(byDay.get(d) || [])])).size;
-    return json({ total: all.blobs.length, today: unique(1), week: unique(7), month: unique(30), days: days.map(d => ({ d, n: byDay.get(d)?.size || 0 })) });
-  }
-
-  const routes = { "POST /subscribe": subscribe, "POST /unsubscribe": unsubscribe, "POST /send": send, "POST /visit": visit, "GET /stats": stats, "GET /key": async () => json({ key: await publicKey() }) };
+  const routes = { "POST /subscribe": subscribe, "POST /unsubscribe": unsubscribe, "POST /send": send, "GET /key": async () => json({ key: await publicKey() }) };
   return async req => {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "authorization, content-type", "access-control-max-age": "86400" } });
     const route = routes[req.method + " " + new URL(req.url).pathname];

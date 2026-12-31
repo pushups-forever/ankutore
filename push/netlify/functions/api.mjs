@@ -30,11 +30,10 @@ export default req => createApp({
   verify, docs, push,
   store: getStore({ name: "subs", consistency: "strong" }),
   marks: getStore({ name: "sent", consistency: "strong" }),
-  visits: getStore({ name: "visits", consistency: "strong" }),
   publicKey: async () => (await vapid()).publicKey,
 })(req);
 
 export const config = {
-  path: ["/key", "/subscribe", "/unsubscribe", "/send", "/visit", "/stats"],
+  path: ["/key", "/subscribe", "/unsubscribe", "/send"],
   rateLimit: { windowLimit: 120, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };

@@ -26,7 +26,7 @@ async function load(){
   if(!key){$("msg").textContent="専用のリンクから開いてください。";return}
   $("msg").hidden=false;$("msg").textContent="読みこんでいます…";
   try{
-    const r=await fetch("/stats",{headers:{authorization:"Bearer "+key},cache:"no-store"});
+    const r=await fetch("https://bzwpksecgtbuxpfjxrfs.supabase.co/functions/v1/ankutore-visits",{headers:{authorization:"Bearer "+key},cache:"no-store"});
     if(r.status===403){$("msg").textContent="このリンクでは見られません。";return}
     if(!r.ok)throw 0;
     const s=await r.json(),f=n=>n.toLocaleString("ja-JP"),md=d=>d.slice(5).split("-").map(Number).join("/");
