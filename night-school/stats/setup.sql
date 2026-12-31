@@ -1,4 +1,4 @@
--- 夜の学校の人数カウンター（Supabase / Postgres）。
+-- 夜の学校の人数カウンター。Supabase の agoude-push に適用ずみ（yoru_count）。
 -- 表は外から見えない場所に置き、外からは下の3つの関数だけを呼べる。
 create schema yoru;
 create table yoru.live (sid uuid primary key, seen timestamptz not null default now());
