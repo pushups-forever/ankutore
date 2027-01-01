@@ -49,7 +49,7 @@ function init3d() {
   spot = new THREE.SpotLight(0xfff0d2, 1.9, 20, .52, .65, 1.1); spot.position.set(.22, -.2, .05); spot.target.position.set(0, -.03, -4); cam.add(spot, spot.target);
   spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.camera.near = .3; spot.shadow.bias = -.002; spot.shadow.radius = 3;
   gl = new THREE.PointLight(0x35e08c, .75, 7, 1.6); scene.add(gl);
-  sen = buildSensei(scene); for (const g of INO) g.m = buildIno(scene);
+  sen = buildSensei(scene); for (const g of INO) g.m = buildIno(scene); PH.m = buildIno(scene);
   const n = 140, a = new Float32Array(n * 3); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 6 - 3; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
   dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xb9c4b8, size: .012, transparent: true, opacity: .5, depthWrite: false })); scene.add(dust);
   makeSpots(); buildNav(); size(); addEventListener('resize', size);
@@ -161,6 +161,7 @@ const fx = {
   // いのこり：はだしの足音、笑い声、つかまった時
   peta: (x, z, f) => { const o = at3(x, z, f, 17, .55); noise(0, .05, 1.5, 950, 1.3, 'bandpass', o); noise(.005, .1, 1.3, 260, 1, 'lowpass', o); noise(.06, .05, .35, 2600, 2, 'bandpass', o); },
   giggle: (x, z, f) => { const o = at3(x, z, f, 24, 1); for (let i = 0; i < 6; i++) { const q = tone(1050 - i * 45 + Math.random() * 60, i * .13, .11, .34, 'triangle', o); q.frequency.exponentialRampToValueAtTime(760 - i * 30, AC.currentTime + i * .13 + .1); noise(i * .13, .07, .25, 2300, 3, 'bandpass', o); } },
+  found2: () => { const o = dest(1, 0, 0, .5), T = AC.currentTime; noise(0, .35, 3, 300, .8, 'lowpass', o); noise(0, .22, 2, 2600, .6, 'bandpass', o); for (const f of [1108, 1174, 1661, 1760, 2349]) { const q = tone(f, 0, .9, .26, 'sawtooth', o); q.frequency.linearRampToValueAtTime(f * 1.12, T + .7); } howl(0, .8, .8, 1100, 1700, 800, o); tone(120, 0, .8, 1.5, 'sine', o).frequency.exponentialRampToValueAtTime(32, T + .6); },
   scare2: () => { ambG.gain.cancelScheduledValues(AC.currentTime); ambG.gain.setValueAtTime(0, AC.currentTime); ambG.gain.linearRampToValueAtTime(.22, AC.currentTime + 5); const D = dest(1, 0, 0, .7); howl(0, 1.5, 1.1, 900, 1850, 700, D); howl(.04, 1.5, .9, 640, 1370, 300, D); noise(0, .5, 2.6, 260, .8, 'lowpass', D); noise(0, 1.3, 1.1, 3200, .6, 'bandpass', D, 700); tone(140, 0, 1.1, 1.4, 'sine', D).frequency.exponentialRampToValueAtTime(30, AC.currentTime + .8); },
   warm: () => { [[392, 0], [494, .4], [587, .8], [784, 1.3], [740, 2.4], [587, 3], [659, 3.7], [494, 4.5]].forEach(([f, t]) => tone(f, t, 3, .13, 'triangle')); } };
 const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
@@ -314,7 +315,7 @@ function stNext() { if (!stL) return; const p = $('story').querySelector('p'); i
 $('story').onclick = () => { if (performance.now() - stT > 350) stNext(); };
 // つかまったら、その階のどこかで目が覚める
 const WAKE = [[18.1, 14.35, 0, Math.PI / 2, '……保健室のベッドのそばで、目が覚めた。'], [27.3, 6.1, 1, Math.PI / 2, '……1年B組の教室で、目が覚めた。'], [0, 0, 2, Math.PI / 2, '……また、この席で目が覚めた。']];
-function placeMe(cp) { const w = WAKE[cp ?? 2]; P.x = w[2] === 2 ? W.seat.x + .1 : w[0]; P.z = w[2] === 2 ? W.seat.z + .75 : w[1]; P.f = w[2]; if (co && !co.host) P.x += w[2] === 2 ? -1.12 : .7; P.yaw = w[3]; P.pitch = -.1; P.hide = null; P.crouch = false; P.sta = 1; P.light = true; P.noise = P.jolt = P.dark = P.walk = P.det = P.down = 0; P.chk = false; killer = null; hideT = 0; inoCut = false; inoReset(28); collide(P, .26); ev.t = 14; ev.shade = 0; W.shade.visible = false; busy = null; sayQ.length = 0; sayT = 0; }
+function placeMe(cp) { const w = WAKE[cp ?? 2]; P.x = w[2] === 2 ? W.seat.x + .1 : w[0]; P.z = w[2] === 2 ? W.seat.z + .75 : w[1]; P.f = w[2]; if (co && !co.host) P.x += w[2] === 2 ? -1.12 : .7; P.yaw = w[3]; P.pitch = -.1; P.hide = null; P.crouch = false; P.sta = 1; P.light = true; P.noise = P.jolt = P.dark = P.walk = P.det = P.down = 0; P.chk = false; killer = null; hideT = 0; inoCut = false; inoReset(28); PH.kind = ''; PH.t = 32; creepT = 45; collide(P, .26); ev.t = 14; ev.shade = 0; W.shade.visible = false; busy = null; sayQ.length = 0; sayT = 0; }
 function resetWorld() { for (const d of W.doors) { d.open = false; d.k = 0; } en.st = 'off'; en.stun = 0; en.hold = null; en.tg = P; Q.det = 0; sen.g.visible = false; if (S.f.awake && boss()) { spawn(); en.calm = 14; } }
 function place() { placeMe(S.cp); resetWorld(); }
 function start(cont, made) {
@@ -324,7 +325,7 @@ function start(cont, made) {
   cont ? go() : story(['5時間目、古典。', '先生の声が、だんだん遠くなって——', '…………', ...(co ? ['「……ねえ、起きて」'] : []), ...(lv() ? [...INTRO, `${DNAME[S.diff]}　今夜の怪異`, ...curseLines()] : [])], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-8';
+const BUILD = 'yoru-9';
 const tally = k => { try { Count[k](); } catch {} }; // 人数をかぞえる。読みこめなくてもゲームは止めない
 const freshen = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = /yoru-\d+/.exec(t)?.[0]; if (v && v !== BUILD && mode === 'title' && !co && modal !== 'mRoom' && sessionStorage.getItem('yoru-re') !== v) { sessionStorage.setItem('yoru-re', v); location.reload(); } }).catch(() => {});
 function title() { leaveCo(); freshen(); mode = 'title'; S = S || fresh(1); modal && ($(modal).hidden = true); modal = null; $('hud').hidden = true; show('title'); nightTitle(); $('red').style.opacity = 0; $('slit').style.opacity = 0; $('fade').style.cssText = ''; document.body.classList.remove('shut'); const s = load(KEY); $('bCont').hidden = !(s && s.f && (s.notes.length || Object.keys(s.f).length) && !s.done); for (const d of W.doors) { d.open = ['f7', 'd7'].includes(d.id); d.k = d.open ? 1 : 0; } if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); if (document.pointerLockElement) document.exitPointerLock(); }
@@ -529,7 +530,7 @@ const SLOT = [[11.4, 1.1, 3.6, 2], [18.6, .95, 3, 2], [20.4, 1.1, 3.6, 2], [27.6
   [10.9, .76, 16.8, 0], [20.2, .7, 14.3, 0], [35.6, .9, 11.6, 0], [6.3, .88, 5.5, 0], [12.1, 1.64, 4, 0], [6.1, .43, 14.5, 0], [23.1, .76, 25.1, 0], [13.7, .8, 26.4, 0], [39.5, .93, 4.5, 0]];
 const SNAME = { tag: '名札を拾う', bat: '電池を拾う', oma: 'お守りを拾う' }, KIDS = ['さとう　みお', 'たかはし　けん', 'いとう　さち', 'なかむら　りく', 'おがわ　ゆう', 'もり　かなえ', 'よしだ　まこと', 'きのした　はる', 'あべ　しおり', 'みやた　そう'];
 const INO = [0, 1].map(() => ({ on: false, f: 0, x: 0, z: 0, yaw: 0, path: [], t: 0, re: 0, wait: 0, look: 0, at: 0, un: 0, fl: 0, step: 0, d: 99, door: null, m: null }));
-let killer = null, inoCut = false, humT = 0, slamT = 0, hideT = 0, batW = -1;
+let met = !!load('yoru-gakkou-met'), killer = null, inoCut = false, humT = 0, slamT = 0, hideT = 0, batW = -1;
 function nightSpots(sp, setF) {
   SLOT.forEach(([x, y, z, f], i) => { setF(f); const s = sp(x, y, z, '', () => { busy = { t: 0, d: 1.1, x: P.x, z: P.z, done: () => take(i) }; sfx('search'); }, { night: 1, gone: () => !S.slots?.[i] });
     s.mesh = W.mk(new THREE.BoxGeometry(1, 1, 1), 0xf4f0e2, x, y + .01, z, .13, .012, .07, W.groups[f], { emissive: 0x2a2822 }); s.mesh.rotation.y = i * 1.7; s.mesh.visible = false; SLOT[i].s = s; });
@@ -585,7 +586,7 @@ function nightNext() {
   nightSet(n + 1); nightGo([...a, `第${KAN(n + 1)}夜`, ...curseLines()]);
 }
 const RANK = [[7, '夜の先生'], [5, '宿直当番'], [3, '夜の日直'], [2, '居残り常連'], [1, '夜ふかし'], [0, 'ねぼすけ']];
-function nightOver() { const n = S.night - 1, r = nrec(); try { localStorage.removeItem(KEY3); } catch {} $('overt').textContent = `第${KAN(S.night)}夜で、つかまった。\n生きのびた夜：${n}　　集めた名札：${S.tags}枚\n称号「${RANK.find(k => n >= k[0])[1]}」　　最高記録：${r.best}夜`; }
+function nightOver() { const n = S.night - 1, r = nrec(); try { localStorage.removeItem(KEY3); } catch {} $('overt').textContent = `第${KAN(S.night)}夜で、つかまった。\n生きのびた夜：${n}　　集めた名札：${S.tags}枚\n称号「${RANK.find(k => n >= k[0])[1]}」　　最高記録：${r.best}夜${killer ? `\n……いま、${nowTxt()}。うしろは、見た？` : ''}`; }
 function nightList() { const d = $('list'); d.replaceChildren(); d.onclick = null; for (const t of ['【いのこり】\n見ているあいだは動けない。見つめ続けると消える。', ...curseLines()]) { const p = document.createElement('p'); p.style.cssText = 'margin:0 0 10px;white-space:pre-line'; p.textContent = t; d.append(p); } }
 const nightSave = () => { const s = load(KEY3); return s && s.night && !s.dead && s.slots && Array.isArray(s.curse) ? s : null; };
 function nightTitle() { const b = nrec().best; $('bNight').textContent = b ? `終わらない夜　最高${b}夜` : '終わらない夜'; }
@@ -597,6 +598,32 @@ const DNOTE = ['', '', '', '先生のほかに、もうひとり。', '先生の
 $('bNightNew').onclick = nightNew; $('bNightCont').onclick = () => { const s = nightSave(); if (!s) return; S = s; tally('start'); nightGo([`第${KAN(S.night)}夜`, ...curseLines()]); };
 // ---- ライトの電池。切れても、足もとだけは見える ----
 const power = () => !S.night ? 1 : S.bat <= 0 ? .22 : S.bat < .15 ? .45 + S.bat * 3.6 : 1;
+// ---- まぼろし：つかまえには来ないが、いちばん近くに出る ----
+// back=ふり返ると真後ろにいる　ceil=廊下の天井からぶら下がる　pause=休んでいる画面のむこうに立つ
+const PH = { kind: '', t: 30, k: 0, seen: 0, m: null, x: 0, z: 0, f: 0, last: '' };
+const quiet = s => { if (!AC || !ambG) return; const T = AC.currentTime; ambG.gain.cancelScheduledValues(T); ambG.gain.setTargetAtTime(0, T, .25); ambG.gain.setTargetAtTime(.22, T + s, .8); }; // 音が消える
+const phEnd = () => { PH.kind = ''; PH.seen = 0; PH.t = Math.max(16, 42 - lv() * 3) + Math.random() * 22; };
+function phStart(kind) {
+  if (kind === 'back') { const s = Math.sin(P.yaw), c = Math.cos(P.yaw), x = P.x + s * 1.25, z = P.z + c * 1.25; if (!free(at(x, z, P.f)) || !sees(P.x, P.z, x, z, true, P.f) || climb(P)) return false; Object.assign(PH, { kind, x, z, f: P.f, k: 14, seen: 0 }); quiet(5); sfx('breath', x, z, P.f); return true; }
+  const c = HALL.filter(([x, z]) => { const d = hyp(x - P.x, z - P.z); return d > 3.6 && d < 10 && inView(x, z, .8) && sees(P.x, P.z, x, z, false, P.f); }); if (!c.length || climb(P)) return false; const [x, z] = pick1(c); Object.assign(PH, { kind, x, z, f: P.f, k: 9, seen: 0 }); quiet(4); return true;
+}
+function phantom(dt) {
+  if (!PH.kind) { PH.t -= dt; if (PH.t > 0 || P.hide || busy || en.st === 'chase' || en.st === 'check' || INO.some(g => g.on && g.d < 9)) return; const ks = shuf(['back', 'ceil']); if (!(ks[0] !== PH.last && phStart(ks[0]) || phStart(ks[1]) || phStart(ks[0]))) PH.t = 1.5; else PH.last = PH.kind; return; }
+  const d = hyp(PH.x - P.x, PH.z - P.z), v = P.f === PH.f && P.dark <= 0 && inView(PH.x, PH.z, .75) && sees(P.x, P.z, PH.x, PH.z, true, P.f); PH.k -= dt;
+  if (PH.kind === 'back') { if (!PH.seen && d > 1.2) { const l = d || 1, x = P.x + (PH.x - P.x) / l * 1.15, z = P.z + (PH.z - P.z) / l * 1.15; if (free(at(x, z, P.f)) && P.f === PH.f) { PH.x = x; PH.z = z; } else return phEnd(); } // 歩いても、ぴったりついてくる
+    if (v && !PH.seen) { PH.seen = .001; sfx('found2'); P.jolt = 1.7; buzz([200, 40, 300]); } else if (PH.seen) { PH.seen += dt; if (PH.seen > .5) { P.dark = .9; sfx('whisper'); return phEnd(); } } }
+  else { if (v && !PH.seen) { PH.seen = .001; sfx('sting'); P.jolt = .8; } else if (PH.seen) PH.seen += dt; if (PH.seen > 1.6 || PH.seen && d < 2.8) { P.dark = 1.1; P.jolt = 1; sfx('giggle', P.x + Math.sin(P.yaw) * 2, P.z + Math.cos(P.yaw) * 2, P.f); return phEnd(); } }
+  if (PH.k <= 0 || P.hide || P.f !== PH.f) phEnd();
+}
+function drawPh() {
+  const m = PH.m, pz = lv() && mode === 'play' && modal === 'mPause' && !co && !P.hide && !PH.kind; PH.p = pz ? (PH.p || 0) + 1 : 0;
+  if (pz) { if (PH.p < 240) return m.g.visible = false; const r = Math.max(.8, 1.9 - (PH.p - 240) / 420), ya = P.yaw + .8, x = P.x - Math.sin(ya) * r, z = P.z - Math.cos(ya) * r; m.g.visible = sees(P.x, P.z, x, z, true, P.f) && !climb(P); m.g.position.set(x, P.f * W.FH + .2, z); m.g.rotation.set(0, Math.atan2(P.x - x, P.z - z), 0); return m.pose(r, 0); } // 休んでいるあいだに、すこしずつ寄ってくる
+  m.g.visible = !!PH.kind && mode === 'play' && P.f === PH.f; if (!m.g.visible) return; const a = Math.atan2(P.x - PH.x, P.z - PH.z), up = PH.kind === 'ceil'; m.g.position.set(PH.x, PH.f * W.FH + (up ? 2.97 : P.eye - 1.27), PH.z); m.g.rotation.order = 'YXZ'; m.g.rotation.set(0, a, up ? Math.PI : 0); m.pose(up ? 3 : 1, 0); if (up) m.head.rotation.z = Math.sin(tm * 1.3) * .5; else { m.head.rotation.x = -.05; m.body.rotation.x = 0; }
+}
+// 遊んでいる、本当の時刻を言ってくる
+const nowTxt = () => { const d = new Date(), h = d.getHours(); return `${h < 5 ? '夜中の' : h < 11 ? '朝の' : h < 17 ? '昼の' : '夜の'}${h % 12 || 12}時${d.getMinutes() ? d.getMinutes() + '分' : ''}`; };
+const CREEP = [() => `「いま　${nowTxt()}だね」`, () => new Date().getHours() < 5 || new Date().getHours() > 20 ? '「まだ　ねないの？」' : '「よるに　なったら　いくね」', () => '「がめんの　そとも　みえてるよ」', () => '「いま　うしろ　みた？」', () => '「へやの　ドア　ちゃんと　しめた？」', () => '「ねたら　となりに　いるね」'];
+let creepT = 50, creepI = 0;
 // ---- いのこり ----
 const gapI = g => hyp(P.x - g.x, P.z - g.z) + Math.max(0, Math.abs(levelOf(P) - levelOf(g)) - .9) * 3;
 function watched(g) { // 画面に入っていて、明かりが届いているか
@@ -622,16 +649,17 @@ function inoTick(g, dt) {
     return;
   }
   g.un += dt; g.look = Math.max(0, g.look - dt * .25); if (g.un < .2) return; if (en.st === 'chase' && lv() < 3) return; // はじめの夜は、二人いっぺんには来ない
-  if (P.hide && d < 1.7) { g.yaw = Math.atan2(P.x - g.x, P.z - g.z); if (!g.at) { sfx('giggle', g.x, g.z, g.f); say('……すきまの向こうに、立っている。'); } g.at += dt; if (g.at > 4.5) { g.at = 0; inoGone(g); } return; }
+  if (P.hide && d < 1.7) { const q = P.hide; g.x += (q.x + q.dx * .98 - g.x) * Math.min(1, dt * 1.5); g.z += (q.z + q.dz * .98 - g.z) * Math.min(1, dt * 1.5); g.yaw = Math.atan2(P.x - g.x, P.z - g.z); if (!g.at) { sfx('giggle', g.x, g.z, g.f); say('……すきまの向こうに、立っている。'); } g.at += dt; if (g.at > 4.5) { g.at = 0; inoGone(g); } return; }
   g.at = 0; if (g.door) { g.wait -= dt; if (g.wait > 0) return; const n = P.noise; toggle(g.door, true); P.noise = n; g.door = null; }
   if (d < .95 && g.un > .4 && !P.hide && seesE(g, P)) return inoGot(g);
   g.re -= dt; if (g.re <= 0) { g.re = .5; const h = P.hide; g.path = findPath(g.x, g.z, g.f, h ? h.x + h.dx * 1.2 : P.x, h ? h.z + h.dz * 1.2 : P.z, P.f); if (!g.path.length && d > 1.6 && !h) return inoGone(g, 5); }
   const sp = Math.min(2.55, 1.6 + lv() * .12) * (S.items.exit ? 1.15 : 1), m = g.path.length ? inoMove(g, sp * dt) : d < 1.6 && !P.hide && seesE(g, P, true) ? (() => { const k = Math.min(sp * dt, d - .5), ox = P.x - g.x, oz = P.z - g.z, l = hyp(ox, oz) || 1; g.x += ox / l * k; g.z += oz / l * k; return k; })() : 0;
   g.yaw += angd(g.yaw, Math.atan2(P.x - g.x, P.z - g.z)) * Math.min(1, dt * 8); g.step -= m; if (g.step <= 0 && m) { g.step = .55; sfx('peta', g.x, g.z, g.f); }
 }
-function inoGot(g) { if (S.items.omamori) { S.items.omamori = 0; inoGone(g, 22); return gotMe('omamori'); } killer = g; gotMe('down'); }
+function inoGot(g) { if (S.items.omamori) { S.items.omamori = 0; inoGone(g, 22); return gotMe('omamori'); } killer = g; met = true; store('yoru-gakkou-met', 1); gotMe('down'); }
 function haunt(dt) {
   if (P.dark <= 0) inoCut = false; if (!S.f.awake || P.down || modal) return; if (S.night) night(dt);
+  phantom(dt);
   // 先客：長く隠れていると、押し出される
   if (P.hide && cur('full')) { const o = hideT; hideT += dt; if (o < 3.5 && hideT >= 3.5) { sfx('breath', P.x, P.z, P.f); say('……すぐ横で、だれかが息をしている。'); } if (hideT > 8) { hideT = 0; hide(); sfx('bang', P.x, P.z, P.f); sfx('whisper'); P.jolt = 1.2; P.noise = 10; buzz([80, 40, 200]); say('「ここ　ぼくの」', 1); } } else hideT = Math.max(0, hideT - dt * .5);
   if (cur('slam')) { slamT -= dt; if (slamT <= 0) { slamT = 8 + Math.random() * 8; const c = W.doors.filter(d => d.open && d.f === P.f && hyp(d.x - P.x, d.z - P.z) > 1.3 && hyp(d.x - P.x, d.z - P.z) < 13 && hyp(d.x - en.x, d.z - en.z) > 1.2); if (c.length) { const d = pick1(c); d.open = false; sfx('bang', d.x, d.z, d.f); P.noise = Math.max(P.noise, 11); P.jolt = .5; } } }
@@ -642,7 +670,7 @@ function night(dt) {
   // 名札の鼻歌。いちばん近いものから聞こえる
   humT -= dt; if (humT <= 0) { humT = 5.5 + Math.random() * 2; const g = INO.find(g => g.on && g.f === P.f && g.un > 0), t = leftTags(P.f).map(i => SLOT[i]).sort((a, b) => hyp(a[0] - P.x, a[2] - P.z) - hyp(b[0] - P.x, b[2] - P.z))[0]; if (cur('lure') && g && Math.random() < .45) sfx('hum', g.x, g.z, g.f); else if (t) sfx('hum', t[0], t[2], t[3]); }
 }
-function drawIno(near) { for (const g of INO) { const on = g.on && mode === 'play' && (g.f === P.f || Math.abs(g.f - P.f) === 1 && near && shaftOf(g.x) > 0); g.m.g.visible = on; if (!on) continue; g.m.g.position.set(g.x, levelOf(g), g.z); g.m.g.rotation.y = g.yaw; if (g.un > 0 || g.look < .05 || inoCut) g.m.pose(g.d, g.step); } }
+function drawIno(near) { for (const g of INO) { const on = g.on && mode === 'play' && (g.f === P.f || Math.abs(g.f - P.f) === 1 && near && shaftOf(g.x) > 0); g.m.g.visible = on; if (!on) continue; g.m.g.position.set(g.x, levelOf(g) + (P.hide && g.at ? .25 : 0), g.z); g.m.g.rotation.y = g.yaw; if (g.un > 0 || g.look < .05 || inoCut) g.m.pose(g.d, g.step); } }
 function faceIno(py) { // つかまった時：目の前に顔がある
   const m = killer.m, k = Math.min(1, en.ct / .12), r = 1.1 - .75 * k, sh = .02 * (en.ct < 1.2 ? 1 : 0); m.pose(0, 0); m.body.rotation.x = 0; m.head.rotation.z = -.35 + (Math.random() - .5) * .22; m.hang.rotation.z = -m.head.rotation.z * .75; m.g.visible = true; sen.g.visible = false; $('hud').hidden = true; m.g.position.set(P.x - Math.sin(P.yaw) * r, py + P.eye - m.headY + .035, P.z - Math.cos(P.yaw) * r); m.g.rotation.y = P.yaw; cam.rotation.set((Math.random() - .5) * sh * 3, P.yaw + (Math.random() - .5) * sh * 3, (Math.random() - .5) * sh * 6); spot.intensity = 1.5;
 }
@@ -690,6 +718,7 @@ function update(dt) {
     if (!P.hide && mv > .02) { const sp = (P.crouch ? 1.35 : rn ? 4.3 : 2.45) * (climb(P) ? .85 : 1), oz = P.z, of = P.f, s = Math.sin(P.yaw), c = Math.cos(P.yaw); P.x += (mx * c + mz * s) * sp * dt; P.z += (-mx * s + mz * c) * sp * dt; collide(P, .26); crossed(P, oz); if (of !== P.f) S.night ? hud() : $('fl').textContent = FL(P.f); P.walk += dt; P.still = 0; const o = P.bob; P.bob += dt * mv * (rn ? 11.5 : P.crouch ? 5 : 7.6); if (Math.floor(o / Math.PI) !== Math.floor(P.bob / Math.PI)) { sfx('step', P.crouch ? .06 : rn ? .7 : .28); if (rn) P.noise = Math.max(P.noise, 9); } } else { P.still = (P.still || 0) + dt; if (P.still > .12 && P.walk) { if (P.walk > 2.5 && !P.hide && en.st !== 'chase' && Math.random() < .14) ev.echo = .3; P.walk = 0; } }
     P.eye += ((P.down ? .5 : P.hide ? 1.5 : P.crouch ? .92 : 1.55) - P.eye) * Math.min(1, dt * 9);
     if (busy) { busy.t += dt; $('hold').hidden = false; $('hold').firstElementChild.style.width = busy.t / busy.d * 100 + '%'; if (hyp(P.x - busy.x, P.z - busy.z) > .5) { busy = null; say('手をはなしてしまった。'); } else if (busy.t >= busy.d) { const b = busy; busy = null; b.done(); } } else $('hold').hidden = true;
+    if (lv() && S.f.awake && en.st !== 'chase' && !modal && (creepT -= dt) <= 0) { creepT = 65 + Math.random() * 50; if (!sayQ.length && sayT <= 0) { sfx('whisper'); say(CREEP[creepI++ % CREEP.length](), 1); } }
     guide(dt); if (lv()) haunt(dt); $('bat').hidden = !S.night;
     if (mode !== 'play') return;
     if (mode === 'play' && !modal) { focus = busy ? null : findFocus(); $('act').hidden = !focus; if (focus) { const n = nameOf(focus); if ($('act').dataset.n !== n) { $('act').dataset.n = n; $('act').innerHTML = '<b>E</b>'; $('act').append(n); } } }
@@ -711,15 +740,15 @@ function update(dt) {
   if (mode === 'caught' && co && en.ct + dt > 1.6) coDown(); else if (mode === 'caught') { en.ct += dt; const f = Math.min(1, en.ct / .16); $('red').style.opacity = f * .6; if (en.ct > 1.15) $('fade').style.cssText = 'transition:opacity .25s;opacity:1'; if (en.ct > 1.6) over(); }
 }
 function draw() {
-  const menu = mode === 'title' || mode === 'load'; if (menu) for (const g of INO) if (g.m) g.m.g.visible = false; const F = menu ? 1 : P.f, near = !menu && (P.x > 43 || P.x < 2), py = menu ? 0 : levelOf(P); W.groups.forEach((g, f) => { g.visible = f === 3 || f === F || near && Math.abs(f - F) === 1; });
+  const menu = mode === 'title' || mode === 'load'; if (menu) for (const g of [...INO, PH]) if (g.m) g.m.g.visible = false; const F = menu ? 1 : P.f, near = !menu && (P.x > 43 || P.x < 2), py = menu ? 0 : levelOf(P); W.groups.forEach((g, f) => { g.visible = f === 3 || f === F || near && Math.abs(f - F) === 1; });
   for (const d of W.doors) d.mesh.position.x = d.x - 1.14 * d.k * (d.x % 1 ? 1 : 1), d.mesh.position.z = d.z + d.side * (.02 + .13 * Math.min(1, d.k * 3));
   const b = Math.sin(P.bob * 1) * .028; let glx = P.x, glz = P.z;
-  if (mode === 'title' || mode === 'load') { glx = 30; glz = 9.5; cam.position.set(33.4 + Math.sin(tm * .2) * .15, W.FH + 1.45, 9.75); cam.rotation.set(.02, Math.PI / 2 + .1 + Math.sin(tm * .16) * .035, 0); sen.g.visible = true; sen.g.position.set(27.6, W.FH, 9.25); sen.g.rotation.y = Math.PI / 2; sen.pose(tm, 0, false); spot.intensity = 1.1; }
+  if (mode === 'title' || mode === 'load') { glx = 30; glz = 9.5; cam.position.set(33.4 + Math.sin(tm * .2) * .15, W.FH + 1.45, 9.75); cam.rotation.set(.02, Math.PI / 2 + .1 + Math.sin(tm * .16) * .035, 0); sen.g.visible = true; sen.g.position.set(27.6, W.FH, 9.25); sen.g.rotation.y = Math.PI / 2; sen.pose(tm, 0, false); spot.intensity = 1.1; if (met && PH.m) { const c = tm % 23; if (c > 15 && c < 22.6) { const near = c > 22.3; PH.m.g.visible = true; sen.g.visible = false; PH.m.g.position.set(near ? 32.6 : 29.6, W.FH + (near ? .2 : 0), near ? 9.7 : 9.5); PH.m.g.rotation.set(0, Math.PI / 2, 0); PH.m.pose(near ? 1 : 5, 0); } } }
   else {
     cam.position.set(P.x + Math.cos(P.yaw) * b * .5, py + P.eye + Math.abs(b), P.z - Math.sin(P.yaw) * b * .5); const j = P.jolt * .035; cam.rotation.set(P.pitch + (Math.random() - .5) * j, P.yaw + (Math.random() - .5) * j, (Math.random() - .5) * j * 1.6);
     const fv = baseFov - Math.min(1, P.jolt) * 9; if (Math.abs(cam.fov - fv) > .05) { cam.fov = fv; cam.updateProjectionMatrix(); }
     const gd = en.st === 'off' ? 99 : gap(), fl = P.dark > 0 ? (P.dark < .5 && Math.random() < .5 && !inoCut ? .7 : .03) : en.st === 'chase' ? (Math.random() < .12 ? .25 : 1) : gd < 9 && Math.random() < .16 * (1 - gd / 9) ? .2 : 1; // 先生が近いと明かりがちらつく
-    spot.intensity = P.light && !P.hide ? 1.9 * fl * power() : 0; drawIno(near);
+    spot.intensity = P.light && !P.hide ? 1.9 * fl * power() : 0; drawIno(near); drawPh();
     if (co && !boss()) ease(en, .07); else { en.vx = en.x; en.vz = en.z; en.vy = levelOf(en); en.vyaw = en.yaw; } const on = en.st !== 'off' && (en.f === P.f || Math.abs(en.f - P.f) === 1 && near && shaftOf(en.x) > 0); sen.g.visible = on; if (on) { sen.g.position.set(en.vx, en.vy, en.vz); sen.g.rotation.y = en.vyaw; sen.pose(tm, en.mv || 0, en.st === 'chase' && !en.stun && mode !== 'cut' && mode !== 'letter'); if (en.st === 'check' && !en.path.length) { const k = Math.min(1, en.look * .8); sen.g.position.y -= .62 * k; sen.head.rotation.z = .2 + Math.sin(tm * .9) * .3; } }
     if (killer && (mode === 'caught' || mode === 'over')) faceIno(py); else if (mode === 'caught' || mode === 'over') { const fxx = -Math.sin(P.yaw), fzz = -Math.cos(P.yaw), k = Math.min(1, en.ct / .13), r = 1.25 - .72 * k, sh = .018 * (en.ct < 1.2 ? 1 : 0); sen.pose(tm, 0, true); sen.body.rotation.x = 0; sen.head.rotation.x = 0; sen.mouth.scale.set(.036, .012 + .062 * k, .034); sen.mouth.position.y = -.088 - sen.mouth.scale.y * .55; sen.head.rotation.z = .12 + (Math.random() - .5) * .1; $('hud').hidden = true; sen.g.position.set(P.x + fxx * r, py + P.eye - 2.17, P.z + fzz * r); sen.g.rotation.y = P.yaw; cam.rotation.set((Math.random() - .5) * sh * 3, P.yaw + (Math.random() - .5) * sh * 3, (Math.random() - .5) * sh * 6); spot.intensity = .3; }
     if (mode === 'letter' || mode === 'cut') { const a = Math.atan2(en.x - P.x, en.z - P.z) + Math.PI; P.yaw += angd(P.yaw, a) * .1; P.pitch += (.16 - P.pitch) * .1; }
@@ -740,6 +769,6 @@ function loop(t) { requestAnimationFrame(loop); const raw = (t - frameT) / 1000;
   try { await Promise.race([Promise.all(['700 40px "Zen Kaku Gothic New"', '600 40px "Klee One"', '400 40px "Zen Antique"'].map(f => document.fonts.load(f, '夜の学校年月日理科室音楽保健美術図書放送倉庫校長職員昇降口非常口黒板下時刻'))), new Promise(r => setTimeout(r, 3500))]); } catch {}
   try { S = fresh(1); init3d(); } catch (e) { console.error(e); L.textContent = 'この端末では3D表示（WebGL）が使えないため、遊べません。別のブラウザで開いてみてください。'; return; }
   title(); const inv = /^#r=(\d{5})$/.exec(location.hash)?.[1]; if (inv) room('link', inv);
-  if (window.__TEST) window.__TEST = { INO, SLOT, night: { nightNew, nightNext, inoPut, watched, lay, night }, load, KEY, KEY3, REC, Q, co: () => co, boss, hud, placeMe, say: () => $('say').textContent, S: () => S, P, en, W, update, draw, start, interact, findPath, stNext, press, dial, close, caught, ending, note, map, list, keys, sees, mode: () => mode, modal: () => modal, focus: () => focus, cellOf, free, at, crossed, WAY, EV, ev, events, sfx, audio, fx, seesE, gap, hide, spawn, useDoor, audioOut: () => [AC, out], setMode: m => mode = m, setS: s => (S = s, hud()) }; else requestAnimationFrame(loop);
+  if (window.__TEST) window.__TEST = { PH, phStart, CREEP, INO, SLOT, night: { nightNew, nightNext, inoPut, watched, lay, night }, load, KEY, KEY3, REC, Q, co: () => co, boss, hud, placeMe, say: () => $('say').textContent, S: () => S, P, en, W, update, draw, start, interact, findPath, stNext, press, dial, close, caught, ending, note, map, list, keys, sees, mode: () => mode, modal: () => modal, focus: () => focus, cellOf, free, at, crossed, WAY, EV, ev, events, sfx, audio, fx, seesE, gap, hide, spawn, useDoor, audioOut: () => [AC, out], setMode: m => mode = m, setS: s => (S = s, hud()) }; else requestAnimationFrame(loop);
 })();
 }
