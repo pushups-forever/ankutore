@@ -18,6 +18,7 @@ const NOTES = {
   memo: ['職員室のメモ', '鍵箱の番号について\n\n黒田先生が亡くなってからも、\n番号は先生が決めたままにしてあります。\n\n「あの子がいなくなった日」の4けたです。\n　（例：4月1日なら 0401）'],
   duty: ['黒田先生の手帳', '見回りの心得\n\n一、三階から一階まで、階段も見ること。\n一、走る音は、上の階にも下の階にも\n　　よくひびく。\n一、隠れている子は、戸をたたけば\n　　息をのむ。\n一、明かりがちらついたら、近くにいる。\n\n　……わたしの、ことだ。'],
   lost: ['生徒の書きのこし', 'あしおとが とまったら\nふりむかないで\n\nうえのかいで はしってるのは\nせんせいじゃない'],
+  roster: ['2年B組　名簿', '四十人の組のはずなのに、\n四十一番がある。\n\n　四十　　わたなべ　ゆきお\n　四十一　■■■　■■（女）\n\nどの先生に聞いても、知らないと言う。\nでも、小さな女の子を見た生徒はいる。\n\n　※ 出席で、呼ばないこと。\n　　呼ばれるのを、待っているから。'],
   letter: ['封の切られていない手紙', '黒田先生へ\n\nあの夜、わたしは窓から帰りました。\n家族で急に町を出ることになって、\nだれにも言えませんでした。\n\nわたしは元気です。\nもう、探さなくて大丈夫です。\nいつか子どもができたら、\n先生の学校に通わせたいです。\n\n　　　　　　　　　　　水無瀬 灯'] };
 const KEYN = { sci: '理科室の鍵', mus: '音楽室の鍵', sta: '職員室の鍵', pri: '校長室の鍵', exit: '昇降口の鍵', heart: '心臓の模型', omamori: '古いお守り', letter: '先生への手紙' };
 const LOCKN = { sci: '理科室', mus: '音楽室', sta: '職員室', pri: '校長室' }, FL = f => `${f + 1}階`;
@@ -215,7 +216,7 @@ function makeSpots() {
   rd('news', 33.4, .76, 6.2, '新聞の切り抜きを読む'); hunt('li', 28.7, 1.05, 5, 'カウンターを調べる', '貸出カード。最後の名前は「水無瀬 灯」。返却日は、空白。');
   hunt('pc', 28.55, .95, 15, 'ついている画面を見る', '電源コードは、抜けている。');
   F = 0; sp(35.6, 1, 11.65, '古い棚を調べる', () => { S.seen.st = 1; sfx('search'); gain('omamori', '古いお守りを見つけた。一度だけ、守ってくれそうな気がする。'); }, { key: 1, gone: () => S.seen.st });
-  rd('duty', 6.05, .45, 14.62, '机の上の手帳を読む'); hunt('hm', 2.5, .9, 2.45, '包丁を数える', '……5本しかない。'); hunt('gy', 12.1, 1.65, 4, '演台を調べる', '卒業生の名簿。ひとりだけ、呼ばれなかった名前がある。');
+  rd('duty', 6.05, .45, 14.62, '机の上の手帳を読む'); hunt('hm', 2.5, .9, 2.45, '包丁を数える', '……5本しかない。'); rd('roster', 12.1, 1.65, 4, '演台の名簿を読む', () => say('ひとりだけ、呼ばれなかった名前がある。'));
   F = 2; // 音楽室・職員室・校長室
   sp(4.5, .8, 25.4, 'ピアノを弾く', () => { if (S.f.piano) return say('もう、ピアノは鳴らない。'); played.length = 0; $('played').textContent = '四つの音を弾く'; open('mPiano'); }, { key: 1, gone: () => S.f.piano });
   F = 0; rd('memo', 23.1, .95, 25.1, '机のメモを読む');
@@ -325,7 +326,7 @@ function start(cont, made) {
   cont ? go() : story(['5時間目、古典。', '先生の声が、だんだん遠くなって——', '…………', ...(co ? ['「……ねえ、起きて」'] : []), ...(lv() ? [...INTRO, `${DNAME[S.diff]}　今夜の怪異`, ...curseLines()] : [])], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-9';
+const BUILD = 'yoru-10';
 const tally = k => { try { Count[k](); } catch {} }; // 人数をかぞえる。読みこめなくてもゲームは止めない
 const freshen = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = /yoru-\d+/.exec(t)?.[0]; if (v && v !== BUILD && mode === 'title' && !co && modal !== 'mRoom' && sessionStorage.getItem('yoru-re') !== v) { sessionStorage.setItem('yoru-re', v); location.reload(); } }).catch(() => {});
 function title() { leaveCo(); freshen(); mode = 'title'; S = S || fresh(1); modal && ($(modal).hidden = true); modal = null; $('hud').hidden = true; show('title'); nightTitle(); $('red').style.opacity = 0; $('slit').style.opacity = 0; $('fade').style.cssText = ''; document.body.classList.remove('shut'); const s = load(KEY); $('bCont').hidden = !(s && s.f && (s.notes.length || Object.keys(s.f).length) && !s.done); for (const d of W.doors) { d.open = ['f7', 'd7'].includes(d.id); d.k = d.open ? 1 : 0; } if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); if (document.pointerLockElement) document.exitPointerLock(); }
@@ -343,7 +344,7 @@ $('bNoteX').onclick = close; document.querySelectorAll('[data-x]').forEach(b => 
 $('bPause').onclick = () => mode === 'play' && !modal && open('mPause'); $('bMap').onclick = () => mode === 'play' && !modal && map(); $('bNotes').onclick = () => mode === 'play' && !modal && list();
 $('ctl').textContent = touch ? '左の丸：移動／右側をなぞる：見まわす／緑のボタン：調べる。走ると足音でばれます。しゃがむと見つかりにくくなります。' : 'WASD：移動／マウス・左右キー：見まわす／E・クリック：調べる／Shift：走る／C：しゃがむ／F：ライト／M：地図／N：記録。走ると足音でばれます。しゃがむと窓の下に隠れられます。';
 for (const [id, k] of [['rB', 'b'], ['rS', 's'], ['rV', 'v']]) { $(id).value = opt[k]; $(id).oninput = e => { opt[k] = +e.target.value; store(SET, opt); if (out) out.gain.value = opt.v; }; }
-function list() { $('mList').querySelector('h2').textContent = S.night ? '今夜の怪異' : '見つけた記録'; if (S.night) { nightList(); return open('mList'); } $('list').innerHTML = (lv() ? `<p style="margin:0 0 10px;white-space:pre-line">${['【いのこり】　見ているあいだは動けない', ...curseLines()].join('\n')}</p>` : '') + Object.keys(NOTES).map(k => S.notes.includes(k) ? `<button class="go sub" style="margin:0 0 6px" data-k="${k}">${NOTES[k][0]}</button>` : `<p style="margin:0 0 6px;color:var(--dim);padding:6px 20px">？？？</p>`).join(''); $('list').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { close(); note(b.dataset.k); } }; open('mList'); }
+function list() { $('mList').querySelector('h2').textContent = S.night ? '今夜の怪異' : '見つけた記録'; if (S.night) { nightList(); return open('mList'); } $('list').innerHTML = (lv() ? `<p style="margin:0 0 10px;white-space:pre-line">${['【いのこり　名簿の四十一番】\n見ているあいだは動けない。', ...curseLines()].join('\n')}</p>` : '') + Object.keys(NOTES).map(k => S.notes.includes(k) ? `<button class="go sub" style="margin:0 0 6px" data-k="${k}">${NOTES[k][0]}</button>` : `<p style="margin:0 0 6px;color:var(--dim);padding:6px 20px">？？？</p>`).join(''); $('list').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { close(); note(b.dataset.k); } }; open('mList'); }
 let mapF = 0;
 function map() { if (cur('map')) { sfx('paper'); return say('地図は、まっ黒に塗りつぶされている。'); } open('mMap'); drawMap(P.f); }
 $('mapf').onclick = e => { const b = e.target.closest('button'); if (b) drawMap(+b.dataset.f); };
@@ -564,7 +565,9 @@ function nightExit() {
 }
 // 本編の「まじ怖い」「やばい」にも、いのこりと怪異が出る
 const setCurse = s => { if (s.diff === 3) s.curse = shuf(['mute', 'full', 'slam']).slice(0, 1); if (s.diff === 4) s.curse = ['two', ...shuf(['mute', 'full', 'slam', 'map']).slice(0, 2)]; return s; };
-const INTRO = ['上の階を走っていたのは、\n先生じゃない。', '「いのこり」は、\n見られているあいだ、動けない。', 'ライトを当てて見つめれば、やがて消える。\nでも、明かりがまたたくたびに——'];
+// 夜をこえるたびに、名簿のつづきが読める
+const ROSTER = ['名簿が、床に落ちている。\n\n四十一番の名前だけ、黒くぬりつぶされている。', '名簿の余白に、先生の字。\n\n「朝の出席では、四十人。\n　帰りには、四十一人いる」', '名簿にはさまれた、集合写真。\n\nうしろの列の小さな女の子だけ、\nどの写真でも、こちらを見ている。', '名簿の余白に、子どもの字。\n\n「わたしも　よんで」', '名簿の四十一番。\n\n出席の丸が、今日の日付までついている。', '名簿のいちばん下。線が一本、引いてある。\n\n　四十二　＿＿＿＿＿＿'];
+const INTRO = ['上の階を走っていたのは、\n先生じゃない。', '2年B組は、四十人。\nなのに名簿には、四十一番がいる。', 'だれも知らない、小さな女の子。\nまだ、教室にのこっている。', '「いのこり」は、\n見られているあいだ、動けない。', 'ライトを当てて見つめれば、やがて消える。\nでも、明かりがまたたくたびに——'];
 const inoReset = t => INO.forEach((g, i) => { g.on = false; g.look = g.at = 0; g.door = null; g.t = t + i * 18; });
 // ---- 夜のはじまりと終わり ----
 const nrec = () => ({ best: 0, runs: 0, ...(load(REC) || {}) });
@@ -582,12 +585,12 @@ function nightNew() {
   nightGo(r.runs ? ['第一夜'] : ['目を開けると、また同じ席。\n時計は、2時22分で止まっている。', ...INTRO, '第一夜']); store(REC, { ...r, runs: r.runs + 1 });
 }
 function nightNext() {
-  const n = S.night, r = nrec(); if (n > r.best) store(REC, { ...r, best: n }); sfx('warm'); const a = n === 7 ? ['七つめの名札を、釘にかけた。', '校庭のむこうで、だれかが手をふっている。\nひとり、ふたり……七人。', '「ありがとう。もう　かえるね」', '門は、開いていた。\nなのに、足が、校舎のほうへ歩いていく。', '……まだ、のこっている子がいる。'] : [`扉を開けた。\n冷たい風。校庭。門。`, '……目を開けると、また教室にいた。'];
+  const n = S.night, r = nrec(); if (n > r.best) store(REC, { ...r, best: n }); sfx('warm'); const a = n === 7 ? ['名簿を、開いた。', '声に出して、呼んでみる。\n「……四十一番」', '「はい」\n\nすぐ、うしろで。', '「やっと　よんでくれた」\n「こんどは　わたしが　よぶね」', '四十二番に、名前が書いてある。\n\n……自分の字だった。'] : [`扉を開けた。\n冷たい風。校庭。門。`, '……目を開けると、また教室にいた。', ...(ROSTER[n - 1] ? [ROSTER[n - 1]] : [])];
   nightSet(n + 1); nightGo([...a, `第${KAN(n + 1)}夜`, ...curseLines()]);
 }
 const RANK = [[7, '夜の先生'], [5, '宿直当番'], [3, '夜の日直'], [2, '居残り常連'], [1, '夜ふかし'], [0, 'ねぼすけ']];
-function nightOver() { const n = S.night - 1, r = nrec(); try { localStorage.removeItem(KEY3); } catch {} $('overt').textContent = `第${KAN(S.night)}夜で、つかまった。\n生きのびた夜：${n}　　集めた名札：${S.tags}枚\n称号「${RANK.find(k => n >= k[0])[1]}」　　最高記録：${r.best}夜${killer ? `\n……いま、${nowTxt()}。うしろは、見た？` : ''}`; }
-function nightList() { const d = $('list'); d.replaceChildren(); d.onclick = null; for (const t of ['【いのこり】\n見ているあいだは動けない。見つめ続けると消える。', ...curseLines()]) { const p = document.createElement('p'); p.style.cssText = 'margin:0 0 10px;white-space:pre-line'; p.textContent = t; d.append(p); } }
+function nightOver() { const n = S.night - 1, r = nrec(); try { localStorage.removeItem(KEY3); } catch {} $('overt').textContent = `第${KAN(S.night)}夜で、つかまった。\n生きのびた夜：${n}　　集めた名札：${S.tags}枚\n称号「${RANK.find(k => n >= k[0])[1]}」　　最高記録：${r.best}夜${killer ? `\n名簿の四十二番に、名前がふえた。\n……いま、${nowTxt()}。うしろは、見た？` : ''}`; }
+function nightList() { const d = $('list'); d.replaceChildren(); d.onclick = null; for (const t of ['【いのこり　名簿の四十一番】\nいるはずのない、小さな女の子。見ているあいだは動けない。見つめ続けると消える。', ...curseLines()]) { const p = document.createElement('p'); p.style.cssText = 'margin:0 0 10px;white-space:pre-line'; p.textContent = t; d.append(p); } }
 const nightSave = () => { const s = load(KEY3); return s && s.night && !s.dead && s.slots && Array.isArray(s.curse) ? s : null; };
 function nightTitle() { const b = nrec().best; $('bNight').textContent = b ? `終わらない夜　最高${b}夜` : '終わらない夜'; }
 $('bNight').onclick = () => {
@@ -617,12 +620,12 @@ function phantom(dt) {
 }
 function drawPh() {
   const m = PH.m, pz = lv() && mode === 'play' && modal === 'mPause' && !co && !P.hide && !PH.kind; PH.p = pz ? (PH.p || 0) + 1 : 0;
-  if (pz) { if (PH.p < 240) return m.g.visible = false; const r = Math.max(.8, 1.9 - (PH.p - 240) / 420), ya = P.yaw + .8, x = P.x - Math.sin(ya) * r, z = P.z - Math.cos(ya) * r; m.g.visible = sees(P.x, P.z, x, z, true, P.f) && !climb(P); m.g.position.set(x, P.f * W.FH + .2, z); m.g.rotation.set(0, Math.atan2(P.x - x, P.z - z), 0); return m.pose(r, 0); } // 休んでいるあいだに、すこしずつ寄ってくる
-  m.g.visible = !!PH.kind && mode === 'play' && P.f === PH.f; if (!m.g.visible) return; const a = Math.atan2(P.x - PH.x, P.z - PH.z), up = PH.kind === 'ceil'; m.g.position.set(PH.x, PH.f * W.FH + (up ? 2.97 : P.eye - 1.27), PH.z); m.g.rotation.order = 'YXZ'; m.g.rotation.set(0, a, up ? Math.PI : 0); m.pose(up ? 3 : 1, 0); if (up) m.head.rotation.z = Math.sin(tm * 1.3) * .5; else { m.head.rotation.x = -.05; m.body.rotation.x = 0; }
+  if (pz) { if (PH.p < 240) return m.g.visible = false; const r = Math.max(.8, 1.9 - (PH.p - 240) / 420), ya = P.yaw + .8, x = P.x - Math.sin(ya) * r, z = P.z - Math.cos(ya) * r; m.g.visible = sees(P.x, P.z, x, z, true, P.f) && !climb(P); m.g.position.set(x, P.f * W.FH + .35, z); m.g.rotation.set(0, Math.atan2(P.x - x, P.z - z), 0); return m.pose(r, 0); } // 休んでいるあいだに、すこしずつ寄ってくる
+  m.g.visible = !!PH.kind && mode === 'play' && P.f === PH.f; if (!m.g.visible) return; const a = Math.atan2(P.x - PH.x, P.z - PH.z), up = PH.kind === 'ceil'; m.g.position.set(PH.x, PH.f * W.FH + (up ? 2.97 : P.eye - m.headY), PH.z); m.g.rotation.order = 'YXZ'; m.g.rotation.set(0, a, up ? Math.PI : 0); m.pose(up ? 3 : 1, 0); if (up) m.head.rotation.z = Math.sin(tm * 1.3) * .5; else { m.head.rotation.x = -.05; m.body.rotation.x = 0; }
 }
 // 遊んでいる、本当の時刻を言ってくる
 const nowTxt = () => { const d = new Date(), h = d.getHours(); return `${h < 5 ? '夜中の' : h < 11 ? '朝の' : h < 17 ? '昼の' : '夜の'}${h % 12 || 12}時${d.getMinutes() ? d.getMinutes() + '分' : ''}`; };
-const CREEP = [() => `「いま　${nowTxt()}だね」`, () => new Date().getHours() < 5 || new Date().getHours() > 20 ? '「まだ　ねないの？」' : '「よるに　なったら　いくね」', () => '「がめんの　そとも　みえてるよ」', () => '「いま　うしろ　みた？」', () => '「へやの　ドア　ちゃんと　しめた？」', () => '「ねたら　となりに　いるね」'];
+const CREEP = [() => `「いま　${nowTxt()}だね」`, () => new Date().getHours() < 5 || new Date().getHours() > 20 ? '「まだ　ねないの？」' : '「よるに　なったら　いくね」', () => '「しゅっせき　とるよ。……ひとり　たりないね」', () => '「がめんの　そとも　みえてるよ」', () => '「いま　うしろ　みた？」', () => '「へやの　ドア　ちゃんと　しめた？」', () => '「ねたら　となりに　いるね」', () => '「よんじゅういちばん。……はい」'];
 let creepT = 50, creepI = 0;
 // ---- いのこり ----
 const gapI = g => hyp(P.x - g.x, P.z - g.z) + Math.max(0, Math.abs(levelOf(P) - levelOf(g)) - .9) * 3;
@@ -670,7 +673,7 @@ function night(dt) {
   // 名札の鼻歌。いちばん近いものから聞こえる
   humT -= dt; if (humT <= 0) { humT = 5.5 + Math.random() * 2; const g = INO.find(g => g.on && g.f === P.f && g.un > 0), t = leftTags(P.f).map(i => SLOT[i]).sort((a, b) => hyp(a[0] - P.x, a[2] - P.z) - hyp(b[0] - P.x, b[2] - P.z))[0]; if (cur('lure') && g && Math.random() < .45) sfx('hum', g.x, g.z, g.f); else if (t) sfx('hum', t[0], t[2], t[3]); }
 }
-function drawIno(near) { for (const g of INO) { const on = g.on && mode === 'play' && (g.f === P.f || Math.abs(g.f - P.f) === 1 && near && shaftOf(g.x) > 0); g.m.g.visible = on; if (!on) continue; g.m.g.position.set(g.x, levelOf(g) + (P.hide && g.at ? .25 : 0), g.z); g.m.g.rotation.y = g.yaw; if (g.un > 0 || g.look < .05 || inoCut) g.m.pose(g.d, g.step); } }
+function drawIno(near) { for (const g of INO) { const on = g.on && mode === 'play' && (g.f === P.f || Math.abs(g.f - P.f) === 1 && near && shaftOf(g.x) > 0); g.m.g.visible = on; if (!on) continue; g.m.g.position.set(g.x, levelOf(g) + (P.hide && g.at ? .4 : 0), g.z); g.m.g.rotation.y = g.yaw; if (g.un > 0 || g.look < .05 || inoCut) g.m.pose(g.d, g.step); } }
 function faceIno(py) { // つかまった時：目の前に顔がある
   const m = killer.m, k = Math.min(1, en.ct / .12), r = 1.1 - .75 * k, sh = .02 * (en.ct < 1.2 ? 1 : 0); m.pose(0, 0); m.body.rotation.x = 0; m.head.rotation.z = -.35 + (Math.random() - .5) * .22; m.hang.rotation.z = -m.head.rotation.z * .75; m.g.visible = true; sen.g.visible = false; $('hud').hidden = true; m.g.position.set(P.x - Math.sin(P.yaw) * r, py + P.eye - m.headY + .035, P.z - Math.cos(P.yaw) * r); m.g.rotation.y = P.yaw; cam.rotation.set((Math.random() - .5) * sh * 3, P.yaw + (Math.random() - .5) * sh * 3, (Math.random() - .5) * sh * 6); spot.intensity = 1.5;
 }
@@ -743,7 +746,7 @@ function draw() {
   const menu = mode === 'title' || mode === 'load'; if (menu) for (const g of [...INO, PH]) if (g.m) g.m.g.visible = false; const F = menu ? 1 : P.f, near = !menu && (P.x > 43 || P.x < 2), py = menu ? 0 : levelOf(P); W.groups.forEach((g, f) => { g.visible = f === 3 || f === F || near && Math.abs(f - F) === 1; });
   for (const d of W.doors) d.mesh.position.x = d.x - 1.14 * d.k * (d.x % 1 ? 1 : 1), d.mesh.position.z = d.z + d.side * (.02 + .13 * Math.min(1, d.k * 3));
   const b = Math.sin(P.bob * 1) * .028; let glx = P.x, glz = P.z;
-  if (mode === 'title' || mode === 'load') { glx = 30; glz = 9.5; cam.position.set(33.4 + Math.sin(tm * .2) * .15, W.FH + 1.45, 9.75); cam.rotation.set(.02, Math.PI / 2 + .1 + Math.sin(tm * .16) * .035, 0); sen.g.visible = true; sen.g.position.set(27.6, W.FH, 9.25); sen.g.rotation.y = Math.PI / 2; sen.pose(tm, 0, false); spot.intensity = 1.1; if (met && PH.m) { const c = tm % 23; if (c > 15 && c < 22.6) { const near = c > 22.3; PH.m.g.visible = true; sen.g.visible = false; PH.m.g.position.set(near ? 32.6 : 29.6, W.FH + (near ? .2 : 0), near ? 9.7 : 9.5); PH.m.g.rotation.set(0, Math.PI / 2, 0); PH.m.pose(near ? 1 : 5, 0); } } }
+  if (mode === 'title' || mode === 'load') { glx = 30; glz = 9.5; cam.position.set(33.4 + Math.sin(tm * .2) * .15, W.FH + 1.45, 9.75); cam.rotation.set(.02, Math.PI / 2 + .1 + Math.sin(tm * .16) * .035, 0); sen.g.visible = true; sen.g.position.set(27.6, W.FH, 9.25); sen.g.rotation.y = Math.PI / 2; sen.pose(tm, 0, false); spot.intensity = 1.1; if (met && PH.m) { const c = tm % 23; if (c > 15 && c < 22.6) { const near = c > 22.3; PH.m.g.visible = true; sen.g.visible = false; PH.m.g.position.set(near ? 32.6 : 29.6, W.FH + (near ? .35 : 0), near ? 9.7 : 9.5); PH.m.g.rotation.set(0, Math.PI / 2, 0); PH.m.pose(near ? 1 : 5, 0); } } }
   else {
     cam.position.set(P.x + Math.cos(P.yaw) * b * .5, py + P.eye + Math.abs(b), P.z - Math.sin(P.yaw) * b * .5); const j = P.jolt * .035; cam.rotation.set(P.pitch + (Math.random() - .5) * j, P.yaw + (Math.random() - .5) * j, (Math.random() - .5) * j * 1.6);
     const fv = baseFov - Math.min(1, P.jolt) * 9; if (Math.abs(cam.fov - fv) > .05) { cam.fov = fv; cam.updateProjectionMatrix(); }
