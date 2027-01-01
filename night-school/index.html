@@ -62,6 +62,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--exit);outline-o
 #btns button{height:64px;border-radius:32px;background:rgba(18,53,43,.75);font-size:14px;border:2px solid rgba(238,242,230,.22)}
 #btns button.on{background:var(--chalk);color:#10201a}
 .touch #say{bottom:auto;top:26%}.touch #sta{bottom:14px}
+fieldset .hot{background:#4a1512;color:#ffe3da}fieldset input:checked+.hot{background:#d8402f;color:#fff}#dnote{flex-basis:100%;min-height:1.5em;color:#ffb3a3;font-size:13px;line-height:1.5}#title fieldset{margin-bottom:8px}#title fieldset span{padding:0 11px}#title .l{max-width:420px}
+/* 終わらない夜 */
+#bNight{background:#4a1512;color:#ffe3da}#nightb p{margin:0 0 8px;font-size:15px}#nightb .rec{color:#ffb3a3;font-weight:700}#mNight .go{margin-top:8px}
+#bat{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:2px 10px;background:rgba(18,53,43,.88);border-radius:3px;font-size:13px}#bat i{width:64px;height:8px;background:rgba(238,242,230,.2)}#bat b{display:block;height:100%;background:var(--chalk)}#bat.low b{background:#ff8a75}
+#overt{white-space:pre-line}
 /* ふたりで遊ぶ */
 #bCall{visibility:hidden}.two #bCall{visibility:visible}
 #pal{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:2px 12px 2px 8px;background:rgba(60,48,12,.88);color:#ffe7a3;border-radius:4px;font-size:14px;font-weight:700}#pala{font:700 18px/1 sans-serif}#pal.bad{background:#8d231a;color:#fff}#pal.hey{background:#ffd76a;color:#1d1602}
@@ -117,7 +122,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--exit)}
 #end dl{display:grid;grid-template-columns:1fr auto;margin:18px 0;padding:14px 18px;background:rgba(5,14,16,.72);border-radius:4px}#end dd{margin:0;text-align:right}
 #load{display:grid;place-items:center;background:var(--night);font-size:17px;text-align:center;padding:24px}
 @media(max-width:600px){#title{padding:22px 18px}.card{padding:18px 14px}#dials button{width:52px}#keys button{height:120px}#tools button{min-width:44px;padding:0 9px}#goal,#items{max-width:52vw}#eye{top:70px}}
-@media(max-height:480px){#title .l>p:first-child{display:none}#title fieldset{margin-bottom:8px}.go{min-height:44px;margin-bottom:6px;font-size:16px}#title .note{display:none}.card{padding:12px 18px}.card h2{margin-bottom:6px}#roomb .code{font-size:42px}#roomb .go{margin-top:8px}#pin button{height:44px}#eye{top:8px}#btns button{height:54px}#stick{bottom:18px}#paper{line-height:28px;font-size:15px;background:var(--paper);padding:14px 20px}#paper .go{margin-top:10px}}
+@media(max-height:480px){#title{padding-top:14px;padding-bottom:14px}#title h1{font-size:min(15vw,19vh)}#title .l>p:first-child{display:none}#title fieldset{margin-bottom:8px}.go{min-height:44px;margin-bottom:6px;font-size:16px}#title .note{display:none}#title .l{max-width:450px}#title .l:has(#bNew){display:grid;grid-template-columns:1fr 1fr;column-gap:8px}#title #ver,#title fieldset{grid-column:1/-1;justify-self:start}#title .go{max-width:none}#mNight .go{margin-top:6px}#nightb p{margin-bottom:4px;font-size:14px;line-height:1.5}.card{padding:12px 18px}.card h2{margin-bottom:6px}#roomb .code{font-size:42px}#roomb .go{margin-top:8px}#pin button{height:44px}#eye{top:8px}#btns button{height:54px}#stick{bottom:18px}#paper{line-height:28px;font-size:15px;background:var(--paper);padding:14px 20px}#paper .go{margin-top:10px}}
 /* スマホの横画面用の枠。縦に持っているあいだは90度回して見せる */
 #wide{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--night)}
 @media(orientation:portrait){#wide{inset:0 auto auto 100%;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
@@ -134,7 +139,7 @@ const WIDE = self === top && matchMedia('(pointer:coarse)').matches && Math.min(
 <div id="vig" class="lay"></div><div id="red" class="lay"></div><div id="slit" class="lay"></div>
 <div id="lidT"></div><div id="lidB"></div>
 <div id="hud" class="lay" hidden>
-  <div id="fl"></div><div id="goal"></div><div id="way" hidden><i id="waya">↑</i><span id="wayt"></span></div><div id="items"></div>
+  <div id="fl"></div><div id="goal"></div><div id="way" hidden><i id="waya">↑</i><span id="wayt"></span></div><div id="items"></div><div id="bat" hidden>電池<i><b></b></i></div>
   <div id="pal" hidden><i id="pala">↑</i><span id="palt"></span></div><div id="dn" hidden><b id="dnt"></b>友達が助けに来るのを待っている</div>
   <div id="dot"></div>
   <div id="eye"><svg viewBox="0 0 52 30"><path d="M2 15Q26-9 50 15Q26 39 2 15Z" fill="none" stroke="#ff8a75" stroke-width="2.5"/><circle id="pupil" cx="26" cy="15" r="3" fill="#ff8a75"/></svg><span id="eyet"></span></div>
@@ -150,19 +155,23 @@ const WIDE = self === top && matchMedia('(pointer:coarse)').matches && Math.min(
 <div id="title" class="scr" hidden>
   <div class="l">
     <p>起きたら、誰もいなかった。</p>
-    <p id="ver">3階建て・ふたり対応版</p>
+    <p id="ver">3階建て・終わらない夜つき</p>
     <fieldset id="diff"><legend>むずかしさ</legend>
       <label><input type="radio" name="d" id="d0" value="0"><span>やさしい</span></label>
       <label><input type="radio" name="d" id="d1" value="1" checked><span>ふつう</span></label>
-      <label><input type="radio" name="d" id="d2" value="2"><span>こわい</span></label></fieldset>
+      <label><input type="radio" name="d" id="d2" value="2"><span>こわい</span></label>
+      <label><input type="radio" name="d" id="d3" value="3"><span class="hot">まじ怖い</span></label>
+      <label><input type="radio" name="d" id="d4" value="4"><span class="hot">やばい</span></label><small id="dnote"></small></fieldset>
     <button class="go" id="bNew">はじめる</button>
     <button class="go sub" id="bCont" hidden>つづきから</button>
+    <button class="go sub" id="bNight">終わらない夜</button>
     <button class="go sub" id="bTwo">ふたりで遊ぶ</button>
     <p class="note">イヤホン推奨。大きな音とびっくりする場面があります。</p>
   </div>
   <h1>夜の学校</h1>
 </div>
 <div id="story" class="scr" hidden><p></p><small>タップで次へ</small></div>
+<div id="mNight" class="scr modal" hidden><div class="card"><h2>終わらない夜</h2><div id="nightb"></div><button class="go" id="bNightNew">第一夜からはじめる</button><button class="go sub" id="bNightCont" hidden></button><button class="go sub" data-x>やめる</button></div></div>
 <div id="mRoom" class="scr modal" hidden><div class="card"><h2 id="roomh"></h2><div id="roomb"></div></div></div>
 <div id="mNote" class="scr modal" hidden><div id="paper"><h2></h2><p></p><button class="go" id="bNoteX">とじる</button></div></div>
 <div id="mBox" class="scr modal" hidden><div class="card"><h2>鍵箱のダイヤル錠</h2><div id="dials"></div><p id="boxmsg" style="text-align:center;margin:12px 0 0">4けたの番号を合わせる</p><button class="go" id="bBoxOk">開ける</button><button class="go sub" data-x>やめる</button></div></div>

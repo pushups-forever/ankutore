@@ -1,5 +1,5 @@
 // オフラインでも遊べるように保存する。ファイルを更新したら VERSION を変える。
-const VERSION = 'yoru-7';
+const VERSION = 'yoru-8';
 const FILES = ['./', 'index.html', 'world.js', 'game.js', 'three.min.js', 'net.js', 'people.js', 'peerjs.min.js', 'manifest.webmanifest', 'icon2-192.png', 'icon2-512.png', 'apple-touch-icon-2.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('yoru-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
