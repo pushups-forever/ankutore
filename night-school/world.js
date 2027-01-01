@@ -174,7 +174,7 @@ function buildWorld(scene, maxAniso) {
   // トイレ（各階）
   for (let f = 0; f < 3; f++) {
     setF(f);
-  for (let i = 0; i < 3; i++) { const x = 41 + i * 1.35; box('#8fa39b', x - .67, .1, .85, .04, 1.95, 1.7); solid(x - .67, .85, .06, 1.7, 2); box('#9db1a8', x, .1, 1.68, 1.28, 1.95, .04); solid(x, 1.68, 1.3, .08, 2); cyl('#e6e6de', x, 0, .7, .22, .4); box('#2a2f2d', x + .45, 1.0, 1.71, .05, .08, .03); spot({ kind: 'hide', x, y: 1.2, z: 1.5, dx: 0, dz: 1, name: '個室に隠れる' }); }
+  for (let i = 0; i < 3; i++) { const x = 41 + i * 1.35; box('#8fa39b', x - .67, .1, .85, .04, 1.95, 1.7); solid(x - .67, .85, .06, 1.7, 2); box('#9db1a8', x, .1, 1.68, 1.28, 1.95, .04); solid(x, 1.68, 1.3, .08, 2); cyl('#e6e6de', x, 0, .7, .22, .4); box('#2a2f2d', x + .45, 1.0, 1.71, .05, .08, .03); spot({ kind: 'hide', x, y: 1.2, z: 1.5, dx: 0, dz: 1, name: '個室に隠れる', stall: i + 1 }); }
   for (let i = 0; i < 3; i++) { box('#dcdcd2', 39.4, .7, 3.4 + i * 1.1, .5, .18, .7); cyl('#a5aeae', 39.25, .88, 3.4 + i * 1.1, .02, .2); } solid(39.4, 4.5, .5, 3, .9); pic(tex(256, 128, (g, w, h) => { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#54686a'); q.addColorStop(.5, '#1d2a2c'); q.addColorStop(1, '#41575a'); g.fillStyle = q; g.fillRect(0, 0, w, h); }), 39.12, 1.6, 4.5, 3.1, .9, Math.PI / 2);
   }
   // 放送室
@@ -184,6 +184,7 @@ function buildWorld(scene, maxAniso) {
   setF(0);
   for (const z of [12.1, 14.3]) { box('#dcded6', 19.7, .42, z, 2, .16, .95); legs('#8d9494', 19.7, z, 2, .9, .42); box('#f0f0ea', 20.4, .58, z, .42, .1, .6); solid(19.7, z, 2, .95, .6); box('#8d9494', 18.6, 0, z + .75, .03, 2.1, .03); }
   box('#aebfb8', 19.7, .5, 13.2, 2.1, 1.55, .03); solid(19.7, 13.2, 2.1, .06, 2); table(10.7, 16.5, 1, 1.8, .72); chair(11.5, 16.5, -Math.PI / 2); box('#b9c0b9', 10.4, 0, 13.4, .55, 1.9, 1.5); box('#2f4348', 10.68, .9, 13.4, .01, .85, 1.35); solid(10.4, 13.4, .55, 1.5, 1.9); for (let i = 0; i < 8; i++) cyl(['#7a5230', '#e0ddd0'][i % 2], 10.62, .95 + (i > 3) * .4, 12.95 + (i % 4) * .28, .04, .14); locker(15.4, 17.6, 'N'); table(15, 13.4, 1.5, .8, .5, '#6d8578'); box('#e6e2d4', 11, .72, 16.1, .3, .02, .4);
+  spot({ kind: 'hide', x: 19, y: .4, z: 12.1, dx: -1, dz: 0, low: 1, name: 'ベッドの下に隠れる' });
   // 美術室
   setF(2);
   table(28.6, 14.4, 2.8, 1.3); shelf(32.65, 14, .5, 3, 1.1, false, 'z'); for (let i = 0; i < 3; i++) { const z = 13 + i; cyl('#d9d5c8', 32.65, 1.1, z, .11, .1); sph('#d9d5c8', 32.65, 1.42, z, .13, .17, .14); cyl('#d9d5c8', 32.65, 1.18, z, .055, .14); } locker(24.4, 17.5, 'E');
@@ -294,6 +295,8 @@ function buildWorld(scene, maxAniso) {
   // ---- 被服室のマネキンと、廊下に立つ影 ----
   setF(2); W.dolls = [[11.2, 12.7], [15.4, 12.2], [19.8, 13.8], [15.4, 17.3], [12, 16.6]].map(([x, z]) => { const g = new T3.Group(), c = 0xb9ad96; g.position.set(x, 0, z); mk(cylG, 0x2b2622, 0, .02, 0, .2, .04, .2, g); mk(cylG, 0x2b2622, 0, .5, 0, .02, 1, .02, g); mk(sphG, c, 0, 1.02, 0, .17, .17, .14, g); mk(sphG, c, 0, 1.3, 0, .18, .25, .13, g); mk(sphG, c, 0, 1.46, 0, .2, .09, .1, g); mk(cylG, c, 0, 1.58, .01, .05, .14, .05, g); mk(sphG, c, 0, 1.75, .02, .09, .125, .1, g); mk(cylG, 0x5c1411, 0, 1.22, .128, .004, .3, .004, g); g.rotation.y = rnd() * 6; G.add(g); return g; });
   { const g = W.shade = new T3.Group(), c = 0x101418; for (const s of [-1, 1]) { mk(cylG, 0x8b8a80, s * .07, .3, 0, .035, .6, .035, g); mk(cylG, c, s * .2, 1.0, .02, .035, .62, .035, g); mk(sphG, 0x8b8a80, s * .2, .66, .03, .03, .06, .025, g); } mk(new T3.CylinderGeometry(.6, 1, 1, 14), c, 0, .75, 0, .24, .5, .18, g); mk(cylG, c, 0, 1.12, 0, .15, .45, .1, g); mk(sphG, 0x8f8d82, 0, 1.45, .02, .09, .125, .09, g); mk(sphG, 0x040404, 0, 1.48, -.02, .115, .15, .105, g); for (const s of [-1, 0, 1]) mk(cylG, 0x040404, s * .05, 1.38, .1 - Math.abs(s) * .02, .03, .3, .012, g); g.visible = false; scene.add(g); }
+  // ベッドの下からのびてくる手（-x へのびる）
+  { const g = W.arm = new T3.Group(), c = 0xb4b3a9; mk(cylG, 0x17191f, .5, .05, 0, .034, .4, .034, g).rotation.z = Math.PI / 2; mk(cylG, c, .17, .045, 0, .02, .34, .02, g).rotation.z = Math.PI / 2; mk(sphG, c, -.03, .04, 0, .05, .018, .034, g); for (let i = 0; i < 4; i++) { const k = mk(new T3.ConeGeometry(1, 1, 5), c, -.13, .03, (i - 1.5) * .02, .007, .17, .007, g); k.rotation.z = Math.PI / 2; k.rotation.y = (i - 1.5) * -.13; } g.visible = false; W.groups[0].add(g); }
   // 机の上の封筒は常に表示、手紙を取ったら消える分だけ別に置く
   W.P = P; W.mk = mk; W.cylG = cylG; W.sphG = sphG; W.tex = tex;
 }
