@@ -365,15 +365,16 @@ function funMove(vx,vz,dt){
 function pickSpawn(first){
   const L=G.spawns,foe=[...act().filter(p=>p.alive),...bots];
   if(first&&match.br&&match.ps.size){let s=match.id%2147483646+1;const q=L.map((_,i)=>i);for(let i=q.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[q[i],q[j]]=[q[j],q[i]];}const me_=[Net.me,...match.ps.keys()].sort().indexOf(Net.me);return L[q[me_%q.length]];}
-  let b=null,bd=-1;for(let i=0;i<7;i++){const p=L[Math.random()*L.length|0],d=Math.min(40,...foe.map(e=>Math.hypot(e.x-p[0],e.z-p[2],(e.y-p[1])*3)));if(match.br&&Math.hypot(p[0]-match.x,p[2]-match.z)>zoneR()*.85)continue;if(d>bd+4){bd=d;b=p;}}return b||L[Math.random()*L.length|0];
+  let b=null,bd=-1;for(let i=0;i<7;i++){const p=L[Math.random()*L.length|0],d=Math.min(40,...foe.map(e=>Math.hypot(e.x-p[0],e.z-p[2],(e.y-p[1])*3)));if(d>bd+4){bd=d;b=p;}}return b||L[Math.random()*L.length|0];
 }
 function placeBot(b){const L=G.spawns;let p=null;for(let i=0;i<30;i++){p=L[Math.random()*L.length|0];const d=Math.hypot(p[0]-you.x,p[2]-you.z);if(match.br?d>14||Math.abs(p[1]-you.y)>3:d>12&&d<50&&Math.abs(p[1]-you.y)<6)break;}Object.assign(b,{x:p[0],y:p[1],z:p[2],air:0,ground:true,path:null});setAir(b.h,0);}
 // ---- ボットの道順 ----
 function nearNode(e){let b=-1,q=1e9;G.nav.forEach((n,i)=>{const d=Math.hypot(n.x-e.x,n.z-e.z)+Math.abs(n.y-e.y)*12;if(d<q){q=d;b=i;}});return b;}
-function navigate(b,dt,out){
-  if(out&&!b.esc){b.esc=1;b.path=null;}else if(!out)b.esc=0;
+function navigate(b,dt){
   b.navT=(b.navT||0)-dt;
-  if(!b.path||!b.path.length||b.navT<=0){const a=nearNode(b),c=out?nearNode({x:match.x+R(-6,6),y:b.y,z:match.z+R(-6,6)}):Math.random()<.65&&you.alive?nearNode(you):Math.random()*G.nav.length|0,P=new Map([[a,-1]]),Q=[a];while(Q.length){const i=Q.shift();if(i===c)break;for(const j of G.nav[i].to)if(!P.has(j)){P.set(j,i);Q.push(j);}}const r=[];for(let i=P.has(c)?c:a;i>=0;i=P.get(i))r.unshift(i);b.path=r;b.navT=14;b.stuck=0;b.lx=b.x;b.lz=b.z;}
+  // すぐ近くまで来たら、道の点から離れて、まっすぐ相手へ向かう
+  if(b.chase&&b.navT>0){const h=b.chase,dx=h.x-b.x,dz=h.z-b.z,l=Math.hypot(dx,dz);if(l>1.5&&Math.abs(h.y-b.y)<2&&(h===you?you.alive:h.hp>0))return[dx/l,dz/l];b.chase=null;b.path=null;}b.chase=null;
+  if(!b.path||!b.path.length||b.navT<=0){const a=nearNode(b),h=match.br&&Math.random()<clamp((mt()-30)/90,0,.85)&&prey(b),c=h?nearNode(h):Math.random()<.65&&you.alive?nearNode(you):Math.random()*G.nav.length|0,P=new Map([[a,-1]]),Q=[a];while(Q.length){const i=Q.shift();if(i===c)break;for(const j of G.nav[i].to)if(!P.has(j)){P.set(j,i);Q.push(j);}}const r=[];for(let i=P.has(c)?c:a;i>=0;i=P.get(i))r.unshift(i);b.path=r;b.navT=14;if(h&&a===c&&Math.abs(h.y-b.y)<2){b.chase=h;b.navT=6;}b.stuck=0;b.lx=b.x;b.lz=b.z;}
   const n=G.nav[b.path[0]],dx=n.x-b.x,dz=n.z-b.z,l=Math.hypot(dx,dz);if(l<1.1&&Math.abs(n.y-b.y)<1.6){b.path.shift();return[0,0];}
   b.stuck+=dt;if(b.stuck>1.5){if(Math.hypot(b.x-b.lx,b.z-b.lz)<.8){b.det=.6;b.side=Math.random()<.5?1:-1;if(++b.stk>3){b.path=null;b.stk=0;}}else b.stk=0;b.stuck=0;b.lx=b.x;b.lz=b.z;}
   return[dx/(l||1),dz/(l||1)];
