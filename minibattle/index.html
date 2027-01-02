@@ -172,9 +172,9 @@ html.low #lvb{margin-top:5px;padding:3px 10px;font-size:11px}html.low #xpr{margi
 #touch button{background:rgba(9,20,45,.42);border-color:rgba(255,255,255,.7);font-size:9px;line-height:1;text-shadow:0 1px 2px #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#touch button svg{width:26px;height:26px;pointer-events:none}#touch button:active{background:rgba(255,255,255,.4);scale:.93}#touch [data-b=fire]{background:rgba(240,60,60,.55)}#touch [data-b=fire] svg{width:40px;height:40px}#touch [data-b=use]{display:none;background:var(--sun);color:var(--ink);text-shadow:none;border-color:#fff;animation:pulse .7s infinite alternate}#touch.near [data-b=use]{display:flex}#touch .act{background:rgba(255,210,63,.75)}@keyframes pulse{to{scale:1.1}}
 #stick{background:radial-gradient(circle,rgba(9,20,45,.15),rgba(9,20,45,.4))}#stick i{background:radial-gradient(circle at 40% 35%,#fff,#c3d2ea);opacity:.85}
 body.touch .slot{height:46px}body.touch .slot svg{height:19px}body.touch .slot em{font-size:9px}html.slim body.touch .slot em{font-size:8px}body.touch #kills{padding:4px 12px}body.touch #msg{top:77%;font-size:14px;left:22%;right:22%}body.touch #big{top:35%;font-size:21px}body.touch #strk{top:calc(35% + 27px);font-size:17px}html.slim body.touch #big{top:32%}html.slim body.touch #strk{top:calc(32% + 26px)}html.slim #rc::placeholder{font-size:12px}html.slim body.touch .rk{grid-template-columns:2em 5em 1.4em}html.slim body.touch #kills{padding:4px 9px}html.slim #feed div{max-width:calc(22*var(--vw));font-size:11px;padding:3px 8px}
-#nums{position:absolute;inset:0}#nums,#scope,#hurt{left:var(--bx)!important;right:var(--bx)!important}#menu{left:var(--bx);right:var(--bx);padding:0 calc(-1*var(--bx))}
+body.touch #feed div:nth-last-child(n+4){display:none}#nums{position:absolute;inset:0}#nums,#scope,#hurt{left:var(--bx)!important;right:var(--bx)!important}#menu{left:var(--bx);right:var(--bx);padding:0 calc(-1*var(--bx))}
 body.touch #vit{bottom:calc(14px + .5*var(--sb))}body.touch #home{padding-bottom:calc(14px + .5*var(--sb))}body.touch #item.has{animation:none;box-shadow:0 0 0 5px rgba(255,210,63,.35)}#tools label{white-space:nowrap}
-#gq{display:flex;gap:6px}#gq button{flex:1;padding:8px 0;font-size:13px}#gq button.on{border-color:var(--sun);color:var(--sun)}
+#ver{position:absolute;left:calc(8px - var(--bx));bottom:2px;font-size:10px;opacity:.7;line-height:1.2}#gq{display:flex;gap:6px}#gq button{flex:1;padding:8px 0;font-size:13px}#gq button.on{border-color:var(--sun);color:var(--sun)}
 </style>
 <script>
 // ================= 横画面 =================
@@ -224,7 +224,7 @@ addEventListener('error',()=>{const e=document.getElementById('loadt');if(e&&doc
     <button data-b="use" style="right:184px;bottom:26px;width:72px;height:72px"></button>
   </div>
   <button id="quit" class="b2">やめる</button>
-  <div id="menu">
+  <div id="menu"><small id="ver"></small>
     <div id="home">
       <div id="hd"><h1>ミニバトル<span>ロイヤル</span></h1><button id="lvb" aria-label="レベルとミッション"></button></div>
       <div id="tools"><label for="nm">名前</label><input id="nm" type="text" maxlength="10" placeholder="プレイヤー" autocomplete="off"><button id="mus" class="b2 ic" aria-label="音楽"></button><button id="setb" class="b2">設定</button></div>
@@ -1401,6 +1401,13 @@ if('serviceWorker'in navigator&&location.protocol==='https:'){
   let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&state==='menu'&&!Net.code&&document.activeElement.tagName!=='INPUT')location.reload();had=true;});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
+// 開きっぱなしの古い画面が残らないように、画面に戻ったときと試合のあとに新しい版を確かめて、スタート画面で読み直す
+const VER='minibr-13';$('ver').textContent='ver.'+VER.slice(7);
+let newV='',verT=-1e9;
+function verGo(){if(!newV||state!=='menu'||Net.code||document.activeElement.tagName==='INPUT')return;
+  try{const k=newV+'|'+(Date.now()/12e4|0);if(sessionStorage.getItem('mbr_rl')===k)return;sessionStorage.setItem('mbr_rl',k);}catch(e){return;}location.reload();}
+async function verCheck(){if(document.hidden)return;if(performance.now()-verT>2e4){verT=performance.now();try{const m=(await(await fetch('sw.js?v='+Date.now(),{cache:'no-store'})).text()).match(/minibr-\d+/);newV=m&&+m[0].slice(7)>+VER.slice(7)?m[0]:'';}catch(e){}}verGo();}
+addEventListener('visibilitychange',verCheck);addEventListener('pageshow',verCheck);addEventListener('focus',verCheck);setInterval(()=>{if(state==='menu')verCheck();},3e4);
 </script>
 </body>
 </html>
