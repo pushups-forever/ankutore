@@ -196,10 +196,10 @@ function open(id) { modal = id; $(id).hidden = false; $('act').hidden = true; ke
 function close() { if (!modal || modal === 'mLetter') return; $(modal).hidden = true; modal = null; if (mode === 'play') lockPtr(); after?.(); after = null; }
 let after = null;
 function note(id, cb) { if (!S.notes.includes(id)) { S.notes.push(id); save(); } sfx('paper'); const [h, t] = NOTES[id]; $('paper').querySelector('h2').textContent = h; $('paper').querySelector('p').textContent = t; after = cb || null; open('mNote'); }
-const need = () => { if (S.night) return nightNeed(); const f = S.f, i = S.items; if (i.exit) return i.letter ? ['昇降口から外に出る', '手紙を先生に渡すこともできるかもしれない'] : ['昇降口から外に出る', f.u_pri ? '' : i.pri ? '校長室の鍵も手に入れた（1階）' : '']; if (f.u_sta) return ['職員室の鍵箱を開ける', S.notes.includes('news') ? '「あの子がいなくなった日」の4けた' : '番号の手がかりは2階の図書室にありそうだ']; if (i.sta) return ['職員室へ行く', '1階にある']; if (f.u_mus) return ['音楽室のピアノを調べる', S.notes.includes('log') ? '四つの音は日誌に書いてあった' : '2階の放送室になにか残っていないだろうか']; if (i.mus) return ['音楽室へ行く', '3階にある']; if (f.u_sci) return i.heart ? ['人体模型に心臓をもどす', '2階の理科室'] : ['人体模型の心臓を探す', S.notes.includes('sketch') ? '3階の美術室のどこかにある' : '「借りた」人がいるらしい。3階の美術室？']; if (i.sci) return ['理科室へ行く', '2階にある']; if (f.exitSeen) return ['昇降口の鍵を手に入れる', S.notes.includes('diary') ? '1階の保健室に理科室の鍵があるらしい' : '1階の保健室や、開いている教室を調べてみよう']; return ['昇降口へ行ってみる', '1階にある。階段は廊下のつきあたり']; };
-function hud() { const [a, b] = need(); $('goal').textContent = a; $('fl').textContent = floorTxt(); if (b) { const s = document.createElement('small'); s.textContent = b; $('goal').append(s); } $('items').replaceChildren(...Object.keys(S.items).filter(k => S.items[k] && !(S.night && k === 'exit')).map(k => { const s = document.createElement('span'); s.textContent = KEYN[k]; return s; })); W.vis.heart.visible = !!S.f.model; for (const s of marks) s.o.done = s.o.gone?.() || !live(s.o); }
+const need = () => { if (S.night) return nightNeed(); if (S.ms && !S.items.exit) return misNeed(); const f = S.f, i = S.items; if (i.exit) return i.letter ? ['昇降口から外に出る', '手紙を先生に渡すこともできるかもしれない'] : ['昇降口から外に出る', f.u_pri ? '' : i.pri ? '校長室の鍵も手に入れた（1階）' : '']; if (f.u_sta) return ['職員室の鍵箱を開ける', S.notes.includes('news') ? '「あの子がいなくなった日」の4けた' : '番号の手がかりは2階の図書室にありそうだ']; if (i.sta) return ['職員室へ行く', '1階にある']; if (f.u_mus) return ['音楽室のピアノを調べる', S.notes.includes('log') ? '四つの音は日誌に書いてあった' : '2階の放送室になにか残っていないだろうか']; if (i.mus) return ['音楽室へ行く', '3階にある']; if (f.u_sci) return i.heart ? ['人体模型に心臓をもどす', '2階の理科室'] : ['人体模型の心臓を探す', S.notes.includes('sketch') ? '3階の美術室のどこかにある' : '「借りた」人がいるらしい。3階の美術室？']; if (i.sci) return ['理科室へ行く', '2階にある']; if (f.exitSeen) return ['昇降口の鍵を手に入れる', S.notes.includes('diary') ? '1階の保健室に理科室の鍵があるらしい' : '1階の保健室や、開いている教室を調べてみよう']; return ['昇降口へ行ってみる', '1階にある。階段は廊下のつきあたり']; };
+function hud() { if (!S.night) showMis(); const [a, b] = need(); $('goal').textContent = a; $('fl').textContent = floorTxt(); if (b) { const s = document.createElement('small'); s.textContent = b; $('goal').append(s); } $('items').replaceChildren(...Object.keys(S.items).filter(k => S.items[k] && !(S.night && k === 'exit')).map(k => { const s = document.createElement('span'); s.textContent = KEYN[k]; return s; }), ...misHave().map(t => { const s = document.createElement('span'); s.textContent = t; return s; })); W.vis.heart.visible = !!S.f.model; for (const s of marks) s.o.done = s.o.gone?.() || !live(s.o); }
 // いまの目的がある階。ちがう階にいる間は、階段までの道を矢印と距離で案内する
-const goalF = () => { if (S.night) return S.items.exit ? 0 : P.f; const f = S.f, i = S.items, n = k => S.notes.includes(k); if (i.exit) return 0; if (f.u_sta) return n('news') ? 0 : 1; if (i.sta) return 0; if (f.u_mus) return n('log') ? 2 : 1; if (i.mus) return 2; if (f.u_sci) return i.heart ? 1 : 2; if (i.sci) return 1; return 0; };
+const goalF = () => { if (S.night) return S.items.exit ? 0 : P.f; if (S.ms && !S.items.exit) return misF(); const f = S.f, i = S.items, n = k => S.notes.includes(k); if (i.exit) return 0; if (f.u_sta) return n('news') ? 0 : 1; if (i.sta) return 0; if (f.u_mus) return n('log') ? 2 : 1; if (i.mus) return 2; if (f.u_sci) return i.heart ? 1 : 2; if (i.sci) return 1; return 0; };
 let wayT = 0, wayTo = null, wayD = 0;
 function guide(dt) {
   const g = goalF(), el = $('way'); if (g === P.f || P.hide) { el.hidden = true; wayT = 0; return; }
@@ -216,23 +216,23 @@ function makeSpots() {
   const hunt = (id, x, y, z, name, empty, hit) => sp(x, y, z, name, () => { S.seen[id] = 1; sfx('search'); const h = hit?.(); if (!h) say(empty); save(); hud(); }, { gone: () => S.seen[id] });
   const rd = (id, x, y, z, name, cb) => sp(x, y, z, name, () => note(id, () => { hud(); cb?.(); }), { gone: () => S.notes.includes(id), keep: 1 });
   rd('phone', W.seat.x - .45, .78, W.seat.z, 'スマホを見る');
-  rd('diary', 11.4, 1.12, 3.6, '日直日誌を読む');
+  rd('diary', 11.4, 1.12, 3.6, '日直日誌を読む').st = 1;
   hunt('a2a', 18.5, .6, 3, 'ロッカーの荷物を調べる', '体操服と、だれかの古い笛。鍵はない。');
   hunt('b2a', 20.4, 1.1, 3.6, '教卓を調べる', '出席簿だ。今日のページに「水無瀬」という名字がある。……もう、いないはずの子だ。');
   rd('lost', 27.7, 1, 3, 'うしろの棚の紙きれを読む');
   hunt('sw', 13.5, .8, 15.7, 'ミシンのまわりを調べる', 'ぬいかけの制服。名札には、なにも書かれていない。');
   F = 0;
   // 保健室：3か所のどこかに理科室の鍵
-  const sci = n => () => S.r[0] === n && (gain('sci', '理科室の鍵を見つけた！'), true);
+  const sci = n => () => !S.ms && S.r[0] === n && (gain('sci', '理科室の鍵を見つけた！'), true);
   hunt('n0', 10.8, .72, 17, '机の引き出しを調べる', '包帯と体温計。鍵はない。', sci(0)); hunt('n1', 10.75, 1.2, 13.4, '薬品棚を調べる', '茶色いびんが並んでいる。鍵はない。', sci(1)); hunt('n2', 20.3, .72, 14.3, 'まくらの下を調べる', 'まだ、あたたかい。……鍵はない。', sci(2));
   sp(18.8, .35, 14.3, 'ベッドの下をのぞく', () => { peek = { t: 0, z: 14.3, hit: Math.random() < spook().bed[S.f.bed ? 1 : 0] }; S.f.bed = 1; PH.kind = ''; quiet(3); sfx('search'); }, { both: 1, r: 1.5 });
   rd('nurse', 11, .76, 16.05, '来室記録を読む');
   F = 2; // 美術室：心臓
-  const ht = n => () => S.r[1] === n && (gain('heart', '心臓の模型だ。理科室の人体模型のものらしい。'), true);
+  const ht = n => () => !S.ms && S.r[1] === n && (gain('heart', '心臓の模型だ。理科室の人体模型のものらしい。'), true);
   hunt('h0', 32.4, 1.35, 14, '石こう像のうしろを調べる', '像と目が合った。……うしろには、なにもない。', ht(0)); hunt('h1', 28.6, .76, 14.4, '作業机を調べる', '乾いた絵の具だけが残っている。', ht(1)); hunt('h2', 24.95, .9, 12.6, '画材の箱を調べる', '赤い絵の具だけが、新しい。', ht(2));
   rd('sketch', 25.05, 1, 15.6, 'スケッチを見る');
   F = 1; // 理科室
-  sp(1.1, 1.25, 6.9, '人体模型を調べる', () => { if (S.f.model) return say('心臓がもどって、すこし満足そうに見える。'); if (!S.items.heart) return say('胸に穴が空いている。右手は、なにかを固くにぎっている。'); S.items.heart = 0; S.f.model = 1; sfx('unlock'); say('心臓をはめると、にぎっていた手がゆっくり開いた。'); gain('mus', '音楽室の鍵を手に入れた！'); }, { key: 1, gone: () => S.f.model });
+  sp(1.1, 1.25, 6.9, '人体模型を調べる', () => { if (S.f.model) return say('心臓がもどって、すこし満足そうに見える。'); if (!S.items.heart) return say('胸に穴が空いている。右手は、なにかを固くにぎっている。'); S.items.heart = 0; S.f.model = 1; sfx('unlock'); say('心臓をはめると、にぎっていた手がゆっくり開いた。'); gain('mus', '音楽室の鍵を手に入れた！'); }, { key: 1, st: 1, gone: () => S.f.model });
   // 放送室・図書室・倉庫
   rd('log', 3.75, .85, 15.7, '宿直日誌を読む'); hunt('br', 6.8, 1.2, 17.45, '棚を調べる', '下校放送のテープ。ラベルに「毎日かならず流すこと　黒田」とある。');
   rd('news', 33.4, .76, 6.2, '新聞の切り抜きを読む'); hunt('li', 28.7, 1.05, 5, 'カウンターを調べる', '貸出カード。最後の名前は「水無瀬 灯」。返却日は、空白。');
@@ -240,13 +240,13 @@ function makeSpots() {
   F = 0; sp(35.6, 1, 11.65, '古い棚を調べる', () => { S.seen.st = 1; sfx('search'); gain('omamori', '古いお守りを見つけた。一度だけ、守ってくれそうな気がする。'); }, { key: 1, gone: () => S.seen.st });
   rd('duty', 6.05, .45, 14.62, '机の上の手帳を読む'); hunt('hm', 2.5, .9, 2.45, '包丁を数える', '……5本しかない。'); rd('roster', 12.1, 1.65, 4, '演台の名簿を読む', () => say('ひとりだけ、呼ばれなかった名前がある。'));
   F = 2; // 音楽室・職員室・校長室
-  sp(4.5, .8, 25.4, 'ピアノを弾く', () => { if (S.f.piano) return say('もう、ピアノは鳴らない。'); played.length = 0; $('played').textContent = '四つの音を弾く'; open('mPiano'); }, { key: 1, gone: () => S.f.piano });
-  F = 0; rd('memo', 23.1, .95, 25.1, '机のメモを読む');
-  sp(30.75, 1.5, 25, '鍵箱を調べる', () => { if (S.f.box) return say('中はもう空っぽだ。'); $('boxmsg').textContent = '4けたの番号を合わせる'; open('mBox'); }, { key: 1, gone: () => S.f.box });
+  sp(4.5, .8, 25.4, 'ピアノを弾く', () => { if (S.f.piano) return say('もう、ピアノは鳴らない。'); played.length = 0; $('played').textContent = '四つの音を弾く'; open('mPiano'); }, { key: 1, st: 1, gone: () => S.f.piano });
+  F = 0; rd('memo', 23.1, .95, 25.1, '机のメモを読む').st = 1;
+  sp(30.75, 1.5, 25, '鍵箱を調べる', () => { if (S.f.box) return say('中はもう空っぽだ。'); $('boxmsg').textContent = '4けたの番号を合わせる'; open('mBox'); }, { key: 1, st: 1, gone: () => S.f.box });
   sp(13.65, .8, 26.5, '机の上の手紙を調べる', () => { S.items.letter = 1; note('letter', () => { save(); hud(); say('先生は、これを読めないまま……。今も、探しているんだ。'); say('この手紙を持っていれば、つかまっても話を聞いてくれるかもしれない。'); }); }, { key: 1, gone: () => S.items.letter });
-  nightSpots(sp, f => F = f); F = 0;
+  nightSpots(sp, f => F = f); misSpots(sp, f => F = f); F = 0;
   // 出口
-  sp(38, 1.1, 28.85, '出口を調べる', () => { if (S.night) return nightExit(); if (S.items.exit) { const late = missing(); if (late.length) { sfx('lock'); const d = late.find(q => q.down); say(d ? `${nm(d)}が動けないままだ。先に助けに行こう。` : `${late.map(nm).join('と')}がまだ校舎の中にいる。いっしょに出よう。`); return tx({ t: 'come' }); } busy = { t: 0, d: 3, x: P.x, z: P.z, done: () => { tx({ t: 'end', k: 'a' }); ending('a'); } }; say('鍵を回している……はやく……！'); sfx('unlock'); return; } sfx('lock'); if (!S.f.exitSeen) { S.f.exitSeen = 1; say('鎖と南京錠。鍵がないと開かない。'); setTimeout(() => { if (mode !== 'play') return; sfx('chime'); cast('chime'); say('「……下校時刻です。残っている生徒は……」', 1); say('だれもいないはずの放送室から、チャイムが流れた。'); wake(true); }, 1600); save(); hud(); } else say('やっぱり開かない。職員室の鍵箱に、昇降口の鍵があるはずだ。'); }, { key: 1, r: 2.1, both: 1 });
+  sp(38, 1.1, 28.85, '出口を調べる', () => { if (S.night) return nightExit(); if (S.items.exit) { const late = missing(); if (late.length) { sfx('lock'); const d = late.find(q => q.down); say(d ? `${nm(d)}が動けないままだ。先に助けに行こう。` : `${late.map(nm).join('と')}がまだ校舎の中にいる。いっしょに出よう。`); return tx({ t: 'come' }); } busy = { t: 0, d: 3, x: P.x, z: P.z, done: () => { tx({ t: 'end', k: 'a' }); ending('a'); } }; say('鍵を回している……はやく……！'); sfx('unlock'); return; } sfx('lock'); if (!S.f.exitSeen) { S.f.exitSeen = 1; say('鎖と南京錠。鍵がないと開かない。'); setTimeout(() => { if (mode !== 'play') return; sfx('chime'); cast('chime'); say('「……下校時刻です。残っている生徒は……」', 1); say('だれもいないはずの放送室から、チャイムが流れた。'); wake(true); }, 1600); save(); hud(); } else say(S.ms ? `やっぱり開かない。先に「${need()[0].replace(/^【.*?】/, '').trim()}」だ。` : 'やっぱり開かない。職員室の鍵箱に、昇降口の鍵があるはずだ。'); }, { key: 1, r: 2.1, both: 1 });
 }
 function useDoor(d) {
   if (d.lock === 'seal') { sfx('lock'); say('板で打ちつけられている。'); if (!S.seen['s_' + d.id]) { S.seen['s_' + d.id] = 1; setTimeout(() => { if (mode !== 'play') return; sfx('bang', d.x, d.z + d.side, d.f, 3); P.jolt = .8; buzz([60, 80, 60]); say('……内側から、だれかがたたいた。'); }, 1100 + Math.random() * 900); } return; }
@@ -262,7 +262,7 @@ function hid(T, s) { if (en.st !== 'chase' || en.tg !== T) return; if (en.lost <
 const dial = [0, 0, 0, 0], played = [];
 $('dials').innerHTML = dial.map((_, i) => `<div><button data-i="${i}" data-v="1" aria-label="${i + 1}けた目を増やす">▲</button><output>0</output><button data-i="${i}" data-v="9" aria-label="${i + 1}けた目を減らす">▼</button></div>`).join('');
 $('dials').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; dial[i] = (dial[i] + +b.dataset.v) % 10; $('dials').querySelectorAll('output')[i].textContent = dial[i]; sfx('lock'); };
-$('bBoxOk').onclick = () => { if (dial.join('') !== '1124') { sfx('lock'); $('boxmsg').textContent = S.notes.includes('news') ? 'ちがうようだ。新聞の「いなくなった夜」の日付は？' : 'ちがうようだ。いつの日付だろう？'; return; } S.f.box = 1; close(); sfx('unlock'); S.items.pri = 1; gain('exit', '昇降口の鍵と、校長室の鍵を手に入れた！'); say('……非常ベルが、ひとりでに鳴りだした。'); sfx('bell'); cast('bell'); P.dark = 2.2; };
+$('bBoxOk').onclick = () => { if (S.ms === 'digit') { if (dial.join('') !== S.mr.slice(4).join('')) { sfx('lock'); $('boxmsg').textContent = `ちがうようだ。わかっている数字：${misCode()}`; return; } close(); sfx('unlock'); return misSet('mend'); } if (dial.join('') !== '1124') { sfx('lock'); $('boxmsg').textContent = S.notes.includes('news') ? 'ちがうようだ。新聞の「いなくなった夜」の日付は？' : 'ちがうようだ。いつの日付だろう？'; return; } S.f.box = 1; close(); sfx('unlock'); S.items.pri = 1; gain('exit', '昇降口の鍵と、校長室の鍵を手に入れた！'); say('……非常ベルが、ひとりでに鳴りだした。'); sfx('bell'); cast('bell'); P.dark = 2.2; };
 $('keys').innerHTML = Object.keys(PF).map(k => `<button data-n="${k}">${k.replace('↑', '')}</button>`).join('');
 const press = n => { sfx('note', n); cast('far', n, 4.5, 25.4, 2); played.push(n); if (played.length > 4) played.shift(); $('played').textContent = played.map(x => x.replace('↑', '')).join('　'); if (played.map(x => x[0]).join('') === 'ラドシミ') { S.f.piano = 1; setTimeout(() => { close(); sfx('unlock'); say('最後の音が消えると、ピアノのふたの裏からなにかが落ちた。'); gain('sta', '職員室の鍵を手に入れた！'); }, 900); } else if (played.length === 4) setTimeout(() => { if (modal === 'mPiano' && played.length === 4 && !S.f.piano) { played.length = 0; $('played').textContent = S.notes.includes('log') ? 'ちがうようだ。日誌にあった四つの音は……' : 'ちがうようだ。どこかに手がかりがあるはず'; } }, 700); };
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b && !S.f.piano) press(b.dataset.n); };
@@ -272,7 +272,7 @@ const HALL = [[1.5, 9.5], [10, 9.5], [16, 9.5], [22.5, 9.5], [30, 9.5], [37, 9.5
 const ROOMS = [[[1.5, 15], [22.8, 15], [43.3, 15], [15, 15.4], [39, 15], [38, 23], [38, 27], [16, 23.2], [25, 22.3], [16, 7.3], [33, 7.3], [8.3, 6.8], [6, 17], [42, 5]], [[1.5, 15], [22.8, 15], [43.3, 15], [14, 6.8], [23, 6.8], [33, 7.2], [42, 5], [6, 13], [7, 7], [30, 17], [27, 12]], [[1.5, 15], [22.8, 15], [43.3, 15], [14, 6.8], [23, 6.8], [42, 5], [28, 16.6], [6, 23], [15.4, 16.9], [18.8, 16.5]]];
 const WAY = ROOMS.flatMap((r, f) => [...HALL, ...r].map(([x, z]) => [x, z, f])), far3 = (x, z, f, T = P) => hyp(x - T.x, z - T.z) + Math.abs(f - T.f) * 12;
 const goto = (e, x, z, f = e.f) => { e.path = findPath(e.x, e.z, e.f, x, z, f); return e.path.length > 0; };
-function wake(now) { if (S.f.awake || (!now && !S.f.exitSeen && !S.items.sci)) return; S.f.awake = 1; if (boss()) spawn(); if (!now) say('……どこかで、鍵束の鳴る音がする。'); hud(); save(); }
+function wake(now) { if (S.f.awake || (!now && !S.ms && !S.f.exitSeen && !S.items.sci)) return; S.f.awake = 1; if (boss()) spawn(); if (!now) say('……どこかで、鍵束の鳴る音がする。'); hud(); save(); }
 // 次に現れるのは、同じ階の遠くか、となりの階
 const pair = () => co?.up ? [P, ...pals().filter(q => q.on)] : [P], anyT = () => { const a = foes(); return a.length ? a[Math.random() * a.length | 0] : P; };
 function spawn() { const T = anyT(), L = pair(), near = (w, m) => Math.abs(w[2] - T.f) < 2 && roomAt(w[0], w[1], w[2]) === 'cor' && L.every(t => far3(...w, t) > m); let c = WAY.filter(w => near(w, 20)); if (!c.length) c = WAY.filter(w => near(w, 12)); if (!c.length) c = WAY.filter(w => near(w, 6)); if (!c.length) { const h = WAY.filter(w => roomAt(w[0], w[1], w[2]) === 'cor'), m = w => Math.min(...L.map(t => far3(...w, t))); c = [h.reduce((a, b) => m(b) > m(a) ? b : a)]; } /* 人が散らばっている時は、みんなからいちばん遠い所 */ const b = c[Math.random() * c.length | 0]; for (const q of [P, ...pals()]) { q.det = 0; q.chk = false; } Object.assign(en, { x: b[0], z: b[1], f: b[2], st: 'patrol', path: [], tg: T, wait: 1, stun: 0, calm: 10, found: false, lost: 0, scr: 0, opening: null }); }
@@ -342,13 +342,13 @@ function placeMe(cp) { const w = WAKE[cp ?? 2]; const seat = w === WAKE[2]; P.x 
 function resetWorld() { for (const d of W.doors) { d.open = false; d.k = 0; } en.st = 'off'; en.stun = 0; en.hold = null; en.tg = P; for (const q of PL.values()) q.det = 0; sen.g.visible = false; if (S.f.awake && boss()) { spawn(); en.calm = spook().rest; } }
 function place() { placeMe(S.cp); resetWorld(); }
 function start(cont, made) {
-  audio(); if (made) save(); else if (!cont) { S = setCurse(fresh(+document.querySelector('[name=d]:checked').value)); save(); } document.body.classList.add('shut'); $('fade').style.cssText = '';
+  audio(); if (made) save(); else if (!cont) { S = misPick(setCurse(fresh(+document.querySelector('[name=d]:checked').value))); save(); } document.body.classList.add('shut'); $('fade').style.cssText = '';
   if (co) { placeMe(S.cp); resetWorld(); }
   const go = () => { if (co) placeMe(S.cp); else place(); if (modal) { $(modal).hidden = true; modal = null; } show(null); hud(); $('hud').hidden = false; mode = 'play'; document.body.classList.remove('shut'); lockPtr(); if (!cont) { P.pitch = -.55; en.intro = 2.6; opening(); say('……あれ？'); say(co ? 'みんな、いない。残っているのは、' + KAZU() + 'だけだ。' : START[S.cp ?? 2].say); say(touch ? '左の丸で移動、右側をなぞって見まわす。' : 'WASDで移動、マウスで見まわす、Eで調べる。'); say(P.f ? `ここは${FL(P.f)}だ。左上の矢印をたどれば、階段で下りられる。` : 'ここは1階だ。昇降口は、廊下の東のはし。'); if (co) say(touch ? 'はなれた友達には「呼ぶ」で合図できる。先生にも聞こえる。' : 'はなれた友達にはQキーで合図できる。先生にも聞こえる。'); } else say(WAKE[S.cp ?? 2][4]); };
-  cont ? go() : story([...START[S.cp ?? 2].lines, ...(co ? ['「……ねえ、起きて」'] : []), ...(lv() ? [...INTRO, `${DNAME[S.diff]}　今夜の怪異`, ...curseLines()] : [])], go);
+  cont ? go() : story([...START[S.cp ?? 2].lines, ...(co ? ['「……ねえ、起きて」'] : []), ...(lv() ? [...INTRO, `${DNAME[S.diff]}　今夜の怪異`, ...curseLines()] : []), ...misIntro()], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-17';
+const BUILD = 'yoru-18';
 const tally = k => { try { Count[k](); } catch {} }; // 人数をかぞえる。読みこめなくてもゲームは止めない
 let freshAt = 0;
 // 見はじめた時・もどってきた時・つながった時と、タイトルを開いたままの間は1分ごとに確かめる。読みこむ前に保存分を入れかえ、古い物が混ざらないようにする
@@ -369,7 +369,7 @@ function ending(k) {
   $('end').className = 'scr ' + k; $('end').querySelector('h2').textContent = k === 'b' ? 'さようなら、先生' : '脱出成功';
   $('endt').textContent = k === 'b' ? '夜が明けていた。校門の前に、母が立っている。「おそかったね」。母は校舎を見上げて、小さく頭を下げた。母の旧姓は、水無瀬という。' : '冷たい夜の空気を、思いきり吸いこむ。ふり返ると、窓の奥でランタンの明かりがまだ動いていた。先生は今夜も、だれかを探している。';
   if (co?.up) { const k2 = KAZU(), all = PL.size > 1 ? 'みんな' : '二人とも', mom = Net.col === 0; $('endt').textContent = k === 'b' ? (mom ? `夜が明けていた。校門の前に、母が立っている。「${all}、おそかったね」。母は校舎を見上げて、小さく頭を下げた。母の旧姓は、水無瀬という。` : `夜が明けていた。校門の前に、友達の母が立っている。「${all}、おそかったね」。その人は校舎を見上げて、小さく頭を下げた。旧姓は、水無瀬というらしい。`) : `${k2}で、冷たい夜の空気を思いきり吸いこむ。ふり返ると、窓の奥でランタンの明かりがまだ動いていた。先生は今夜も、だれかを探している。`; }
-  const n = Object.keys(NOTES).length, rows = [['結末', k === 'b' ? '真の結末（2/2）' : 'もうひとつの結末がある（1/2）'], ['時間', `${m}分${s}秒`], ['見つけた記録', `${S.notes.length} / ${n}`], ['つかまった回数', `${S.deaths}回`]]; $('end').querySelector('dl').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); show('end');
+  const n = noteKeys().length, rows = [['ミッション', MIS[S.ms || 'key'].name], ['結末', k === 'b' ? '真の結末（2/2）' : 'もうひとつの結末がある（1/2）'], ['時間', `${m}分${s}秒`], ['見つけた記録', `${S.notes.length} / ${n}`], ['つかまった回数', `${S.deaths}回`]]; $('end').querySelector('dl').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); show('end');
 }
 $('bNew').onclick = () => { tally('start'); start(false); }; $('bCont').onclick = () => { const s = noYabai(load(KEY)); if (!s) return; S = s; tally('start'); start(true); };
 $('bRetry').onclick = () => { if (S.night) return nightNew(); tx({ t: 'retry', cp: S.cp }); start(true); }; $('bOverQ').onclick = $('bEnd').onclick = title; $('bQuit').onclick = () => { save(); title(); };
@@ -377,7 +377,7 @@ $('bNoteX').onclick = close; document.querySelectorAll('[data-x]').forEach(b => 
 $('bPause').onclick = () => mode === 'play' && !modal && open('mPause'); $('bMap').onclick = () => mode === 'play' && !modal && map(); $('bNotes').onclick = () => mode === 'play' && !modal && list();
 $('ctl').textContent = touch ? '左の丸：移動／右側をなぞる：見まわす／緑のボタン：調べる。走ると足音でばれます。しゃがむと見つかりにくくなります。' : 'WASD：移動／マウス・左右キー：見まわす／E・クリック：調べる／Shift：走る／C：しゃがむ／F：ライト／M：地図／N：記録。走ると足音でばれます。しゃがむと窓の下に隠れられます。';
 for (const [id, k] of [['rB', 'b'], ['rS', 's'], ['rV', 'v']]) { $(id).value = opt[k]; $(id).oninput = e => { opt[k] = +e.target.value; store(SET, opt); if (out) out.gain.value = opt.v; }; }
-function list() { $('mList').querySelector('h2').textContent = S.night ? '今夜の怪異' : '見つけた記録'; if (S.night) { nightList(); return open('mList'); } $('list').innerHTML = (lv() ? `<p style="margin:0 0 10px;white-space:pre-line">${['【いのこり　名簿の四十一番】\n見ているあいだは動けない。', ...curseLines()].join('\n')}</p>` : '') + Object.keys(NOTES).map(k => S.notes.includes(k) ? `<button class="go sub" style="margin:0 0 6px" data-k="${k}">${NOTES[k][0]}</button>` : `<p style="margin:0 0 6px;color:var(--dim);padding:6px 20px">？？？</p>`).join(''); $('list').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { close(); note(b.dataset.k); } }; open('mList'); }
+function list() { $('mList').querySelector('h2').textContent = S.night ? '今夜の怪異' : '見つけた記録'; if (S.night) { nightList(); return open('mList'); } $('list').innerHTML = (lv() ? `<p style="margin:0 0 10px;white-space:pre-line">${['【いのこり　名簿の四十一番】\n見ているあいだは動けない。', ...curseLines()].join('\n')}</p>` : '') + noteKeys().map(k => S.notes.includes(k) ? `<button class="go sub" style="margin:0 0 6px" data-k="${k}">${NOTES[k][0]}</button>` : `<p style="margin:0 0 6px;color:var(--dim);padding:6px 20px">？？？</p>`).join(''); $('list').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { close(); note(b.dataset.k); } }; open('mList'); }
 let mapF = 0;
 function map() { if (cur('map')) { sfx('paper'); return say('地図は、まっ黒に塗りつぶされている。'); } open('mMap'); drawMap(P.f); }
 $('mapf').onclick = e => { const b = e.target.closest('button'); if (b) drawMap(+b.dataset.f); };
@@ -439,7 +439,7 @@ const takeOver = () => { en.path = []; en.opening = null; en.found = false; en.w
 // ---- 進み具合を合わせる。持ち物は「無い→持っている→使った」の順にしか進まないので、進んでいるほうに合わせればよい ----
 const MINE = new Set(['grab', 'left', 'behind', 'doll', 'pat', 'pn']), okKey = k => /^(?!__)\w{1,12}$/.test(k), only = (o, no) => Object.fromEntries(Object.keys(o).filter(k => !no?.has(k)).map(k => [k, o[k] ? 1 : 0]));
 const shared = () => ({ g: S.gid, items: only(S.items), f: only(S.f, MINE), seen: only(S.seen), notes: S.notes });
-const wire = () => ({ ...shared(), t: S.t, deaths: S.deaths, diff: S.diff, curse: S.curse, r: S.r, cp: S.cp ?? 2 });
+const wire = () => ({ ...shared(), t: S.t, deaths: S.deaths, diff: S.diff, curse: S.curse, r: S.r, cp: S.cp ?? 2, ms: S.ms, mr: S.mr });
 function merge(o, quiet, who = '友達') {
   if (!o || typeof o !== 'object' || o.g !== S.gid) return; let ch = false; const it = o.items || {}, f = o.f || {}, tellq = t => quiet || say(t);
   for (const k in KEYN) { const a = S.items[k], b = it[k]; if (b === 0 && a !== 0) { S.items[k] = 0; ch = true; } else if (b === 1 && a === undefined) { S.items[k] = 1; ch = true; if (!quiet) sfx('pick'); tellq(`${who}が${KEYN[k]}を見つけた！`); } }
@@ -447,6 +447,7 @@ function merge(o, quiet, who = '友達') {
   for (const k of Object.keys(f).slice(0, 80)) if (okKey(k) && f[k] && !MINE.has(k) && !S.f[k]) {
     S.f[k] = 1; ch = true; if (k.startsWith('u_') && LOCKN[k.slice(2)]) { if (!quiet) sfx('unlock'); tellq(`${who}が${LOCKN[k.slice(2)]}の鍵を開けた。`); }
     if (k === 'awake' && !quiet) { if (boss()) spawn(); if (!S.f.exitSeen && !f.exitSeen) say('……どこかで、鍵束の鳴る音がする。'); }
+    if (S.ms && /^(m\d|d\d|mend)$/.test(k)) { tellq(`${who}が${k === 'mend' ? '最後のしかけを動かした！' : k[0] === 'd' ? '忘れ物をとどけた！' : MIS[S.ms].co + '！'}`); if (k === 'mend' && modal === 'mBox') close(); }
     if (k === 'piano' && modal === 'mPiano' || k === 'box' && modal === 'mBox') close();
   }
   for (const k of Object.keys(o.seen || {}).slice(0, 80)) if (okKey(k) && !S.seen[k]) { S.seen[k] = 1; ch = true; }
@@ -467,7 +468,7 @@ function got(m) {
   else if (m.t === 's') { if (co.run) merge(m.s, false, nm(q)); }
   else if (m.t === 'start' && !co.host && m.from === Net.hub) {
     if (co.run && S.gid === m.s?.g) { merge(m.s, false, nm(q)); setDoors(m.doors); return; } // つなぎ直しただけ
-    S = fresh(clamp(num(m.s?.diff, 1) | 0, 0, 3)); S.gid = String(m.s?.g).slice(0, 20); if (Array.isArray(m.s?.curse)) S.curse = m.s.curse.filter(k => Object.hasOwn(CURSE, k)).slice(0, 4); merge({ ...m.s, g: S.gid }, true); S.cp = clamp(num(m.s?.cp, 2) | 0, 0, 4); if (Array.isArray(m.s?.r)) S.r = [floorOf(m.s.r[0]), floorOf(m.s.r[1])]; begin(!!m.cont); setDoors(m.doors);
+    S = fresh(clamp(num(m.s?.diff, 1) | 0, 0, 3)); S.gid = String(m.s?.g).slice(0, 20); if (misOk(m.s?.ms, m.s?.mr)) { S.ms = m.s.ms; S.mr = m.s.mr.slice(); } if (Array.isArray(m.s?.curse)) S.curse = m.s.curse.filter(k => Object.hasOwn(CURSE, k)).slice(0, 4); merge({ ...m.s, g: S.gid }, true); S.cp = clamp(num(m.s?.cp, 2) | 0, 0, 4); if (Array.isArray(m.s?.r)) S.r = [floorOf(m.s.r[0]), floorOf(m.s.r[1])]; begin(!!m.cont); setDoors(m.doors);
   } else if (m.t === 'say' && typeof m.x === 'string') (m.now ? sayNow : say)(m.x.slice(0, 80), m.w);
   else if (m.t === 'seen') seen(m.id);
   else if (m.t === 'fell') { q.down = true; sfx('scream', q.x, q.z, q.f); sayNow(`${nm(q)}がつかまった！　助けに行こう。`); }
@@ -560,7 +561,7 @@ async function invite(e) {
   try { await navigator.clipboard.writeText(url); el.textContent = 'リンクをコピーした。友達に送って'; } catch { const i = document.createElement('input'); i.readOnly = true; i.value = url; i.id = 'url'; el.replaceWith(i); i.select(); }
 }
 function hostStart(cont) {
-  if (!co?.up) return; const o = cont && noYabai(load(KEY2)); S = Object.assign(setCurse(fresh(+document.querySelector('[name=d]:checked').value)), o || {}); delete S.done; S.gid = Math.random().toString(36).slice(2, 10); tx({ t: 'start', s: wire(), cont: !!o, doors: [] }); begin(!!o);
+  if (!co?.up) return; const o = cont && noYabai(load(KEY2)); S = setCurse(fresh(+document.querySelector('[name=d]:checked').value)); S = o ? Object.assign(S, o) : misPick(S); delete S.done; S.gid = Math.random().toString(36).slice(2, 10); tx({ t: 'start', s: wire(), cont: !!o, doors: [] }); begin(!!o);
 }
 function begin(cont) { if (modal) { $(modal).hidden = true; modal = null; } co.run = true; co.sent = ''; document.body.classList.add('two'); $('pcode').hidden = false; $('pcode').textContent = `合言葉 ${Net.code}　途中からでも、4人まで入れる。`; if (!torch) { const l = new THREE.SpotLight(0xffeccb, 0, 13, .46, .7, 1.2); scene.add(l, l.target); torch = { l, q: null }; } tally('start'); start(cont, true); }
 const dropPal = q => { PL.delete(q.id); if (q.m) scene.remove(q.m.g); if (en.hold === q) stun(); }, clearPals = () => { for (const q of pals()) dropPal(q); };
@@ -598,7 +599,7 @@ const CURSE = {
   slam: ['閉まる戸', '開けた戸が、ひとりでに閉まる。その音は、先生にも聞こえる。'],
   map: ['塗られた地図', '地図が、まっ黒に塗りつぶされている。'],
   lure: ['まねる声', 'いのこりが、名札の鼻歌をまねる。'] };
-const KAN = n => '〇一二三四五六七八九十'[n] || String(n), cur = k => !!S?.curse?.includes(k), lv = () => S.night || [0, 0, 0, 2][S.diff] || 0, live = s => s.kind === 'hide' || s.both || !!s.night === !!S.night;
+const KAN = n => '〇一二三四五六七八九十'[n] || String(n), cur = k => !!S?.curse?.includes(k), lv = () => S.night || [0, 0, 0, 2][S.diff] || 0, live = s => s.kind === 'hide' || s.both || !!s.night === !!S.night && (s.ms ? s.ms === S.ms && s.on() : !S.ms || !s.st && !s.off);
 const floorTxt = () => (S.night ? `第${KAN(S.night)}夜　` : '') + FL(P.f), pick1 = a => a[Math.random() * a.length | 0], shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const SLOT = [[11.4, 1.1, 3.6, 2], [18.6, .95, 3, 2], [20.4, 1.1, 3.6, 2], [27.6, .95, 3.4, 2], [13.5, .78, 15.9, 2], [28.6, .76, 14.9, 2], [24.9, .84, 12.5, 2], [4.5, .78, 25.4, 2], [39.5, .93, 4.5, 2],
   [2.9, .9, 5.5, 1], [6.3, .9, 2.9, 1], [28.6, 1.04, 5, 1], [33.9, .76, 6.3, 1], [28.5, .76, 14, 1], [8.5, .76, 15, 1], [11.4, 1.1, 3.6, 1], [27.6, .95, 3.4, 1], [20.4, 1.1, 3.6, 1], [39.5, .93, 4.5, 1],
@@ -789,6 +790,100 @@ function faceIno(py) { // つかまった時：目の前に顔がある
   const m = killer.m, k = Math.min(1, en.ct / .12), r = 1.1 - .75 * k, sh = .02 * (en.ct < 1.2 ? 1 : 0); m.pose(0, 0); m.body.rotation.x = 0; m.head.rotation.z = -.35 + (Math.random() - .5) * .22; m.hang.rotation.z = -m.head.rotation.z * .75; m.g.visible = true; sen.g.visible = false; $('hud').hidden = true; m.g.position.set(P.x - Math.sin(P.yaw) * r, py + P.eye - m.headY + .035, P.z - Math.cos(P.yaw) * r); m.g.rotation.y = P.yaw; cam.rotation.set((Math.random() - .5) * sh * 3, P.yaw + (Math.random() - .5) * sh * 3, (Math.random() - .5) * sh * 6); spot.intensity = 1.5;
 }
 
+// ==== ミッション ====
+// 本編の目的は、はじめるたびにランダムで決まる（S.ms。無ければ、もとからある「開かない昇降口」）。どれも最後に昇降口の鍵が手に入り、そこから先は同じ。
+// S.mr は場所などの組み合わせ。進み具合は S.f の m0〜・d0〜・mend に入れるので、友達とも今までの仕組みでそろう。
+const MIS = {
+  key: { name: '開かない昇降口', goal: '昇降口の鍵は、どこかにある。\n手がかりをたどって、見つけ出す。' },
+  fuse: { name: '停電の校舎', goal: 'ヒューズを３つ見つけて、\n１階の倉庫の分電盤に入れる。', co: 'ヒューズを見つけた' },
+  digit: { name: '四つの数字', goal: '数字の紙を４枚見つけて、\n１階の職員室の鍵箱を開ける。', co: '数字の紙を見つけた' },
+  myst: { name: '五つの不思議', goal: '学校の不思議を、５つ。\nその場所へ行って、確かめる。', co: '不思議をひとつ確かめた' },
+  lost: { name: '忘れ物がかり', goal: '忘れ物を３つ見つけて、\nもとの教室へ返す。', co: '忘れ物を見つけた' },
+  lock: { name: '戸締まり当番', goal: '開いたままの窓を、５つ閉める。\n閉める音は、先生にも聞こえる。', co: '窓をひとつ閉めた' } };
+const MYST = [
+  [4.5, .8, 25.4, 2, 'ひとりでに鳴るピアノ', 'だれも弾いていないのに、鍵盤がひとつ、しずんだ。', () => sfx('note', 'ラ', .3)],
+  [1.1, 1.25, 6.9, 1, '人体模型の目', 'さっきまで、窓のほうを見ていたはずだ。', () => sfx('rattle', 1.1, 6.9, 1)],
+  [32.4, 1.35, 14, 2, '石こう像のなみだ', 'ほおに、ぬれたあと。……さわると、あたたかい。', () => sfx('drip', 32.4, 14, 2)],
+  [2.5, .9, 2.45, 0, '足りない包丁', '５本。数えなおすと、６本。もう一度数えると、５本。', () => sfx('lock')],
+  [26.3, .7, 3.95, 0, 'うしろ向きのいす', 'いすに、だれかの体温がのこっている。', () => sfx('creak', 26.3, 3.95, 0)],
+  [39.5, 1.3, 4.5, 2, 'おくれて動く鏡', '鏡の中の自分が、すこしおくれて、こちらを見た。', () => sfx('breath', 40.5, 5, 2)],
+  [28.7, 1.05, 5, 1, '自分の名前の貸出カード', '借りたおぼえのない本。返却日は、あした。', () => sfx('book', 31, 3, 1)]];
+const LOST = [
+  ['笛', '音楽室のピアノ', 4.5, .8, 25.4, 2], ['絵筆', '美術室の画材の箱', 24.95, .9, 12.6, 2], ['図書室の本', '図書室のカウンター', 28.7, 1.05, 5, 1],
+  ['ビーカー', '理科室の実験台', 6.3, .95, 5.2, 1], ['６本目の包丁', '家庭科室の調理台', 2.5, .9, 2.45, 0]];
+const WIN = [[5.2, .14, 0], [33.5, .14, 0], [21.3, 28.86, 0], [44.86, 19.5, 0], [5.2, .14, 1], [14.6, .14, 1], [23.6, .14, 1], [34, 20.86, 1], [.14, 9.5, 1], [14.6, .14, 2], [30, 20.86, 2], [5.5, 28.86, 2], [44.86, 19.5, 2]];
+const rmId = q => roomAt(q.x, q.z, q.f), rmName = q => W.rooms[rmId(q)]?.name || (q.x < 2 ? '西のはしの廊下' : q.x > 43 ? '東のはしの廊下' : '南の廊下'), slotQ = i => ({ x: SLOT[i][0], y: SLOT[i][1], z: SLOT[i][2], f: SLOT[i][3] }), noteKeys = () => Object.keys(NOTES).filter(k => !S.ms || S.notes.includes(k) || k !== 'diary' && k !== 'memo');
+// 置ける場所。読み物やお守りと重なる所、校長室は使わない
+const slotOk = i => { const q = slotQ(i); return rmId(q) !== 'pri' && !W.spots.some(s => s.f === q.f && !s.st && !s.ms && !s.night && (s.keep || s.key) && hyp(s.x - q.x, s.y - q.y, s.z - q.z) < 1); };
+const misSlots = (fl, used) => fl.map(f => { const c = shuf(SLOT.map((_, i) => i)).filter(i => !used.has(i) && slotOk(i) && !used.has(rmId(slotQ(i)))), i = c.find(i => SLOT[i][3] === f) ?? c[0]; used.add(rmId(slotQ(i))); return i; });
+function misPick(s, want) { // 最近の3回とはちがうものを選ぶ
+  const K = 'yoru-gakkou-ms', all = Object.keys(MIS), old = load(K), was = Array.isArray(old) ? old : load(KEY) ? ['key'] : [], id = want || pick1(all.filter(k => !was.includes(k))); store(K, [id, ...was.filter(k => k !== id)].slice(0, 3)); delete s.ms; delete s.mr; if (id === 'key') return s;
+  const used = new Set([['nur', 'b1', 'b2', 'wc3', 'lib'][s.cp]]), n = a => shuf(a.map((_, i) => i)), fl = shuf([0, 1, 2]); s.ms = id; Object.assign(s.f, { u_sci: 1, u_mus: 1, u_sta: 1 });
+  if (id === 'fuse') s.mr = misSlots(fl, used.add('sto'));
+  if (id === 'digit') s.mr = [...misSlots([...fl, pick1([1, 2])], used.add('sta')), ...Array.from({ length: 4 }, () => Math.random() * 10 | 0)];
+  if (id === 'myst') s.mr = n(MYST).slice(0, 5);
+  if (id === 'lost') { const k = n(LOST).slice(0, 3); for (const i of k) used.add(roomAt(LOST[i][2], LOST[i][4], LOST[i][5])); s.mr = [...k, ...misSlots(fl, used)]; }
+  if (id === 'lock') { const c = n(WIN), o = []; for (const f of [0, 1, 2, ...shuf([0, 1, 2]).slice(0, 2)]) o.push(c.find(i => WIN[i][2] === f && !o.includes(i))); s.mr = o; }
+  return s;
+}
+const misOk = (id, a) => { const R = { fuse: [28, 28, 28], digit: [28, 28, 28, 28, 10, 10, 10, 10], myst: Array(5).fill(MYST.length), lost: [5, 5, 5, 28, 28, 28], lock: Array(5).fill(WIN.length) }; return Object.hasOwn(R, String(id)) && Array.isArray(a) && a.length === R[id].length && a.every((v, i) => Number.isInteger(v) && v >= 0 && v < R[id][i]); };
+const misSet = k => { S.f[k] = 1; wake(); save(); hud(); }, got1 = (p, n) => Array.from({ length: n }, (_, i) => i).filter(i => S.f[p + i]), misN = () => ({ fuse: 3, digit: 4, lost: 3 })[S.ms] || 5;
+const misDone = () => S.ms === 'fuse' || S.ms === 'digit' ? !!S.f.mend : got1(S.ms === 'lost' ? 'd' : 'm', misN()).length === misN();
+const misCode = () => S.mr.slice(4).map((d, i) => S.f['m' + i] ? d : '？').join(' ');
+const misHave = () => S.items.exit !== undefined ? [] : S.ms === 'lost' ? [0, 1, 2].filter(i => S.f['m' + i] && !S.f['d' + i]).map(i => LOST[S.mr[i]][0]) : S.ms === 'fuse' && got1('m', 3).length ? [`ヒューズ ${got1('m', 3).length}本`] : [];
+// 置いてある物（ヒューズ・数字の紙・忘れ物）：場所の番号 → 何番目か
+const misItem = i => { const a = S.ms === 'lost' ? S.mr.slice(3) : S.ms === 'fuse' || S.ms === 'digit' ? S.mr.slice(0, misN()) : [], k = a.indexOf(i); return k < 0 || S.f['m' + k] ? -1 : k; };
+// まだ残っている場所。見つける物は hid
+function misLeft() {
+  const o = [], n = misN(), all = (p, fn) => { for (let i = 0; i < n; i++) if (!S.f[p + i]) o.push(fn(i)); };
+  if (S.ms === 'myst') all('m', i => { const q = MYST[S.mr[i]]; return { x: q[0], y: q[1], z: q[2], f: q[3] }; });
+  else if (S.ms === 'lock') all('m', i => { const q = WIN[S.mr[i]]; return { x: q[0], y: 1.4, z: q[1], f: q[2] }; });
+  else if (S.ms === 'lost') { for (let i = 0; i < 3; i++) if (S.f['m' + i] && !S.f['d' + i]) { const q = LOST[S.mr[i]]; o.push({ x: q[2], y: q[3], z: q[4], f: q[5], to: q }); } all('m', i => ({ ...slotQ(S.mr[3 + i]), hid: 1 })); }
+  else { all('m', i => ({ ...slotQ(S.mr[i]), hid: 1 })); if (!o.length && !S.f.mend) o.push(S.ms === 'fuse' ? { x: 41.7, y: 1.45, z: 15, f: 0 } : { x: 30.75, y: 1.5, z: 25, f: 0 }); }
+  return o;
+}
+const misF = () => { const L = misLeft(); return L.length ? L.reduce((a, b) => Math.abs(b.f - P.f) < Math.abs(a.f - P.f) ? b : a).f : 0; };
+// 残りの場所の手がかり。「こわい」から上では、置いてある物は階だけ教える
+function misWhere(L) {
+  const fs = [...new Set(L.map(q => q.f))].sort((a, b) => Math.abs(a - P.f) - Math.abs(b - P.f));
+  return fs.map(f => { const a = L.filter(q => q.f === f); return S.diff > 1 && a[0].hid ? `${FL(f)}に${a.length}つ` : `${FL(f)}：${[...new Set(a.map(rmName))].join('・')}`; }).join('　');
+}
+function misNeed() {
+  const L = misLeft(), n = misN(), h = got1('m', n).length, t = `【${MIS[S.ms].name}】`, hid = L.filter(q => q.hid);
+  if (S.ms === 'fuse') return h < n ? [`${t}ヒューズを探す　${h} / ${n}`, misWhere(L)] : [`${t}分電盤にヒューズを入れる`, '1階の倉庫。南の廊下から入れる'];
+  if (S.ms === 'digit') return h < n ? [`${t}数字の紙を探す　${h} / ${n}`, `${misCode()}　${misWhere(L)}`] : [`${t}職員室の鍵箱を開ける`, `1階。番号は ${misCode()}`];
+  if (S.ms === 'myst') return [`${t}不思議を確かめる　${h} / ${n}`, misWhere(L)];
+  if (S.ms === 'lock') return [`${t}開いた窓を閉める　${h} / ${n}`, misWhere(L)];
+  return [`${t}忘れ物を返す　${got1('d', n).length} / ${n}`, [...L.filter(q => q.to).map(q => `${q.to[0]}は${FL(q.f)}の${rmName(q)}へ`), ...(hid.length ? [`忘れ物　${misWhere(hid)}`] : [])].join('　')];
+}
+const misIntro = () => { const m = MIS[S.ms || 'key']; return [`今夜のミッション\n「${m.name}」`, m.goal]; };
+function misFin() {
+  if (S.items.pri === undefined) S.items.pri = 1; say({ fuse: '一瞬だけ、校舎じゅうの明かりがついた。分電盤の中に、鍵がふたつ。', digit: '鍵箱が開いた。中に、鍵がふたつ。', myst: '……六つ目の不思議。ポケットに、入れたおぼえのない鍵がふたつ。', lost: '最後の忘れ物の下に、鍵がふたつ、置いてあった。', lock: '「……戸締まり、ごくろうさま」　窓のそばに、鍵がふたつ。' }[S.ms], S.ms === 'lock');
+  gain('exit', '昇降口の鍵と、校長室の鍵を手に入れた！'); sfx('bell'); cast('bell'); P.dark = 2.2;
+}
+const misHold = (d, done) => { busy = { t: 0, d, x: P.x, z: P.z, done }; sfx('search'); };
+const curt = [];
+function misSpots(sp, setF) {
+  SLOT.forEach(([x, y, z, f], i) => { setF(f); const k = () => misItem(i), act = () => misHold(1, () => { const n = k(); if (n < 0) return; sfx('pick'); misSet('m' + n); const h = got1('m', misN()).length;
+      if (S.ms === 'fuse') say(h < 3 ? `ヒューズを見つけた。あと${3 - h}本。` : 'ヒューズがそろった。1階の倉庫の分電盤へ。');
+      else if (S.ms === 'digit') say(`${'一二三四'[n]}けた目は「${S.mr[4 + n]}」。${h < 4 ? `あと${4 - h}枚。` : 'これで全部だ。1階の職員室の鍵箱へ。'}`);
+      else { const q = LOST[S.mr[n]]; say(`だれかの忘れ物。${q[0]}だ。${FL(q[5])}の${q[1]}に返そう。`); } });
+    for (const ms of ['fuse', 'digit', 'lost']) sp(x, y, z, { fuse: 'ヒューズを拾う', digit: '数字の紙を拾う', lost: '忘れ物を拾う' }[ms], act, { ms, key: 1, on: () => k() >= 0 }); });
+  MYST.forEach(([x, y, z, f, t, line, snd], i) => { setF(f); const n = () => S.ms === 'myst' ? S.mr.indexOf(i) : -1; sp(x, y, z, `「${t}」を確かめる`, () => misHold(1.4, () => { misSet('m' + n()); snd(); P.jolt = .7; P.dark = .6; buzz(90); say(line); }), { ms: 'myst', key: 1, on: () => n() >= 0 && !S.f['m' + n()] }); });
+  LOST.forEach(([t, to, x, y, z, f], i) => { setF(f); const n = () => S.ms === 'lost' ? S.mr.slice(0, 3).indexOf(i) : -1; sp(x, y, z, `${t}を返す`, () => misHold(1, () => { misSet('d' + n()); sfx('pick'); const h = got1('d', 3).length; say(`${t}を返した。${h < 3 ? `あと${3 - h}つ。` : ''}`); setTimeout(() => mode === 'play' && sfx('giggle', x, z, f), 900); }), { ms: 'lost', key: 1, on: () => n() >= 0 && !!S.f['m' + n()] && !S.f['d' + n()] }); });
+  WIN.forEach(([x, z, f], i) => { setF(f); const side = x < 1 || x > 44, m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.6), new THREE.MeshPhongMaterial({ color: 0xd9dfd6, emissive: 0x1a2224, side: THREE.DoubleSide, transparent: true, opacity: .88 })); m.geometry.translate(0, -.8, 0); m.position.set(x, 2.5, z); m.rotation.order = 'YXZ'; m.rotation.y = side ? (x < 1 ? 1 : -1) * Math.PI / 2 : z < 1 ? 0 : Math.PI; m.visible = false; W.groups[f].add(m); curt.push(m);
+    const n = () => S.ms === 'lock' ? S.mr.indexOf(i) : -1; sp(x, 1.4, z, '窓を閉める', () => misHold(1.6, () => { misSet('m' + n()); sfx('bang', x, z, f); P.noise = Math.max(P.noise, 9); const h = got1('m', 5).length; if (h < 5) say(`窓を閉めた。あと${5 - h}つ。……今の音、聞こえたかもしれない。`); }), { ms: 'lock', key: 1, on: () => n() >= 0 && !S.f['m' + n()] }); });
+  setF(0); W.mk(new THREE.BoxGeometry(1, 1, 1), 0x7f8a86, 41.84, 1.45, 15, .14, .8, .6, W.groups[0]); W.mk(new THREE.BoxGeometry(1, 1, 1), 0xc9b04a, 41.76, 1.62, 15, .01, .14, .2, W.groups[0]);
+  sp(41.7, 1.45, 15, '分電盤にヒューズを入れる', () => misHold(2.5, () => { sfx('unlock'); misSet('mend'); }), { ms: 'fuse', key: 1, on: () => got1('m', 3).length === 3 && !S.f.mend });
+  sp(30.75, 1.5, 25, '鍵箱を調べる', () => { $('boxmsg').textContent = `わかっている数字：${misCode()}`; open('mBox'); }, { ms: 'digit', key: 1, on: () => !S.f.mend });
+}
+// 物の見た目と、重なる「調べる」を消す
+function showMis() {
+  SLOT.forEach((q, i) => { const on = S.ms && misItem(i) >= 0; q.s.mesh.visible = !!on; if (on) q.s.mesh.material.color.setHex({ fuse: 0xd08a2c, digit: 0xf4f0e2, lost: 0x6fa3c8 }[S.ms]); });
+  WIN.forEach((_, i) => { const k = S.ms === 'lock' ? S.mr.indexOf(i) : -1; curt[i].visible = k >= 0 && !S.f['m' + k]; });
+  const L = S.ms ? W.spots.filter(s => s.ms && live(s)) : []; for (const s of W.spots) if (s.kind === 'use' && !s.ms && !s.night && !s.keep && !s.key) s.off = L.some(q => q.f === s.f && hyp(q.x - s.x, q.y - s.y, q.z - s.z) < .9);
+}
+
 // ==== 1コマ ====
 function findFocus() {
   if (P.down) return null; if (P.hide) return { name: '外に出る' }; let best = null, bs = touch ? .5 : .62; const here = roomAt(P.x, P.z, P.f), cy = Math.cos(P.pitch), fx0 = -Math.sin(P.yaw) * cy, fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * cy;
@@ -840,13 +935,13 @@ function update(dt) {
     P.jolt = Math.max(0, P.jolt - dt * 1.5); const l = hyp(mx, mz); if (l > 1) { mx /= l; mz /= l; } const mv = Math.min(1, l); let rn = (K('ShiftLeft', 'ShiftRight') || run) && mv > .3 && !P.tired && !P.hide; if (rn) P.crouch = false;
     P.sta = clamp(P.sta + (rn ? -dt / D.sta : dt / (mv ? 7 : 4)), 0, 1); if (P.sta <= 0) { if (!P.tired) sfx('gasp'); P.tired = true; run = false; } if (P.sta > .35) P.tired = false;
     if (P.wake > 0) P.wake -= dt; if (P.held > 0) P.held -= dt;
-    if (!P.hide && mv > .02) { const sp = (P.crouch ? 1.35 : rn ? 4.3 : 2.45) * (climb(P) ? .85 : 1), oz = P.z, of = P.f, s = Math.sin(P.yaw), c = Math.cos(P.yaw); P.x += (mx * c + mz * s) * sp * dt; P.z += (-mx * s + mz * c) * sp * dt; collide(P, .26); crossed(P, oz); if (of !== P.f) S.night ? hud() : $('fl').textContent = FL(P.f); P.walk += dt; P.still = 0; const o = P.bob; P.bob += dt * mv * (rn ? 11.5 : P.crouch ? 5 : 7.6); if (Math.floor(o / Math.PI) !== Math.floor(P.bob / Math.PI)) { sfx('step', P.crouch ? .06 : rn ? .7 : .28); if (rn) P.noise = Math.max(P.noise, 9); } } else { P.still = (P.still || 0) + dt; if (P.still > .12 && P.walk) { if (P.walk > 2.5 && !P.hide && en.st !== 'chase' && Math.random() < .14) ev.echo = .3; P.walk = 0; } }
+    if (!P.hide && mv > .02) { const sp = (P.crouch ? 1.35 : rn ? 4.3 : 2.45) * (climb(P) ? .85 : 1), oz = P.z, of = P.f, s = Math.sin(P.yaw), c = Math.cos(P.yaw); P.x += (mx * c + mz * s) * sp * dt; P.z += (-mx * s + mz * c) * sp * dt; collide(P, .26); crossed(P, oz); if (of !== P.f) S.night || S.ms ? hud() : $('fl').textContent = FL(P.f); P.walk += dt; P.still = 0; const o = P.bob; P.bob += dt * mv * (rn ? 11.5 : P.crouch ? 5 : 7.6); if (Math.floor(o / Math.PI) !== Math.floor(P.bob / Math.PI)) { sfx('step', P.crouch ? .06 : rn ? .7 : .28); if (rn) P.noise = Math.max(P.noise, 9); } } else { P.still = (P.still || 0) + dt; if (P.still > .12 && P.walk) { if (P.walk > 2.5 && !P.hide && en.st !== 'chase' && Math.random() < .14) ev.echo = .3; P.walk = 0; } }
     P.eye += ((P.down ? .5 : peek ? .27 : P.hide ? P.hide.low ? .24 : P.wake > 0 ? 1.15 : 1.5 : P.wake > 0 ? .8 : P.crouch ? .92 : 1.55) - P.eye) * Math.min(1, dt * 9);
     if (busy) { busy.t += dt; $('hold').hidden = false; $('hold').firstElementChild.style.width = busy.t / busy.d * 100 + '%'; if (hyp(P.x - busy.x, P.z - busy.z) > .5) { busy = null; say('手をはなしてしまった。'); } else if (busy.t >= busy.d) { const b = busy; busy = null; b.done(); } } else $('hold').hidden = true;
     if (lv() && S.f.awake && en.st !== 'chase' && !modal && (creepT -= dt) <= 0) { creepT = 65 + Math.random() * 50; if (!sayQ.length && sayT <= 0) { sfx('whisper'); say(CREEP[creepI++ % CREEP.length](), 1); } }
     // 「ふつう」から上は、昇降口へ行かなくても、時間がたつと先生が動きだす
     if (!S.f.awake && !modal && spook().wake && S.t > spook().wake) { wake(true); en.calm = Math.min(en.calm, S.diff > 2 ? 4 : 8); say('……どこかで、鍵束の鳴る音がする。'); if (lv()) inoReset(12); PH.t = (spook().ph || [99])[0] * .6; }
-    guide(dt); if (lv()) haunt(dt); $('bat').hidden = !S.night; if (mode === 'play' && !P.down && !modal) { if (PH.kind || spook().ph && S.f.awake && !peek) phantom(dt); scenes(dt); }
+    if (S.ms && S.items.exit === undefined && misDone()) misFin(); guide(dt); if (lv()) haunt(dt); $('bat').hidden = !S.night; if (mode === 'play' && !P.down && !modal) { if (PH.kind || spook().ph && S.f.awake && !peek) phantom(dt); scenes(dt); }
     if (mode !== 'play') return;
     if (mode === 'play' && !modal) { focus = busy || peek || P.wake > 0 || P.held > 0 ? null : findFocus(); $('act').hidden = !focus; if (focus) { const n = nameOf(focus); if ($('act').dataset.n !== n) { $('act').dataset.n = n; $('act').innerHTML = '<b>E</b>'; $('act').append(n); } } }
     // こわさの表示
@@ -857,7 +952,7 @@ function update(dt) {
     $('red').style.opacity = ch ? .55 + Math.sin(tm * 7) * .12 : P.down ? .45 : P.det * .4; const ey = ch ? 1 : P.det; $('eye').style.opacity = ey > .03 ? 1 : 0; $('pupil').setAttribute('r', 2 + ey * 9); $('eyet').textContent = ch ? '逃げろ！' : 'みられている';
     $('slit').style.opacity = P.hide && !P.hide.low ? 1 : 0; document.body.classList.toggle('hid', !!P.hide); $('sta').style.opacity = P.sta < .99 ? 1 : 0; $('sta').firstElementChild.style.cssText = `width:${P.sta * 100}%;${P.tired ? 'background:#ff8a75' : ''}`; $('bRun').className = run ? 'on' : ''; $('bCrouch').className = P.crouch ? 'on' : ''; $('bLight').className = P.light ? 'on' : '';
     // しかけ
-    const here = roomAt(P.x, P.z, P.f); if (here !== 'b2') S.f.left = S.f.left || (S.f.awake ? 1 : 0); if (S.f.left && !S.f.behind && here === 'b2' && S.items.sci !== undefined) { W.board.visible = false; W.boardAlt.visible = true; if (Math.cos(angd(P.yaw, Math.PI / 2)) > .8 && P.x > 21) { S.f.behind = 1; sfx('sting'); say('黒板の字が、変わっている。'); } }
+    const here = roomAt(P.x, P.z, P.f); if (here !== 'b2') S.f.left = S.f.left || (S.f.awake ? 1 : 0); if (S.f.left && !S.f.behind && here === 'b2' && (S.items.sci !== undefined || S.ms && S.f.m0)) { W.board.visible = false; W.boardAlt.visible = true; if (Math.cos(angd(P.yaw, Math.PI / 2)) > .8 && P.x > 21) { S.f.behind = 1; sfx('sting'); say('黒板の字が、変わっている。'); } }
     const ma = Math.atan2(W.man.position.x - P.x, W.man.position.z - P.z), looking = here === 'sci' && Math.cos(angd(P.yaw + Math.PI, ma)) > .45; if (!looking) manYaw = Math.atan2(P.x - W.man.position.x, P.z - W.man.position.z); W.man.rotation.y = manYaw;
     // マネキンは、見ていない間だけ動く
     if (here === 'sew') for (const g of W.dolls) { const dx = P.x - g.position.x, dz = P.z - g.position.z, d = hyp(dx, dz); if (P.light && inView(g.position.x, g.position.z, .5) && !P.hide) { if (g.moved > .5 && d < 2.6) { g.moved = 0; if (!S.f.doll) { S.f.doll = 1; sfx('sting'); P.jolt = .8; say('……さっきと、場所がちがう。'); } } continue; } g.rotation.y = Math.atan2(dx, dz); if (d > 1.15) { const nx = g.position.x + dx / d * dt * .9, nz = g.position.z + dz / d * dt * .9; if (free(at(nx, nz, 2))) { g.position.x = nx; g.position.z = nz; g.moved = (g.moved || 0) + dt * .9; } } }
@@ -883,6 +978,7 @@ function draw() {
   if (torch) drawPals(near);
   sen.light.intensity = (1.35 + Math.sin(tm * 11) * .12 + Math.sin(tm * 17.3) * .1); sen.light.visible = true; if (!sen.g.visible) sen.light.intensity = 0;
   let g = W.greens[0], gd = 1e9; for (const q of W.greens) { if (q[3] !== F) continue; const d = hyp(q[0] - glx, q[2] - glz); if (d < gd) { gd = d; g = q; } } gl.position.set(g[0], g[1], g[2]); const fin = !menu && S.items.exit; gl.color.setHex(fin ? 0xff2a1c : 0x35e08c); gl.intensity = fin ? .75 + Math.sin(tm * 5) * .5 : .75; // 鍵を取ったあとは赤い明かりが脈打つ
+  for (const m of curt) if (m.visible) m.rotation.x = -(.16 + Math.sin(tm * 1.7 + m.position.x) * .13); // 風でゆれるカーテン
   hemi.intensity = (mode === 'caught' ? .07 : .2) * opt.b; ren.toneMappingExposure = 1; dust.position.set(cam.position.x + Math.sin(tm * .1) * .4, cam.position.y + Math.sin(tm * .13) * .3, cam.position.z); dust.visible = P.light && mode === 'play';
   for (const m of marks) { const d = m.o.f === P.f ? hyp(m.o.x - P.x, m.o.z - P.z) : 99; m.g.material.opacity = m.o.done || mode !== 'play' ? 0 : clamp(1 - d / (m.o.key || m.o.night ? 6 : 4), 0, .75) * (.65 + Math.sin(tm * 3 + m.o.x) * .35); m.g.visible = m.g.material.opacity > .01; }
   ren.render(scene, cam);
@@ -896,6 +992,6 @@ function loop(t) { requestAnimationFrame(loop); const raw = (t - frameT) / 1000;
   try { await Promise.race([Promise.all(['700 40px "Zen Kaku Gothic New"', '600 40px "Klee One"', '400 40px "Zen Antique"'].map(f => document.fonts.load(f, '夜の学校年月日理科室音楽保健美術図書放送倉庫校長職員昇降口非常口黒板下時刻'))), new Promise(r => setTimeout(r, 3500))]); } catch {}
   try { S = fresh(1); init3d(); } catch (e) { console.error(e); L.textContent = 'この端末では3D表示（WebGL）が使えないため、遊べません。別のブラウザで開いてみてください。'; return; }
   title(); const inv = /^#r=(\d{5})$/.exec(location.hash)?.[1]; if (inv) room('link', inv);
-  if (window.__TEST) window.__TEST = { PL, pals, get Q() { return pals()[0]; }, taken, WAKE, peek: () => peek, arm: () => armT, PH, phStart, CREEP, INO, SLOT, night: { nightNew, nightNext, inoPut, watched, lay, night }, load, KEY, KEY3, REC, co: () => co, boss, hud, placeMe, say: () => $('say').textContent, S: () => S, P, en, W, update, draw, start, interact, findPath, stNext, press, dial, close, caught, ending, note, map, list, keys, sees, mode: () => mode, modal: () => modal, focus: () => focus, cellOf, free, at, crossed, WAY, EV, ev, events, sfx, audio, fx, seesE, gap, hide, spawn, useDoor, audioOut: () => [AC, out], setMode: m => mode = m, setS: s => (S = s, hud()) }; else requestAnimationFrame(loop);
+  if (window.__TEST) window.__TEST = { PL, pals, MIS, misPick, misOk, misLeft, live, hostStart, got, wire, merge, findFocus, get Q() { return pals()[0]; }, taken, WAKE, peek: () => peek, arm: () => armT, PH, phStart, CREEP, INO, SLOT, night: { nightNew, nightNext, inoPut, watched, lay, night }, load, KEY, KEY3, REC, co: () => co, boss, hud, placeMe, say: () => $('say').textContent, S: () => S, P, en, W, update, draw, start, interact, findPath, stNext, press, dial, close, caught, ending, note, map, list, keys, sees, mode: () => mode, modal: () => modal, focus: () => focus, cellOf, free, at, crossed, WAY, EV, ev, events, sfx, audio, fx, seesE, gap, hide, spawn, useDoor, audioOut: () => [AC, out], setMode: m => mode = m, setS: s => (S = s, hud()) }; else requestAnimationFrame(loop);
 })();
 }
