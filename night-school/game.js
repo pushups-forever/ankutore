@@ -254,7 +254,7 @@ function useDoor(d) {
   toggle(d, !d.open);
 }
 function toggle(d, v) { if (d.open === v) return; d.open = v; sfx('door', d.x, d.z, d.f); tx({ t: 'door', id: d.id, v }); if (P.noise < 4) P.noise = 4; }
-function hide(s) { if (!P.hide && taken(s)) return stall(s); if (P.hide) { const h = P.hide; P.hide = null; P.chk = false; P.x = h.x + h.dx * .75; P.z = h.z + h.dz * .75; sfx('door', P.x, P.z); return; } if (boss()) hid(P, s); P.hide = s; P.x = s.x + s.dx * .34; P.z = s.z + s.dz * .34; P.yaw = Math.atan2(-s.dx, -s.dz); P.pitch = 0; P.crouch = false; sfx('door', P.x, P.z); }
+function hide(s) { if (!P.hide && taken(s)) return stall(s); if (P.hide) { const h = P.hide; P.hide = null; P.chk = false; P.x = h.x + h.dx * .75; P.z = h.z + h.dz * .75; sfx('door', P.x, P.z); return; } if (boss()) hid(P, s); P.hide = s; hideT = 0; full = cur('full') && !full && Math.random() < .15; P.x = s.x + s.dx * .34; P.z = s.z + s.dz * .34; P.yaw = Math.atan2(-s.dx, -s.dz); P.pitch = 0; P.crouch = false; sfx('door', P.x, P.z); }
 // 隠れるところを先生に見られたか
 function hid(T, s) { if (en.st !== 'chase' || en.tg !== T) return; if (en.lost < .6 && gap(T) < 6) { en.found = true; tell(T, '……入るところを、見られた！'); } else { en.st = 'search'; en.t = 6; goto(en, s.x + s.dx * 1.2, s.z + s.dz * 1.2, T.f); tell(T, '息をひそめる……。'); } }
 
@@ -348,7 +348,7 @@ function start(cont, made) {
   cont ? go() : story([...START[S.cp ?? 2].lines, ...(co ? ['「……ねえ、起きて」'] : []), ...(lv() ? [...INTRO, `${DNAME[S.diff]}　今夜の怪異`, ...curseLines()] : [])], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-16';
+const BUILD = 'yoru-17';
 const tally = k => { try { Count[k](); } catch {} }; // 人数をかぞえる。読みこめなくてもゲームは止めない
 let freshAt = 0;
 // 見はじめた時・もどってきた時・つながった時と、タイトルを開いたままの間は1分ごとに確かめる。読みこむ前に保存分を入れかえ、古い物が混ざらないようにする
@@ -592,7 +592,7 @@ $('bTwo').onclick = () => room('menu');
 // 「いのこり」は、見られている間は動けない。見つめ続けると消えるが、そのあいだに明かりがまたたき、一歩ずつ近づいてくる。
 const CURSE = {
   mute: ['聞こえない先生', '先生の足音も、鍵束の音も、聞こえない。'],
-  full: ['先客', 'ロッカーや個室に、もうだれかが入っている。長くは隠れられない。'],
+  full: ['先客', 'ロッカーや個室に、たまに、だれかが先に入っている。息が聞こえたら、早く出て。'],
   dim: ['弱い電池', 'ライトの電池が、いつもより早く減る。'],
   two: ['ふたりめ', 'いのこりが、ふたりいる。'],
   slam: ['閉まる戸', '開けた戸が、ひとりでに閉まる。その音は、先生にも聞こえる。'],
@@ -605,7 +605,7 @@ const SLOT = [[11.4, 1.1, 3.6, 2], [18.6, .95, 3, 2], [20.4, 1.1, 3.6, 2], [27.6
   [10.9, .76, 16.8, 0], [20.2, .7, 14.3, 0], [35.6, .9, 11.6, 0], [6.3, .88, 5.5, 0], [12.1, 1.64, 4, 0], [6.1, .43, 14.5, 0], [23.1, .76, 25.1, 0], [13.7, .8, 26.4, 0], [39.5, .93, 4.5, 0]];
 const SNAME = { tag: '名札を拾う', bat: '電池を拾う', oma: 'お守りを拾う' }, KIDS = ['さとう　みお', 'たかはし　けん', 'いとう　さち', 'なかむら　りく', 'おがわ　ゆう', 'もり　かなえ', 'よしだ　まこと', 'きのした　はる', 'あべ　しおり', 'みやた　そう'];
 const INO = [0, 1].map(() => ({ on: false, f: 0, x: 0, z: 0, yaw: 0, path: [], t: 0, re: 0, wait: 0, look: 0, at: 0, un: 0, fl: 0, step: 0, d: 99, door: null, m: null }));
-let met = !!load('yoru-gakkou-met'), killer = null, inoCut = false, humT = 0, slamT = 0, hideT = 0, batW = -1;
+let met = !!load('yoru-gakkou-met'), killer = null, inoCut = false, humT = 0, slamT = 0, hideT = 0, full = false, batW = -1;
 function nightSpots(sp, setF) {
   SLOT.forEach(([x, y, z, f], i) => { setF(f); const s = sp(x, y, z, '', () => { busy = { t: 0, d: 1.1, x: P.x, z: P.z, done: () => take(i) }; sfx('search'); }, { night: 1, gone: () => !S.slots?.[i] });
     s.mesh = W.mk(new THREE.BoxGeometry(1, 1, 1), 0xf4f0e2, x, y + .01, z, .13, .012, .07, W.groups[f], { emissive: 0x2a2822 }); s.mesh.rotation.y = i * 1.7; s.mesh.visible = false; SLOT[i].s = s; });
@@ -774,8 +774,8 @@ function inoTick(g, dt) {
 function inoGot(g) { if (S.items.omamori) { S.items.omamori = 0; inoGone(g, 22); for (const o of INO) if (o !== g) { o.on = false; o.t = Math.max(o.t, 16); } return gotMe('omamori'); } killer = g; met = true; store('yoru-gakkou-met', 1); gotMe('down'); }
 function haunt(dt) {
   if (P.dark <= 0) inoCut = false; if (!S.f.awake || P.down || modal || peek) return; if (S.night) night(dt);
-  // 先客：長く隠れていると、押し出される
-  if (P.hide && cur('full')) { const o = hideT; hideT += dt; if (o < 3.5 && hideT >= 3.5) { sfx('breath', P.x, P.z, P.f); say('……すぐ横で、だれかが息をしている。'); } if (hideT > 8) { hideT = 0; hide(); sfx('bang', P.x, P.z, P.f); sfx('whisper'); P.jolt = 1.2; P.noise = 10; buzz([80, 40, 200]); say('「ここ　ぼくの」', 1); } } else hideT = Math.max(0, hideT - dt * .5);
+  // 先客：たまに、先にだれかが入っている。長く隠れていると、押し出される
+  if (P.hide && full) { const o = hideT; hideT += dt; if (o < 3.5 && hideT >= 3.5) { sfx('breath', P.x, P.z, P.f); say('……すぐ横で、だれかが息をしている。'); } if (hideT > 8) { hideT = 0; hide(); sfx('bang', P.x, P.z, P.f); sfx('whisper'); P.jolt = 1.2; P.noise = 10; buzz([80, 40, 200]); say('「ここ　ぼくの」', 1); } } else hideT = Math.max(0, hideT - dt * .5);
   if (cur('slam')) { slamT -= dt; if (slamT <= 0) { slamT = 8 + Math.random() * 8; const c = W.doors.filter(d => d.open && d.f === P.f && hyp(d.x - P.x, d.z - P.z) > 1.3 && hyp(d.x - P.x, d.z - P.z) < 13 && hyp(d.x - en.x, d.z - en.z) > 1.2); if (c.length) { const d = pick1(c); d.open = false; sfx('bang', d.x, d.z, d.f); P.noise = Math.max(P.noise, 11); P.jolt = .5; } } }
   for (let i = 0; i < (cur('two') ? 2 : 1); i++) { inoTick(INO[i], dt); if (mode !== 'play') return; }
 }
