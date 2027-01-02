@@ -2,7 +2,7 @@
 {
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot;
 const angd = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-const DIFF = [{ patrol: 1.15, chase: 2.9, det: .55, range: .8, sta: 8, scr: 1.3 }, { patrol: 1.4, chase: 3.45, det: .9, range: 1, sta: 6, scr: .95 }, { patrol: 1.7, chase: 3.95, det: 1.4, range: 1.2, sta: 5, scr: .7, sharp: 1 }, { patrol: 1.85, chase: 4.05, det: 1.6, range: 1.3, sta: 4.6, scr: .65, sharp: 1 }, { patrol: 2.05, chase: 4.15, det: 2, range: 1.4, sta: 4.2, scr: .55, sharp: 1 }];
+const DIFF = [{ patrol: 1.15, chase: 2.9, det: .55, range: .8, sta: 8, scr: 1.3 }, { patrol: 1.4, chase: 3.45, det: .9, range: 1, sta: 6, scr: .95 }, { patrol: 1.7, chase: 3.95, det: 1.4, range: 1.2, sta: 5, scr: .7, sharp: 1 }, { patrol: 1.85, chase: 4.05, det: 1.6, range: 1.3, sta: 4.6, scr: .65, sharp: 1 }];
 // レベルごとの「出やすさ」。上のレベルほど早く、よく出る。出たあとは必ず間をあける
 // wake=先生が動きだす秒数（0は昇降口を調べてから） ev=物音の間かく same/near=先生が同じ階・近くへ来る割合 ph=まぼろしの間かく[最短,ゆらぎ] bed=ベッドの下にいる割合[初回,2回目から] grab=足首をつかむ間かく girl=女の子が次に出るまで[最短,ゆらぎ]
 const LV = [
@@ -10,9 +10,9 @@ const LV = [
   { wake: 40, ev: .9, same: .78, near: .57, ph: [64, 26], bed: [.8, .4], grab: 80, girl: [30, 10], rest: 14 },
   { wake: 28, ev: .8, same: .81, near: .6, ph: [45, 25], bed: [.85, .45], grab: 70, girl: [30, 10], rest: 13 },
   { wake: 20, ev: .7, same: .84, near: .63, ph: [38, 20], bed: [.9, .5], grab: 60, girl: [24, 12], rest: 12 },
-  { wake: 10, ev: .6, same: .88, near: .68, ph: [28, 16], bed: [1, .6], grab: 50, girl: [20, 10], rest: 11 }];
+  { wake: 10, ev: .6, same: .88, near: .68, ph: [28, 16], bed: [1, .6], grab: 50, girl: [20, 10], rest: 11 }]; // 最後の行は「終わらない夜」の第四夜から
 const spook = () => LV[S.night ? S.night > 3 ? 4 : 3 : S.diff] || LV[1];
-const DNAME = ['やさしい', 'ふつう', 'こわい', 'まじ怖い', 'やばい'];
+const DNAME = ['やさしい', 'ふつう', 'こわい', 'まじ怖い'];
 // 「終わらない夜」は、夜が進むほど先生が強くなる
 const dif = () => { if (!S.night) return DIFF[S.diff]; const n = Math.min(S.night - 1, 8); return { patrol: 1.45 + n * .07, chase: 3.5 + n * .06, det: .95 + n * .1, range: 1 + n * .04, sta: 6 - n * .1, scr: Math.max(.7, 1 - n * .05), sharp: n > 2 }; };
 
@@ -338,7 +338,7 @@ function stNext() { if (!stL) return; const p = $('story').querySelector('p'); i
 $('story').onclick = () => { if (performance.now() - stT > 350) stNext(); };
 // つかまったら、その階のどこかで目が覚める
 const WAKE = [[18.1, 14.35, 0, Math.PI / 2, '……保健室のベッドのそばで、目が覚めた。'], [27.3, 6.1, 1, Math.PI / 2, '……1年B組の教室で、目が覚めた。'], [0, 0, 2, Math.PI / 2, '……また、この席で目が覚めた。'], [42.35, 1.5, 2, Math.PI, '……トイレの個室で、目が覚めた。'], [33.4, 7.45, 1, 0, '……図書室で、目が覚めた。']];
-function placeMe(cp) { const w = WAKE[cp ?? 2]; const seat = w === WAKE[2]; P.x = seat ? W.seat.x + .1 : w[0]; P.z = seat ? W.seat.z + .75 : w[1]; P.f = w[2]; if (co && Net.col) beside(Net.col); P.yaw = w[3]; P.pitch = -.1; P.hide = null; P.crouch = false; P.sta = 1; P.light = true; P.noise = P.jolt = P.dark = P.walk = P.det = P.down = 0; P.chk = false; P.wake = P.held = 0; peek = null; op = []; armT = 0; killer = null; if (w === WAKE[3]) { const s = W.spots.find(s => s.stall && s.f === 2 && !taken(s)); P.hide = s; P.x = s.x + s.dx * .34; P.z = s.z + s.dz * .34; } hideT = 0; inoCut = false; inoReset([0, 0, 0, 18, 12][S.diff] || 28); PH.kind = ''; PH.t = (spook().ph || [99])[0] * .7; creepT = 45; if (!P.hide) collide(P, .26); ev.t = 12; ev.shade = 0; W.shade.visible = false; busy = null; sayQ.length = 0; sayT = 0; }
+function placeMe(cp) { const w = WAKE[cp ?? 2]; const seat = w === WAKE[2]; P.x = seat ? W.seat.x + .1 : w[0]; P.z = seat ? W.seat.z + .75 : w[1]; P.f = w[2]; if (co && Net.col) beside(Net.col); P.yaw = w[3]; P.pitch = -.1; P.hide = null; P.crouch = false; P.sta = 1; P.light = true; P.noise = P.jolt = P.dark = P.walk = P.det = P.down = 0; P.chk = false; P.wake = P.held = 0; peek = null; op = []; armT = 0; killer = null; if (w === WAKE[3]) { const s = W.spots.find(s => s.stall && s.f === 2 && !taken(s)); P.hide = s; P.x = s.x + s.dx * .34; P.z = s.z + s.dz * .34; } hideT = 0; inoCut = false; inoReset([0, 0, 0, 18][S.diff] || 28); PH.kind = ''; PH.t = (spook().ph || [99])[0] * .7; creepT = 45; if (!P.hide) collide(P, .26); ev.t = 12; ev.shade = 0; W.shade.visible = false; busy = null; sayQ.length = 0; sayT = 0; }
 function resetWorld() { for (const d of W.doors) { d.open = false; d.k = 0; } en.st = 'off'; en.stun = 0; en.hold = null; en.tg = P; for (const q of PL.values()) q.det = 0; sen.g.visible = false; if (S.f.awake && boss()) { spawn(); en.calm = spook().rest; } }
 function place() { placeMe(S.cp); resetWorld(); }
 function start(cont, made) {
@@ -348,7 +348,7 @@ function start(cont, made) {
   cont ? go() : story([...START[S.cp ?? 2].lines, ...(co ? ['「……ねえ、起きて」'] : []), ...(lv() ? [...INTRO, `${DNAME[S.diff]}　今夜の怪異`, ...curseLines()] : [])], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-15';
+const BUILD = 'yoru-16';
 const tally = k => { try { Count[k](); } catch {} }; // 人数をかぞえる。読みこめなくてもゲームは止めない
 let freshAt = 0;
 // 見はじめた時・もどってきた時・つながった時と、タイトルを開いたままの間は1分ごとに確かめる。読みこむ前に保存分を入れかえ、古い物が混ざらないようにする
@@ -371,7 +371,7 @@ function ending(k) {
   if (co?.up) { const k2 = KAZU(), all = PL.size > 1 ? 'みんな' : '二人とも', mom = Net.col === 0; $('endt').textContent = k === 'b' ? (mom ? `夜が明けていた。校門の前に、母が立っている。「${all}、おそかったね」。母は校舎を見上げて、小さく頭を下げた。母の旧姓は、水無瀬という。` : `夜が明けていた。校門の前に、友達の母が立っている。「${all}、おそかったね」。その人は校舎を見上げて、小さく頭を下げた。旧姓は、水無瀬というらしい。`) : `${k2}で、冷たい夜の空気を思いきり吸いこむ。ふり返ると、窓の奥でランタンの明かりがまだ動いていた。先生は今夜も、だれかを探している。`; }
   const n = Object.keys(NOTES).length, rows = [['結末', k === 'b' ? '真の結末（2/2）' : 'もうひとつの結末がある（1/2）'], ['時間', `${m}分${s}秒`], ['見つけた記録', `${S.notes.length} / ${n}`], ['つかまった回数', `${S.deaths}回`]]; $('end').querySelector('dl').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); show('end');
 }
-$('bNew').onclick = () => { tally('start'); start(false); }; $('bCont').onclick = () => { const s = load(KEY); if (!s) return; S = s; tally('start'); start(true); };
+$('bNew').onclick = () => { tally('start'); start(false); }; $('bCont').onclick = () => { const s = noYabai(load(KEY)); if (!s) return; S = s; tally('start'); start(true); };
 $('bRetry').onclick = () => { if (S.night) return nightNew(); tx({ t: 'retry', cp: S.cp }); start(true); }; $('bOverQ').onclick = $('bEnd').onclick = title; $('bQuit').onclick = () => { save(); title(); };
 $('bNoteX').onclick = close; document.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
 $('bPause').onclick = () => mode === 'play' && !modal && open('mPause'); $('bMap').onclick = () => mode === 'play' && !modal && map(); $('bNotes').onclick = () => mode === 'play' && !modal && list();
@@ -467,7 +467,7 @@ function got(m) {
   else if (m.t === 's') { if (co.run) merge(m.s, false, nm(q)); }
   else if (m.t === 'start' && !co.host && m.from === Net.hub) {
     if (co.run && S.gid === m.s?.g) { merge(m.s, false, nm(q)); setDoors(m.doors); return; } // つなぎ直しただけ
-    S = fresh(clamp(num(m.s?.diff, 1) | 0, 0, 4)); S.gid = String(m.s?.g).slice(0, 20); if (Array.isArray(m.s?.curse)) S.curse = m.s.curse.filter(k => Object.hasOwn(CURSE, k)).slice(0, 4); merge({ ...m.s, g: S.gid }, true); S.cp = clamp(num(m.s?.cp, 2) | 0, 0, 4); if (Array.isArray(m.s?.r)) S.r = [floorOf(m.s.r[0]), floorOf(m.s.r[1])]; begin(!!m.cont); setDoors(m.doors);
+    S = fresh(clamp(num(m.s?.diff, 1) | 0, 0, 3)); S.gid = String(m.s?.g).slice(0, 20); if (Array.isArray(m.s?.curse)) S.curse = m.s.curse.filter(k => Object.hasOwn(CURSE, k)).slice(0, 4); merge({ ...m.s, g: S.gid }, true); S.cp = clamp(num(m.s?.cp, 2) | 0, 0, 4); if (Array.isArray(m.s?.r)) S.r = [floorOf(m.s.r[0]), floorOf(m.s.r[1])]; begin(!!m.cont); setDoors(m.doors);
   } else if (m.t === 'say' && typeof m.x === 'string') (m.now ? sayNow : say)(m.x.slice(0, 80), m.w);
   else if (m.t === 'seen') seen(m.id);
   else if (m.t === 'fell') { q.down = true; sfx('scream', q.x, q.z, q.f); sayNow(`${nm(q)}がつかまった！　助けに行こう。`); }
@@ -560,7 +560,7 @@ async function invite(e) {
   try { await navigator.clipboard.writeText(url); el.textContent = 'リンクをコピーした。友達に送って'; } catch { const i = document.createElement('input'); i.readOnly = true; i.value = url; i.id = 'url'; el.replaceWith(i); i.select(); }
 }
 function hostStart(cont) {
-  if (!co?.up) return; const o = cont && load(KEY2); S = Object.assign(setCurse(fresh(+document.querySelector('[name=d]:checked').value)), o || {}); delete S.done; S.gid = Math.random().toString(36).slice(2, 10); tx({ t: 'start', s: wire(), cont: !!o, doors: [] }); begin(!!o);
+  if (!co?.up) return; const o = cont && noYabai(load(KEY2)); S = Object.assign(setCurse(fresh(+document.querySelector('[name=d]:checked').value)), o || {}); delete S.done; S.gid = Math.random().toString(36).slice(2, 10); tx({ t: 'start', s: wire(), cont: !!o, doors: [] }); begin(!!o);
 }
 function begin(cont) { if (modal) { $(modal).hidden = true; modal = null; } co.run = true; co.sent = ''; document.body.classList.add('two'); $('pcode').hidden = false; $('pcode').textContent = `合言葉 ${Net.code}　途中からでも、4人まで入れる。`; if (!torch) { const l = new THREE.SpotLight(0xffeccb, 0, 13, .46, .7, 1.2); scene.add(l, l.target); torch = { l, q: null }; } tally('start'); start(cont, true); }
 const dropPal = q => { PL.delete(q.id); if (q.m) scene.remove(q.m.g); if (en.hold === q) stun(); }, clearPals = () => { for (const q of pals()) dropPal(q); };
@@ -598,7 +598,7 @@ const CURSE = {
   slam: ['閉まる戸', '開けた戸が、ひとりでに閉まる。その音は、先生にも聞こえる。'],
   map: ['塗られた地図', '地図が、まっ黒に塗りつぶされている。'],
   lure: ['まねる声', 'いのこりが、名札の鼻歌をまねる。'] };
-const KAN = n => '〇一二三四五六七八九十'[n] || String(n), cur = k => !!S?.curse?.includes(k), lv = () => S.night || [0, 0, 0, 2, 5][S.diff] || 0, live = s => s.kind === 'hide' || s.both || !!s.night === !!S.night;
+const KAN = n => '〇一二三四五六七八九十'[n] || String(n), cur = k => !!S?.curse?.includes(k), lv = () => S.night || [0, 0, 0, 2][S.diff] || 0, live = s => s.kind === 'hide' || s.both || !!s.night === !!S.night;
 const floorTxt = () => (S.night ? `第${KAN(S.night)}夜　` : '') + FL(P.f), pick1 = a => a[Math.random() * a.length | 0], shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const SLOT = [[11.4, 1.1, 3.6, 2], [18.6, .95, 3, 2], [20.4, 1.1, 3.6, 2], [27.6, .95, 3.4, 2], [13.5, .78, 15.9, 2], [28.6, .76, 14.9, 2], [24.9, .84, 12.5, 2], [4.5, .78, 25.4, 2], [39.5, .93, 4.5, 2],
   [2.9, .9, 5.5, 1], [6.3, .9, 2.9, 1], [28.6, 1.04, 5, 1], [33.9, .76, 6.3, 1], [28.5, .76, 14, 1], [8.5, .76, 15, 1], [11.4, 1.1, 3.6, 1], [27.6, .95, 3.4, 1], [20.4, 1.1, 3.6, 1], [39.5, .93, 4.5, 1],
@@ -672,12 +672,13 @@ function scenes(dt) {
   if (armT > 0) armT -= dt; const z = P.f === 0 && !P.hide && P.x > 17.9 && P.x < 18.75 ? [12.1, 14.3].find(z => Math.abs(P.z - z) < .55) : 0;
   if (z && !busy && en.st !== 'chase') { bedT += dt; if (bedT > 1.6 && S.t > 26 && !op.length && (!S.f.grab || S.t - S.f.grab > spook().grab)) { S.f.grab = Math.max(1, S.t); bedT = 0; armT = 1.5; armZ = z; P.held = 1.1; P.pitch = -1.15; P.yaw = -Math.PI / 2; P.jolt = 1.3; P.noise = Math.max(P.noise, 7); sfx('sting'); sfx('peta', P.x, P.z, 0); buzz([120, 40, 200]); say('足首を、つかまれた！'); } } else bedT = 0;
 }
-// 本編の「まじ怖い」「やばい」にも、いのこりと怪異が出る
-const setCurse = s => { s.cp = pickStart(); if (s.diff === 3) s.curse = shuf(['mute', 'full', 'slam']).slice(0, 1); if (s.diff === 4) s.curse = ['two', ...shuf(['mute', 'full', 'slam', 'map']).slice(0, 2)]; return s; };
+// 本編の「まじ怖い」にも、いのこりと怪異が出る
+const noYabai = s => { if (s && s.diff > 3) { s.diff = 3; s.curse = (s.curse || []).filter(c => ['mute', 'full', 'slam'].includes(c)).slice(0, 1); } return s; }; // なくした「やばい」の続きは「まじ怖い」で
+const setCurse = s => { s.cp = pickStart(); if (s.diff === 3) s.curse = shuf(['mute', 'full', 'slam']).slice(0, 1); return s; };
 // 夜をこえるたびに、名簿のつづきが読める
 const ROSTER = ['名簿が、床に落ちている。\n\n四十一番の名前だけ、黒くぬりつぶされている。', '名簿の余白に、先生の字。\n\n「朝の出席では、四十人。\n　帰りには、四十一人いる」', '名簿にはさまれた、集合写真。\n\nうしろの列の小さな女の子だけ、\nどの写真でも、こちらを見ている。', '名簿の余白に、子どもの字。\n\n「わたしも　よんで」', '名簿の四十一番。\n\n出席の丸が、今日の日付までついている。', '名簿のいちばん下。線が一本、引いてある。\n\n　四十二　＿＿＿＿＿＿'];
 const INTRO = ['上の階を走っていたのは、\n先生じゃない。', '2年B組は、四十人。\nなのに名簿には、四十一番がいる。', 'だれも知らない、小さな女の子。\nまだ、教室にのこっている。', '「いのこり」は、\n見られているあいだ、動けない。', 'ライトを当てて見つめれば、やがて消える。\nでも、明かりがまたたくたびに——'];
-const inoReset = t => INO.forEach((g, i) => { g.on = false; g.look = g.at = 0; g.door = null; g.t = t + i * (S.diff > 3 ? 20 : 18); });
+const inoReset = t => INO.forEach((g, i) => { g.on = false; g.look = g.at = 0; g.door = null; g.t = t + i * 18; });
 // ---- 夜のはじまりと終わり ----
 const nrec = () => ({ best: 0, runs: 0, ...(load(REC) || {}) });
 function nightGo(lines) {
@@ -706,7 +707,7 @@ $('bNight').onclick = () => {
   const d = $('nightb'), r = nrec(), s = nightSave(); d.replaceChildren(); for (const [t, c] of [['名札の場所も、起きることも、毎回変わる。外に出るたびに次の夜が来て、怪異が増えていく。むずかしさの設定は関係ない。'], ['追ってくるのは、先生だけじゃない。お守りは一つ。つかまったら、第一夜から。'], [r.runs ? `最高記録　${r.best}夜` : 'とても怖いので、大きな音に注意。', 'rec']]) { const p = document.createElement('p'); p.textContent = t; if (c) p.className = c; d.append(p); }
   $('bNightCont').hidden = !s; if (s) $('bNightCont').textContent = `第${KAN(s.night)}夜のつづきから`; open('mNight');
 };
-const DNOTE = ['先生はのんびり。物音はする。', '先生が見回る。たまに、だれかが見える。', '先生が早い。見えることが、ふえる。', '先生のほかに、もうひとり追ってくる。', '先生のほかに、ふたり。すぐに来る。']; $('diff').onchange = () => { $('dnote').textContent = DNOTE[+document.querySelector('[name=d]:checked').value]; };
+const DNOTE = ['先生はのんびり。物音はする。', '先生が見回る。たまに、だれかが見える。', '先生が早い。見えることが、ふえる。', '先生のほかに、もうひとり追ってくる。']; $('diff').onchange = () => { $('dnote').textContent = DNOTE[+document.querySelector('[name=d]:checked').value]; };
 $('bNightNew').onclick = nightNew; $('bNightCont').onclick = () => { const s = nightSave(); if (!s) return; S = s; tally('start'); nightGo([`第${KAN(S.night)}夜`, ...curseLines()]); };
 // ---- ライトの電池。切れても、足もとだけは見える ----
 const power = () => !S.night ? 1 : S.bat <= 0 ? .22 : S.bat < .15 ? .45 + S.bat * 3.6 : 1;
@@ -755,7 +756,7 @@ function inoMove(g, m) { // 道にそって m だけ進む
 }
 function inoTick(g, dt) {
   if (!g.on) { g.t -= dt; if (g.t <= 0) inoPut(g); return; }
-  const d = g.d = gapI(g), w = watched(g); g.far = d > 20 || g.f !== P.f ? (g.far || 0) + dt : 0; if (!w && g.far > (S.diff > 3 ? 7 : 9)) { g.far = 0; inoPut(g); return; } // おいていかれたら、近くに出なおす
+  const d = g.d = gapI(g), w = watched(g); g.far = d > 20 || g.f !== P.f ? (g.far || 0) + dt : 0; if (!w && g.far > 9) { g.far = 0; inoPut(g); return; } // おいていかれたら、近くに出なおす
   if (w) {
     if (g.un > .8 && d < 7) { sfx('sting'); P.jolt = Math.max(P.jolt, .9); buzz(90); } g.un = 0; if (d < 15) g.look += dt; g.fl -= dt;
     if (g.look > Math.min(4, 2.4 + lv() * .2)) { P.dark = .45; inoCut = false; return inoGone(g); }
@@ -844,7 +845,7 @@ function update(dt) {
     if (busy) { busy.t += dt; $('hold').hidden = false; $('hold').firstElementChild.style.width = busy.t / busy.d * 100 + '%'; if (hyp(P.x - busy.x, P.z - busy.z) > .5) { busy = null; say('手をはなしてしまった。'); } else if (busy.t >= busy.d) { const b = busy; busy = null; b.done(); } } else $('hold').hidden = true;
     if (lv() && S.f.awake && en.st !== 'chase' && !modal && (creepT -= dt) <= 0) { creepT = 65 + Math.random() * 50; if (!sayQ.length && sayT <= 0) { sfx('whisper'); say(CREEP[creepI++ % CREEP.length](), 1); } }
     // 「ふつう」から上は、昇降口へ行かなくても、時間がたつと先生が動きだす
-    if (!S.f.awake && !modal && spook().wake && S.t > spook().wake) { wake(true); en.calm = Math.min(en.calm, S.diff > 2 ? 4 : 8); say('……どこかで、鍵束の鳴る音がする。'); if (lv()) inoReset(S.diff > 3 ? 4 : 12); PH.t = (spook().ph || [99])[0] * .6; }
+    if (!S.f.awake && !modal && spook().wake && S.t > spook().wake) { wake(true); en.calm = Math.min(en.calm, S.diff > 2 ? 4 : 8); say('……どこかで、鍵束の鳴る音がする。'); if (lv()) inoReset(12); PH.t = (spook().ph || [99])[0] * .6; }
     guide(dt); if (lv()) haunt(dt); $('bat').hidden = !S.night; if (mode === 'play' && !P.down && !modal) { if (PH.kind || spook().ph && S.f.awake && !peek) phantom(dt); scenes(dt); }
     if (mode !== 'play') return;
     if (mode === 'play' && !modal) { focus = busy || peek || P.wake > 0 || P.held > 0 ? null : findFocus(); $('act').hidden = !focus; if (focus) { const n = nameOf(focus); if ($('act').dataset.n !== n) { $('act').dataset.n = n; $('act').innerHTML = '<b>E</b>'; $('act').append(n); } } }
