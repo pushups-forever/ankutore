@@ -339,10 +339,21 @@ function start(cont, made) {
   cont ? go() : story([...START[S.cp ?? 2].lines, ...(co ? ['「……ねえ、起きて」'] : []), ...(lv() ? [...INTRO, `${DNAME[S.diff]}　今夜の怪異`, ...curseLines()] : [])], go);
 }
 // 開いたままの古い画面は、タイトルに来た時に新しい版へ切りかえる
-const BUILD = 'yoru-12';
+const BUILD = 'yoru-13';
 const tally = k => { try { Count[k](); } catch {} }; // 人数をかぞえる。読みこめなくてもゲームは止めない
-const freshen = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = /yoru-\d+/.exec(t)?.[0]; if (v && v !== BUILD && mode === 'title' && !co && modal !== 'mRoom' && sessionStorage.getItem('yoru-re') !== v) { sessionStorage.setItem('yoru-re', v); location.reload(); } }).catch(() => {});
-function title() { leaveCo(); freshen(); mode = 'title'; S = S || fresh(1); modal && ($(modal).hidden = true); modal = null; $('hud').hidden = true; show('title'); nightTitle(); $('red').style.opacity = 0; $('slit').style.opacity = 0; $('fade').style.cssText = ''; document.body.classList.remove('shut'); const s = load(KEY); $('bCont').hidden = !(s && s.f && (s.notes.length || Object.keys(s.f).length) && !s.done); for (const d of W.doors) { d.open = ['f7', 'd7'].includes(d.id); d.k = d.open ? 1 : 0; } if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); if (document.pointerLockElement) document.exitPointerLock(); }
+let freshAt = 0;
+// 見はじめた時・もどってきた時・つながった時と、タイトルを開いたままの間は1分ごとに確かめる。読みこむ前に保存分を入れかえ、古い物が混ざらないようにする
+const idle = () => mode === 'title' && !co && !modal && !stL;
+async function freshen() {
+  if (!idle() || performance.now() - freshAt < 5000 && freshAt) return; freshAt = performance.now();
+  try {
+    const r = await fetch('sw.js', { cache: 'no-store' }), v = r.ok && /yoru-\d+/.exec(await r.text())?.[0]; if (!v || v === BUILD) return;
+    const [was, at] = (sessionStorage.getItem('yoru-re') || '').split('|'); if (was === v && Date.now() - at < 120000) return; // 切りかわらない時に、読みこみをくり返さない
+    await Promise.all(['./', 'index.html', 'world.js', 'game.js', 'net.js', 'people.js'].map(f => fetch(f, { cache: 'reload' }))); if (!idle()) return; sessionStorage.setItem('yoru-re', v + '|' + Date.now()); location.reload();
+  } catch {}
+}
+setInterval(() => { if (!document.hidden) freshen(); }, 60000); addEventListener('focus', freshen); addEventListener('online', freshen); addEventListener('pageshow', freshen); document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+function title() { leaveCo(); mode = 'title'; S = S || fresh(1); modal && ($(modal).hidden = true); modal = null; $('hud').hidden = true; show('title'); nightTitle(); freshen(); $('red').style.opacity = 0; $('slit').style.opacity = 0; $('fade').style.cssText = ''; document.body.classList.remove('shut'); const s = load(KEY); $('bCont').hidden = !(s && s.f && (s.notes.length || Object.keys(s.f).length) && !s.done); for (const d of W.doors) { d.open = ['f7', 'd7'].includes(d.id); d.k = d.open ? 1 : 0; } if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); if (document.pointerLockElement) document.exitPointerLock(); }
 function ending(k) {
   if (co) co.run = false; if (modal) { $(modal).hidden = true; modal = null; } after = null; busy = null; P.down = 0;
   mode = 'end'; $('hud').hidden = true; if (document.pointerLockElement) document.exitPointerLock(); if (chaseG) chaseG.gain.setTargetAtTime(0, AC.currentTime, .2); S.done = k; save(); sfx('warm'); const m = S.t / 60 | 0, s = String(S.t % 60 | 0).padStart(2, '0');
